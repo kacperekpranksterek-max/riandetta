@@ -1,0 +1,9 @@
+{
+  "name": "Riandetta — Mroczne Fantasy RPG",
+  "short_name": "Riandetta",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#06070b",
+  "theme_color": "#06070b",
+  "orientation": "portrait"
+}
