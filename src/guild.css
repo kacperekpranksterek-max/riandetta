@@ -238,7 +238,21 @@ body:has(#battleScreen.active){overflow-anchor:none}
 
 #collectionGrid .r-card.gilded,.gilded .hm-portrait,.unit.gilded .u-portrait-clean{outline:1px solid #e8ba61;outline-offset:-2px;box-shadow:0 0 10px #edb64238,inset 0 0 9px #f4c65244}
 .gilded .hm-name>span:first-child,.gilded .r-top>span:first-child,.gilded .u-name{color:#ffe09b!important;text-shadow:0 1px 2px #4c2404,0 0 8px #f8bb3960}
-.ring-champion{border:2px solid #ffe4a0!important;box-shadow:0 0 0 1px #885216,0 0 0 3px #d4a044,0 0 9px #ffc94966!important}
+.ring-champion,.prof-av-preview.ring-champion[class*="ring-"]:not(.ring-){
+ position:relative;isolation:isolate;overflow:visible!important;border:0!important;
+ background:#251607;outline:0;box-shadow:0 0 10px #d999324f!important
+}
+.ring-champion::after{
+ content:"";position:absolute;inset:-18%;pointer-events:none;
+ background:center/contain no-repeat url("../icon-champion.svg");
+ filter:drop-shadow(0 1px 1px #201005b3)
+}
+.ring-champion .champion-crop{display:flex;width:100%;height:100%;align-items:center;justify-content:center;overflow:hidden;border-radius:7%}
+.prof-av-preview.ring-champion{margin:8px 10px 8px 7px}
+.frames button:has(.ring-champion){background:linear-gradient(125deg,#38230e,#191320 60%);border-color:#b28038;color:#ffe7aa}
+.frames .user-av-mini.ring-champion{height:34px;width:34px;margin:6px 6px 8px}
+.user-av-mini.ring-champion{margin-inline:3px 4px}
+
 
 #guildDescription{display:block;width:100%;min-height:4rem;padding:8px;color:#e5eafa;border:1px solid #8794ab;border-radius:6px;background:#0b1525;resize:vertical}
 #guildPanel .hall-row{flex-wrap:wrap;overflow-wrap:anywhere}
@@ -259,3 +273,5 @@ body:has(#battleScreen.active){overflow-anchor:none}
 #installGame button{width:100%;margin-top:10px;min-height:44px}
 #installGame button[hidden],#installLink[hidden]{display:none!important}
 #installGame #installStatus{text-align:center;font-size:13px;color:#b9cbda}
+
+.av-pos-box .btn-sm{white-space:nowrap;flex-shrink:0}

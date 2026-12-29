@@ -6,6 +6,9 @@ const FRAMES=[
  {id:'champion',name:'Złoto Areny',hint:'Champion Areny · zajmij 1. miejsce w rankingu ELO'},
  {id:'stripe',name:'Pręgi Radiego',hint:'Tu i teraz · 10 000 obrażeń w jednej próbie'}
 ];
+function framedPortrait(frame,html){
+ return frame==='champion'?'<span class="champion-crop">'+html+'</span>':html;
+}
 function canFrame(s,id){
  return id===''||FRAMES.some(f=>f.id===id&&s.claimedAch.includes('frame_'+id));
 }
@@ -57,7 +60,7 @@ function localPlayer(key,entry){
 }
 function rankName(p,index,source){
  return '<button class="rank-name" onclick="showPublicProfile(\''+source+'\','+index+')"><span class="user-av-mini ring-'+p.frame+'">'+
- (p.avatar?avatarImgHtml(p.avatar,p.avatarPos):'♟')+'</span>'+escapeHtml(p.name)+'</button>';
+ framedPortrait(p.frame,p.avatar?avatarImgHtml(p.avatar,p.avatarPos):'♟')+'</span>'+escapeHtml(p.name)+'</button>';
 }
 let bossRows=[],arenaRows=[];
 function profileStats(p){
@@ -70,14 +73,14 @@ function showPublicProfile(source,i){
  const p=(source==='arena'?arenaRows:bossRows)[i]?.profile;
  if(!p)return;
  flushAvatar();dragController?.abort();
- document.getElementById('profileBody').innerHTML='<div class="public-intro"><div class="prof-av-preview ring-'+p.frame+'">'+(p.avatar?avatarImgHtml(p.avatar,p.avatarPos):'♟')+'</div><h2>'+escapeHtml(p.name)+'</h2></div>'+profileStats(p);
+ document.getElementById('profileBody').innerHTML='<div class="public-intro"><div class="prof-av-preview ring-'+p.frame+'">'+framedPortrait(p.frame,p.avatar?avatarImgHtml(p.avatar,p.avatarPos):'♟')+'</div><h2>'+escapeHtml(p.name)+'</h2></div>'+profileStats(p);
  document.getElementById('profileOverlay').classList.add('show');
 }
 function frameOptions(){
  const a=onlineSession?.arena||saveData.arena||{};
  const p=publicProfile({...a,save:saveData,display_name:currentDisplayName});
  return profileStats(p)+'<h3>Ramki portretu</h3><div class="frames">'+FRAMES.map(f=>
-   '<button class="btn-sm" '+(canFrame(saveData,f.id)?'':'disabled')+' aria-pressed="'+(saveData.frame===f.id)+'" onclick="equipFrame(\''+f.id+'\')"><span class="user-av-mini ring-'+f.id+'">'+(p.avatar?avatarImgHtml(p.avatar,p.avatarPos):'♟')+'</span>'+f.name+'<small>'+f.hint+'</small></button>').join('')+'</div>';
+   '<button class="btn-sm" '+(canFrame(saveData,f.id)?'':'disabled')+' aria-pressed="'+(saveData.frame===f.id)+'" onclick="equipFrame(\''+f.id+'\')"><span class="user-av-mini ring-'+f.id+'">'+framedPortrait(f.id,p.avatar?avatarImgHtml(p.avatar,p.avatarPos):'♟')+'</span>'+f.name+'<small>'+f.hint+'</small></button>').join('')+'</div>';
 }
 function equipFrame(id){
  if(!canFrame(saveData,id))return;

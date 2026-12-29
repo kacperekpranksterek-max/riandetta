@@ -52,7 +52,7 @@ function updateTopBar() {
     const av = saveData.avatarHero;
     const ttl = saveData.activeTitle ? ` • ${saveData.activeTitle}` : "";
     ub.innerHTML = av
-      ? `<span class="user-av-mini ring-${saveData.frame}">${avatarImgHtml(av, getAvatarPos(saveData))}</span><span>${disp}${ttl}</span>`
+      ? `<span class="user-av-mini ring-${saveData.frame}">${framedPortrait(saveData.frame,avatarImgHtml(av, getAvatarPos(saveData)))}</span><span>${disp}${ttl}</span>`
       : `👤 ${disp}${ttl}`;
   }
   updateCalendarDot();
@@ -228,7 +228,7 @@ function openProfileModal() {
   document.getElementById("profileBody").innerHTML = `
     <div style="display:flex; gap:12px; align-items:center; background:rgba(7,10,18,0.75); border:1px solid var(--border); border-radius:10px; padding:10px; margin-bottom:10px;">
       <div class="prof-av-preview ring-${saveData.frame}" id="profAvPreview" title="Przeciągnij, aby przesunąć obrazek">
-        ${saveData.avatarHero ? avatarImgHtml(saveData.avatarHero, avPos, "profAvImg") : '<span style="font-size:1.8rem;">👤</span>'}
+        ${framedPortrait(saveData.frame,saveData.avatarHero ? avatarImgHtml(saveData.avatarHero, avPos, "profAvImg") : '<span style="font-size:1.8rem;">👤</span>')}
       </div>
       <div style="flex:1;">
         <div style="font-weight:900; font-size:1.1rem; color:#fff;">${disp}</div>
