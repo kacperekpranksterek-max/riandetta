@@ -40,12 +40,18 @@ function acceptProfile(a){
 async function onlineLogin(email,password,register){
   let token,refresh,expires;
   if(hostedUrl){
-    const auth=await fetch(hostedUrl+'/auth/v1/'+(register?'signup':'token?grant_type=password'),{
+    const byNick=!email.includes('@');
+    if(byNick){
+     const nick=loginNick(email);
+     email=await nickAddress(nick);
+     if(register)await api('registerNick',{nick,password},null);
+    }else if(email.toLowerCase().endsWith('.invalid'))throw Error('Podaj nick albo prawidłowy e-mail.');
+    const auth=await fetch(hostedUrl+'/auth/v1/'+(register&&!byNick?'signup':'token?grant_type=password'),{
      method:'POST',headers:{apikey:document.body.dataset.publicKey,'Content-Type':'application/json'},
      body:JSON.stringify({email,password}),signal:AbortSignal.timeout(15000)
     });
     const data=await auth.json();
-    if(!auth.ok)throw Error(auth.status===429?'Spróbuj ponownie za kilka minut.':register?'Sprawdź adres e-mail i hasło (minimum 6 znaków).':'Sprawdź adres, hasło i potwierdzenie e-mail.');
+    if(!auth.ok)throw Error(auth.status===429?'Spróbuj ponownie za kilka minut.':byNick?(register?'Konto utworzone. Przejdź do logowania.':'Sprawdź nick i hasło.'):register?'Sprawdź adres e-mail i hasło (minimum 6 znaków).':'Sprawdź adres, hasło i potwierdzenie e-mail.');
     token=data.access_token;refresh=data.refresh_token;expires=Date.now()+data.expires_in*1000;
   }else ({token}=await api('auth',{email,password,register}));
   if(!token)throw Error('Potwierdź konto przez e-mail i zaloguj się.');

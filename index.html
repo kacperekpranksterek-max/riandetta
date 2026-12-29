@@ -8,13 +8,13 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#06070b">
-<link rel="stylesheet" href="src/base.css?r=20">
-<link rel="stylesheet" href="src/theme.css?r=20">
-<link rel="stylesheet" href="src/conclave.css?r=20">
-<link rel="stylesheet" href="src/archive.css?r=20">
-<link rel="stylesheet" href="src/active.css?r=20">
-<link rel="stylesheet" href="src/dawn.css?r=20">
-<link rel="stylesheet" href="src/guild.css?r=20">
+<link rel="stylesheet" href="src/base.css?r=20-nick">
+<link rel="stylesheet" href="src/theme.css?r=20-nick">
+<link rel="stylesheet" href="src/conclave.css?r=20-nick">
+<link rel="stylesheet" href="src/archive.css?r=20-nick">
+<link rel="stylesheet" href="src/active.css?r=20-nick">
+<link rel="stylesheet" href="src/dawn.css?r=20-nick">
+<link rel="stylesheet" href="src/guild.css?r=20-nick">
 </head>
 <body data-online="https://urtyuyifrngjukfmkegz.supabase.co" data-public-key="sb_publishable_1wg4yZG3Sh8fsKHSAMKQwg_ojHq7wQF">
 <div id="storageError" role="alert" hidden>Błąd zapisu. Sprawdź wolne miejsce i inne otwarte karty gry. Odśwież przed dalszą grą.</div>
@@ -91,7 +91,7 @@
       <label class="online-choice" hidden><input type="checkbox" checked id="onlineMode" onchange="switchAccountMode()"> Konto online</label>
       <div role="alert" class="auth-err" id="authErr"></div>
       <button class="btn-gold" id="btnAuthSubmit" onclick="submitAuth()">ZALOGUJ SIĘ</button>
-      <p id="accountHint">Zaloguj się adresem e-mail. Nowy sezon zaczynasz od zera.</p>
+      <p id="accountHint">Zaloguj się nickiem lub e-mailem. Nowy sezon zaczynasz od zera.</p>
       <button id="installLink" type="button" hidden>Zainstaluj na telefonie</button></div>
     </div>
   </div>
@@ -742,68 +742,69 @@
  <p><strong>iPhone · Safari</strong><br>Wybierz „Udostępnij” i „Do ekranu głównego”. Włącz „Otwórz jako aplikację”, jeśli widzisz tę opcję. Stuknij „Dodaj”.</p>
  <form method="dialog"><button class="btn-sm">Przejdź do gry</button></form>
 </dialog>
-<script src="src/install.js?r=20"></script>
-<script src="balance.js?r=20"></script>
-<script src="riandetta-vfx-audio.js?r=20"></script>
-<script src="src/heroes.js?r=20"></script>
-<script src="src/teams.js?r=20"></script>
-<script src="src/guilds.js?r=20"></script>
-<script src="src/seasons.js?r=20"></script>
-<script src="src/profiles.js?r=20"></script>
-<script src="src/forge.js?r=20"></script>
-<script src="src/rules.js?r=20"></script>
-<script src="src/world.js?r=20"></script>
-<script src="src/circle.js?r=20"></script>
-<script src="src/conclave.js?r=20"></script>
-<script src="src/synergies.js?r=20"></script>
-<script src="src/xevik.js?r=20"></script>
-<script src="src/status.js?r=20"></script>
-<script src="src/barriers.js?r=20"></script>
-<script src="src/story-data.js?r=20"></script>
-<script src="src/story-two.js?r=20"></script>
-<script src="src/story.js?r=20"></script>
-<script src="src/formation.js?r=20"></script>
-<script src="src/mixed-balance.js?r=20"></script>
-<script src="src/escort.js?r=20"></script>
-<script src="src/competition.js?r=20"></script>
-<script src="src/faction-matchups.js?r=20"></script>
-<script src="src/combat.js?r=20"></script>
-<script src="src/ai.js?r=20"></script>
-<script src="src/music.js?r=20"></script>
-<script src="src/audio.js?r=20"></script>
-<script src="src/skill-scenes.js?r=20"></script>
-<script src="src/skill-animation.js?r=20"></script>
-<script src="src/mastery.js?r=20"></script>
-<script src="src/ultimate-scenes.js?r=20"></script>
-<script src="src/battle-art.js?r=20"></script>
-<script src="src/identity-effects.js?r=20"></script>
-<script src="src/effects.js?r=20"></script>
-<script src="src/skill-demo.js?r=20"></script>
-<script src="src/storage.js?r=20"></script>
-<script src="src/auth.js?r=20"></script>
-<script src="src/network.js?r=20"></script>
-<script src="src/settlement.js?r=20"></script>
-<script src="src/ui.js?r=20"></script>
-<script src="src/circle-ui.js?r=20"></script>
-<script src="src/conclave-ui.js?r=20"></script>
-<script src="src/campaign.js?r=20"></script>
-<script src="src/roster.js?r=20"></script>
-<script src="src/boss.js?r=20"></script>
-<script src="src/rewards.js?r=20"></script>
-<script src="src/shop.js?r=20"></script>
-<script src="src/inventory.js?r=20"></script>
-<script src="src/arena.js?r=20"></script>
-<script src="src/pvp.js?r=20"></script>
-<script src="src/sandbox.js?r=20"></script>
-<script src="src/forecast.js?r=20"></script>
-<script src="src/indicators.js?r=20"></script>
-<script src="src/dawn-fx.js?r=20"></script>
-<script src="src/battle-ui.js?r=20"></script>
-<script src="src/timeline.js?r=20"></script>
-<script src="src/archive.js?r=20"></script>
-<script src="src/turn-clock.js?r=20"></script>
-<script src="src/controller.js?r=20"></script>
-<script src="src/guild-ui.js?r=20"></script>
-<script src="src/init.js?r=20"></script>
+<script src="src/install.js?r=20-nick"></script>
+<script src="balance.js?r=20-nick"></script>
+<script src="riandetta-vfx-audio.js?r=20-nick"></script>
+<script src="src/heroes.js?r=20-nick"></script>
+<script src="src/teams.js?r=20-nick"></script>
+<script src="src/guilds.js?r=20-nick"></script>
+<script src="src/seasons.js?r=20-nick"></script>
+<script src="src/profiles.js?r=20-nick"></script>
+<script src="src/forge.js?r=20-nick"></script>
+<script src="src/rules.js?r=20-nick"></script>
+<script src="src/world.js?r=20-nick"></script>
+<script src="src/circle.js?r=20-nick"></script>
+<script src="src/conclave.js?r=20-nick"></script>
+<script src="src/synergies.js?r=20-nick"></script>
+<script src="src/xevik.js?r=20-nick"></script>
+<script src="src/status.js?r=20-nick"></script>
+<script src="src/barriers.js?r=20-nick"></script>
+<script src="src/story-data.js?r=20-nick"></script>
+<script src="src/story-two.js?r=20-nick"></script>
+<script src="src/story.js?r=20-nick"></script>
+<script src="src/formation.js?r=20-nick"></script>
+<script src="src/mixed-balance.js?r=20-nick"></script>
+<script src="src/escort.js?r=20-nick"></script>
+<script src="src/competition.js?r=20-nick"></script>
+<script src="src/faction-matchups.js?r=20-nick"></script>
+<script src="src/combat.js?r=20-nick"></script>
+<script src="src/ai.js?r=20-nick"></script>
+<script src="src/music.js?r=20-nick"></script>
+<script src="src/audio.js?r=20-nick"></script>
+<script src="src/skill-scenes.js?r=20-nick"></script>
+<script src="src/skill-animation.js?r=20-nick"></script>
+<script src="src/mastery.js?r=20-nick"></script>
+<script src="src/ultimate-scenes.js?r=20-nick"></script>
+<script src="src/battle-art.js?r=20-nick"></script>
+<script src="src/identity-effects.js?r=20-nick"></script>
+<script src="src/effects.js?r=20-nick"></script>
+<script src="src/skill-demo.js?r=20-nick"></script>
+<script src="src/storage.js?r=20-nick"></script>
+<script src="src/auth.js?r=20-nick"></script>
+<script src="src/nick.js?r=20-nick"></script>
+<script src="src/network.js?r=20-nick"></script>
+<script src="src/settlement.js?r=20-nick"></script>
+<script src="src/ui.js?r=20-nick"></script>
+<script src="src/circle-ui.js?r=20-nick"></script>
+<script src="src/conclave-ui.js?r=20-nick"></script>
+<script src="src/campaign.js?r=20-nick"></script>
+<script src="src/roster.js?r=20-nick"></script>
+<script src="src/boss.js?r=20-nick"></script>
+<script src="src/rewards.js?r=20-nick"></script>
+<script src="src/shop.js?r=20-nick"></script>
+<script src="src/inventory.js?r=20-nick"></script>
+<script src="src/arena.js?r=20-nick"></script>
+<script src="src/pvp.js?r=20-nick"></script>
+<script src="src/sandbox.js?r=20-nick"></script>
+<script src="src/forecast.js?r=20-nick"></script>
+<script src="src/indicators.js?r=20-nick"></script>
+<script src="src/dawn-fx.js?r=20-nick"></script>
+<script src="src/battle-ui.js?r=20-nick"></script>
+<script src="src/timeline.js?r=20-nick"></script>
+<script src="src/archive.js?r=20-nick"></script>
+<script src="src/turn-clock.js?r=20-nick"></script>
+<script src="src/controller.js?r=20-nick"></script>
+<script src="src/guild-ui.js?r=20-nick"></script>
+<script src="src/init.js?r=20-nick"></script>
 </body>
 </html>

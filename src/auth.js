@@ -8,6 +8,7 @@ let saveData = null;
 function setAuthMode(mode) {
   SFX.click();
   authMode = mode;
+  if(hostedUrl)onlineHint();
   document.getElementById("tabLogin").classList.toggle("active", mode === "login");
   document.getElementById("tabReg").classList.toggle("active", mode === "register");
   document.getElementById("btnAuthSubmit").textContent = mode === "login" ? "ZALOGUJ SIĘ" : "ZAŁÓŻ KONTO";
@@ -68,4 +69,5 @@ function logout() {
   document.getElementById("authErr").textContent = "";
   document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
   document.getElementById("authScreen").classList.add("active");
+  if(hostedUrl)setAuthMode("login");
 }

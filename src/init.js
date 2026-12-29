@@ -4,7 +4,8 @@ const betaMode=document.body.dataset.beta;
 if(hostedUrl){
  document.getElementById('onlineMode').checked=true;
  switchAccountMode();
- document.getElementById('accountHint').textContent='Nowy sezon online · załóż konto przez e-mail. Użyj nowego hasła.';
+ document.getElementById('authUser').addEventListener('input',onlineHint);
+ onlineHint();
 }else if(betaMode){
  const local=betaMode==='local';
  document.getElementById('onlineMode').checked=true;
@@ -34,6 +35,14 @@ if(hostedUrl){
   if(key && getAccounts()[key]?.verifier)loginUser(key);
 } catch(error){reportStorage(error);}
 
+function onlineHint(){
+ if(!hostedUrl)return;
+ const user=document.getElementById('authUser'),reg=authMode==='register';
+ user.placeholder='Nick lub e-mail';
+ document.getElementById('authPass').autocomplete=reg?'new-password':'current-password';
+ document.getElementById('accountHint').textContent=!reg?'Użyj nicku z rejestracji lub adresu e-mail.':user.value.includes('@')?
+  'Potwierdź adres e-mail przed pierwszym logowaniem.':'Nick jest publiczny. Zapisz hasło (min. 8 znaków). Konta na nick nie odzyskasz e-mailem.';
+}
 function switchAccountMode(){
   const online=document.getElementById('onlineMode').checked;
   document.getElementById('authUser').placeholder=online?'E-mail':'Login';
