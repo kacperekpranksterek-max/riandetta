@@ -1,0 +1,154 @@
+let guildViewId=0,guildState=null,guildQuery='',guildBusy=false,toroTeam=[];
+let crestSerial=0;
+function crest(style=0){
+ const {ink:base,field,symbol,pattern,color}=GUILD_STYLES[style]||GUILD_STYLES[0];
+ const metal=GUILD_COLORS[color][3],id='metal-'+(++crestSerial),ink=metal?'url(#'+id+')':base;
+ const shade=metal===50?'#b57b19':'#8296b8';
+ const foil=metal?`<defs><linearGradient id="${id}" x2="95%" y2="46%"><stop stop-color="${shade}"/><stop offset=".23" stop-color="${base}"/><stop offset=".38" stop-color="#fff"/><stop offset=".57" stop-color="${shade}"/><stop offset=".8" stop-color="${base}"/><stop offset="1" stop-color="#fff"/></linearGradient></defs>`:'';
+ const sigils=['M15 27 43 41 50 26 57 41 85 27 74 47 55 56 50 76 45 56 26 47Z','M61 18A26 26 0 1 0 75 58A28 28 0 0 1 61 18Z','M50 14 74 41 50 76 26 41ZM50 27 39 42 50 59 61 42Z','M50 14Q80 48 60 66L47 77Q20 57 36 32L42 49Z','M20 31 39 44 50 20 61 44 80 31 68 62H32ZM35 67H65V72H35Z',
+ 'M50 12 57 29 74 22 67 39 85 46 67 53 74 70 57 63 50 80 43 63 26 70 33 53 15 46 33 39 26 22 43 29Z M50 36A10 10 0 1 0 50 56A10 10 0 1 0 50 36',
+ 'M50 13 59 26 55 56 74 52V62H55V76H45V62H26V52L45 56 41 26Z',
+ 'M50 13 69 37H61L76 54H64L80 68H55V80H45V68H20L36 54H24L39 37H31Z',
+ 'M50 12 58 36 83 36 63 51 71 76 50 60 29 76 37 51 17 36 42 36Z',
+ 'M12 46Q50 2 88 46Q50 90 12 46Z M50 30A16 16 0 1 0 50 62A16 16 0 1 0 50 30 M50 35 55 46 50 57 45 46Z',
+ 'M15 64 35 31 43 42 56 19 83 64Z M44 54 56 31 67 51 57 44Z',
+ 'M24 22H34V32H45V22H55V32H66V22H76V41H69L74 72H56V57Q50 47 44 57V72H26L31 41H24Z',
+ 'M50 12Q68 30 55 49Q77 17 81 43Q78 56 60 54L70 68 55 62 50 80 45 62 30 68 40 54Q22 56 19 43Q23 17 45 49Z',
+ 'M50 14A10 10 0 1 1 49 34H69V40H55V66L70 55 64 50 82 44 79 63 74 59 50 80 26 59 21 63 18 44 36 50 30 55 45 66V40H31V34H49A10 10 0 0 1 50 14Z',
+ 'M50 12 56 37 81 24 65 45 83 60 57 53 50 80 43 53 17 60 35 45 19 24 44 37Z',
+ 'M15 22 42 35 61 24 80 32 64 36 59 55 70 70 47 64 24 74 37 52 22 42Z',
+ 'M28 20H72Q72 50 54 54V66H70V73H30V66H46V54Q28 50 28 20Z',
+ 'M19 18 40 30 50 25 60 30 81 18 72 48 78 55 50 80 22 55 28 48Z M31 41 45 47 43 52Z M69 41 55 47 57 52Z'];
+ const patternPath=['','M11 45 62 12 88 19 16 66Z M38 89 87 49Q84 73 50 97Z','M12 19H31V38H12ZM31 38H50V57H31ZM50 19H69V38H50ZM69 38H88V57H69ZM17 57H31V76Q21 69 17 57ZM50 57H69V76H50ZM31 76H50V96Z','M50 52 15 20 33 15ZM50 52 68 15 86 21ZM50 52 80 71 65 86ZM50 52 34 86 20 71Z','M38 15H62V88L50 95 38 88Z','M15 41 50 18 85 41V54L50 31 15 54ZM22 65 50 46 78 65 72 76 50 60 28 76Z','M42 13H58V38H88V54H58V91L50 96 42 91V54H12V38H42Z'][pattern];
+ return `<svg class="guild-crest" viewBox="0 0 100 110" aria-hidden="true">${foil}<path fill="${field}" stroke="${ink}" stroke-width="3" d="M5 13 50 3 95 13V46Q95 80 50 105Q5 80 5 46Z"/><path fill="none" stroke="${ink}" d="M11 18 50 9 89 18V46Q89 76 50 98Q11 76 11 46Z"/><path fill="${ink}" opacity=".21" d="${patternPath}"/><path fill-rule="evenodd" stroke="${field}" stroke-width="1.5" fill="${ink}" d="${sigils[symbol]}"/></svg>`;
+}
+async function refreshGuild(query=guildQuery){
+ const token=++guildViewId,panel=document.getElementById('guildPanel');
+ guildQuery=query;
+ try{
+  if(onlineSession){
+   await pending;if(token!==guildViewId)return;
+   const {profile,view}=await api('guildView',{query});
+   if(token!==guildViewId)return;
+   if(profile.rev>=revision)acceptProfile(profile);
+   guildState=view;
+  }else{
+   const account=getAccounts()[currentUser];
+   if(account&&revision!==(account.revision||0)){
+    revision=account.revision||0;saveData=normalizeSave(account.save);updateTopBar();
+   }
+   guildState=localSeasons((players,a,dirty)=>{
+     if(guildIncome(players,a,Date.now()))dirty.add(a);
+     return guildView(players,a,query);
+   });
+  }
+  drawGuild(panel,guildState);
+ }catch(e){if(token===guildViewId)panel.innerHTML='<div class="box">'+escapeHtml(e.message)+' <button onclick="refreshGuild()">Odśwież</button></div>';}
+}
+async function guildDo(action,i){
+ if(guildBusy)return;
+ const v=guildState;
+ if(action==='leave'&&!confirm(v.hall.size===1?'Rozwiązać gildię? Jej poziom i ozdoby przepadną.':'Opuścić gildię? Przywództwo przejmie ostatnio aktywny członek o najwyższej randze, jeżeli jesteś liderem.'))return;
+ const p={action,order:crypto.randomUUID(),guild:v.hall?.id??v.inbox[i]?.id,target:v.candidates?.[i]?.id,
+   style:i,name:document.getElementById('guildName')?.value};
+ if(action==='description')p.description=document.getElementById('guildDescription').value;
+ if(action==='role'||action==='kick'){
+   const m=v.members[i];p.target=m.id;
+   if(action==='role')p.role=+document.getElementById('role-'+i).value;
+   if(action==='kick'&&!confirm('Usunąć gracza '+m.name+' z gildii?'))return;
+ }
+ if(action==='color'){
+  p.color=i;
+  if(!confirm('Odblokować kolor „'+GUILD_COLORS[i][0]+'” dla całej gildii za '+GUILD_COLORS[i][3]+' własnego złota?'))return;
+ }
+ const owner=currentUser;
+ guildBusy=true;
+ try{
+  if(onlineSession)await syncPreferences('guild',p);
+  else localSeasons((players,a,dirty)=>guildAction(players,a,p,dirty,()=>crypto.randomUUID()));
+  if(owner===currentUser){SFX.click();await refreshGuild();}
+ }catch(e){alert(e.message);}finally{guildBusy=false;}
+}
+function drawGuild(panel,v){
+ const h=v.hall,esc=escapeHtml;
+ const button=(action,label,i,off=false)=>`<button class="btn-sm" ${off?'disabled':''} onclick="guildDo('${action}',${i??'undefined'})">${label}</button>`;
+ const ranking=`<article class="guild-ranking"><h3>Ranking gildii</h3><small>Suma WEB członków · przy remisie decyduje poziom</small>
+ <div class="hall-scroll">${v.ranking.map((g,i)=>`<div class="hall-row"><b>${i+1}.</b>${crest(g.style)}<span><strong>${esc(g.name)}</strong> · poz. ${g.level} · ${g.size} os.<small>${esc(g.description)}</small></span><b>${g.web} WEB</b></div>`).join('')||'<p>Załóż pierwszą gildię.</p>'}</div></article>`;
+ const header=`<div class="hall-head">${crest(h?.style)}<div><small>${h?'GILDIA · POZIOM '+h.level:'BRACTWA RIANDETTY'}</small><h2>${h?esc(h.name):'Gildie'}</h2>
+ ${h?`${h.next?`<progress value="${h.score-h.floor}" max="${h.next-h.floor}"></progress>`:'<b>Maksymalny poziom</b>'}<p>${h.score}${h.next?' / '+h.next:''} pkt · ${h.size} graczy</p>
+ <p>${h.income?'+'+h.income+' złota'+(h.xevik?' i 1 Xevik':'')+' co 24 h · kolejna wypłata od '+new Date(v.payoutAt).toLocaleString('pl-PL',{dateStyle:'short',timeStyle:'short'}):'Poziom 2 · +1 złota co 24 h'}${h.level<3?' · Poziom 3 · +2 złota co 24 h':''}${h.level<4?' · Poziom 4 od 190 pkt · dodatkowo 1 Xevik':''}</p>
+ <p>${esc(h.description)}</p>${v.mine?`<textarea maxlength="300" id="guildDescription" aria-label="Opis gildii" placeholder="Opis gildii">${esc(h.description)}</textarea>${button('description','Zapisz opis')}`:''}`:'<p>Wspólny herb, codzienna wyprawa i pięć punktów rozwoju od każdego gracza.</p>'}
+ </div><button class="btn-sm" onclick="refreshGuild()">Odśwież</button></div>`;
+ const info=onlineSession?'Zapraszaj graczy z tego serwera.':'Tryb lokalny łączy konta z tej samej przeglądarki.';
+ if(!h){
+  panel.innerHTML=header+`<div class="hall-grid"><article><h3>Załóż gildię</h3><p>${info}</p>
+   <input id="guildName" minlength="3" maxlength="28" placeholder="Nazwa gildii" aria-label="Nazwa gildii">
+   ${button('found','Załóż za 20 🪙',null,saveData.gold<20)}<p>Masz ${saveData.gold} złota. Przyjęcie zaproszenia jest bezpłatne.</p></article>
+   <article><h3>Zaproszenia</h3>${v.inbox.map((g,i)=>'<div class="hall-row">'+crest(g.style)+'<b>'+esc(g.name)+' · poz. '+g.level+'</b>'+button('accept','Dołącz',i)+button('decline','Odrzuć',i)+'</div>').join('')||'<p>Brak nowych zaproszeń.</p>'}</article></div>`+ranking;
+  return;
+ }
+ const done=k=>v.tasks.includes(k),full=v.tasks.length===4;
+ panel.innerHTML=header+`<div class="hall-grid">
+ <article><h3>Twój wkład · ${full?5:v.tasks.length}/5</h3>
+ ${['Rozegraj bitwę na Arenie','Wesprzyj skarbiec','Zaatakuj Radiego','Pokonaj Hordę Toro','Premia za komplet zadań'].map((label,i)=>{
+   const ok=i===4?full:done(GUILD_TASKS[i]);
+   return '<div class="hall-row"><span>'+(ok?'✓':'◇')+' '+label+'</span>'+(ok?'<b>+1</b>':i===1?button('tribute','Wpłać 1 🪙',null,saveData.gold<1):(i===0||i===2)?'<button class="btn-sm" onclick="showScreen(\''+(i?'bossScreen':'arenaScreen')+'\')">Idź</button>':'')+'</div>';
+ }).join('')}<small>Odnowienie o 23:59 czasu polskiego</small></article>
+ ${crestControls(h,v.mine)}</div>
+ <article class="toro"><img src="img/horda-toro.png" alt="Horda Toro"><div><small>CODZIENNA WYPRAWA · 5 ZŁOTA</small>
+ <h2>Horda Toro</h2><b>10 000 HP &nbsp; 200 ATK &nbsp; 300 INIT</b><p>Atak podstawowy wywołuje krwawienie. Specjalny zadaje 180 nieuchronnych obrażeń każdemu bohaterowi. Horda odzyskuje 5% zadanych obrażeń. Walczysz bez limitu ruchów na bohatera. Po porażce możesz spróbować ponownie.</p>
+ ${done('toro')?'<strong>Wyprawa zakończona · nagroda odebrana</strong>':''}</div></article>
+ ${done('toro')?'':'<article><div id="toroSavedBar" class="saved-teams-bar"></div><div id="toroPick"></div></article>'}
+ <div class="hall-grid"><article><h3>Gracze · dziś / łącznie</h3>${v.members.map((m,i)=>{
+ const change=v.rank===4&&!m.self||v.rank===3&&!m.rank;
+ return `<div class="hall-row"><span>${m.leader?'♛ ':''}${esc(m.name)}${m.self?' (Ty)':''}<small>${GUILD_ROLES[m.rank]} · ${m.web} WEB</small></span><b>${m.today} / ${m.score}</b>
+ ${change?`<select aria-label="Ranga gracza" id="role-${i}">${GUILD_ROLES.slice(0,v.rank===4?4:2).map((r,k)=>'<option value="'+k+'" '+(m.rank===k?'selected':'')+'>'+r+'</option>').join('')}</select>${button('role','Nadaj',i)}`:''}
+ ${v.rank>=2&&v.rank>m.rank?button('kick','Usuń',i):''}</div>`;
+ }).join('')}
+ ${button('leave',h.size===1?'Rozwiąż gildię':'Opuść gildię')}</article>
+ ${v.rank>=2?`<article><h3>Zaproszenia</h3><p>${info}</p>
+ <form onsubmit="refreshGuild(this.elements.q.value);return false"><input name="q" placeholder="Nick gracza" aria-label="Nick gracza"><button class="btn-sm">Szukaj</button></form>
+ <div class="hall-scroll">${v.candidates.map((c,i)=>'<div class="hall-row"><span>'+esc(c.name)+'</span>'+button(c.sent?'withdraw':'invite',c.sent?'Cofnij':'Zaproś',i)+'</div>').join('')||'Brak wolnych graczy.'}</div></article>`:''}</div><p>Po 14 dniach nieobecności lidera dowództwo przejmuje ostatnio aktywny gracz najwyższej rangi. Marszałek i zastępca zapraszają graczy i usuwają niższe rangi. Zastępca może awansować członka na weterana. Weteran to tytuł honorowy.</p>`+ranking;
+ const input=panel.querySelector('[name=q]');if(input)input.value=guildQuery;
+ if(!done('toro'))renderToro();
+}
+function pickToro(i){
+ const h=HEROES[i];
+ if(toroTeam.includes(h))toroTeam=toroTeam.filter(a=>a!==h);
+ else if(validTeam([...toroTeam,h],saveData.owned,25,saveData.fusion))toroTeam.push(h);
+ else return alert('Sprawdź koszt, Fuzję i liczbę kart.');
+ renderToro();
+}
+let toroSort='name';
+function renderToro(){
+ renderSavedTeamsBar('toro');
+ const root=document.getElementById('toroPick'),scroll=root.querySelector('.toro-grid')?.scrollTop||0;
+ const hero=h=>`<button class="btn-sm" aria-pressed="${toroTeam.includes(h)}" onclick="pickToro(${h.id})">${thumbImgTag(h.name)}${h.name} · ${h.cost}${toroSort==='trait'?' · '+h.trait:''}</button>`;
+ root.innerHTML=`<div class="hall-row"><b>Koszt ${toroTeam.reduce((n,h)=>n+h.cost,0)} / 25 · ${toroTeam.length}/5</b>
+ <button class="btn-sm" onclick="openForecast('toro')">Statystyki</button>
+ <button class="btn-gold" id="startToro" onclick="currentBattleMode='toro';launchBattle(toroTeam,[HORDA_TORO],currentDisplayName,HORDA_TORO.name)" ${toroTeam.length?'':'disabled'}>Ruszaj do walki</button></div>
+ <div class="toro-selection">${toroTeam.map(hero).join('')||'Wybierz bohaterów poniżej.'}</div>
+ <label>Sortuj <select id="toroSort" onchange="toroSort=this.value;renderToro();document.querySelector('.toro-grid').scrollTop=0">
+ ${Object.entries({name:'Nazwa A–Z',trait:'Trait',cost:'Koszt rosnąco',high:'Koszt malejąco'}).map(([key,title])=>'<option value="'+key+'" '+(key===toroSort?'selected':'')+'>'+title+'</option>').join('')}</select></label>
+ <div class="toro-grid">${HEROES.filter(h=>saveData.owned.includes(h.name)).sort((a,b)=>{
+    const byName=a.name.localeCompare(b.name,'pl');
+    if(toroSort==='trait')return a.trait.localeCompare(b.trait,'pl')||byName;
+    if(toroSort==='name')return byName;
+    return (toroSort==='high'?-1:1)*(a.cost-b.cost)||byName;
+ }).map(hero).join('')}</div>`;
+ root.querySelector('.toro-grid').scrollTop=scroll;
+}
+
+function crestControls(h,leader){
+ const current=GUILD_STYLES[h.style]||GUILD_STYLES[0];
+ function choices(key,labels){
+   return '<div class="crest-list crest-'+key+'">'+labels.map((label,j)=>{
+     if(key==='color'&&GUILD_COLORS[j][3]&&!h.colors.includes(j))return '';
+     const next={...current,[key]:j};
+     const i=GUILD_STYLES.findIndex(s=>s.symbol===next.symbol&&s.color===next.color&&s.pattern===next.pattern);
+     return `<button title="${label}" aria-label="${label}" aria-pressed="${i===h.style}" onclick="guildDo('style',${i})">${key==='color'?'<i style="background:'+GUILD_COLORS[j][2]+';border-color:'+GUILD_COLORS[j][1]+'"></i>':crest(i)}</button>`;
+   }).join('')+'</div>';
+ }
+ return `<article><h3>Herb gildii</h3><p>${current.name}</p>
+ ${leader?'<small>Zmieniaj bez opłat. Wybór zapisuje się od razu.</small><h4>Godło</h4>'+choices('symbol',GUILD_SIGILS)+'<h4>Kolory</h4>'+choices('color',GUILD_COLORS.map(c=>c[0]))+GUILD_COLORS.map(([label,ink,field,price],j)=>price&&!h.colors.includes(j)?`<button class="btn-sm" style="color:${ink};background:${field}" onclick="guildDo('color',${j})" ${saveData.gold<price?'disabled':''}>✦ ${label} · ${price} złota</button>`:'').join('')+'<h4>Tło tarczy</h4>'+choices('pattern',GUILD_FIELDS):crest(h.style)+'<p>Herb wybiera lider.</p>'}</article>`;
+}

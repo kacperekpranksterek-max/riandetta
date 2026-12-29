@@ -1,0 +1,162 @@
+// The interval labelled Tuesday begins at 23:59 on Monday in Warsaw.
+const warsawDate=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Warsaw',year:'numeric',month:'2-digit',day:'2-digit'});
+function periods(now=Date.now()){
+ const day=warsawDate.format(new Date(now+60000));
+ const d=new Date(day+'T00:00:00Z');
+ d.setUTCDate(d.getUTCDate()-(d.getUTCDay()+5)%7);
+ return {day,week:d.toISOString().slice(0,10)};
+}
+function dailyPrize(rank){
+ return rank<1?0:rank===1?20:rank===2?15:rank===3?12:rank<=10?10:rank<=20?8:0;
+}
+function ladder(players){
+ return players.filter(a=>Array.isArray(a.team_cards)&&validTeam(a.team_cards.map(n=>HERO_BY_NAME[n]),a.save.owned,25,a.save.fusion))
+   .sort((a,b)=>b.elo-a.elo||((a.publicId||a.username)<(b.publicId||b.username)?-1:1));
+}
+function noteChampion(players,dirty){
+ const first=ladder(players)[0];
+ if(first&&!first.save.stats.champion){first.save.stats.champion=1;dirty.add(first);}
+}
+function resetPeriods(players,now){
+ const next=periods(now),ranked=ladder(players);
+ const changes=[];
+ for(const a of players){
+  const s=a.save,old=s.season;
+  s.createdDay??=[s.lastLoginDay,old?.day,s.lastArena?.day,next.day].filter(Boolean).sort()[0];
+  if(s.lastArena?.rank===1)s.stats.champion=1;
+  if(old?.day>=next.day)continue;
+  const rank=ranked.indexOf(a)+1;
+  const arena=old?.completed?dailyPrize(rank):0;
+  const reset=!!old&&old.week!==next.week;
+  const radi=reset?Math.floor(old.best/500):0;
+  if(old){
+   if(rank===1)s.stats.champion=1;
+   s.lastArena={day:old.day,rank,elo:a.elo,gold:arena};
+   if(reset)s.lastRadi={week:old.week,best:old.best,gold:radi};
+   s.gold+=arena+radi;
+   if(reset)a.elo=1000;
+  }
+  s.season={...next,hits:{},used:0,completed:0,best:reset?0:old?.best||0};
+  changes.push({a,rank,arena,radi,old,reset});
+ }
+ return changes;
+}
+function attackOptions(players,a){
+ const ranked=ladder(players),at=ranked.findIndex(t=>t.username===a.username);
+ if(at<0||a.save.season.used>=10)return [];
+ const range=ranked.filter((_,i)=>i!==at&&Math.abs(i-at)<=3);
+ const regular=range.filter(x=>(a.save.season.hits[x.publicId||x.username]||0)<2);
+ return regular.length?regular:range;
+}
+function authorizeAttack(players,a,opponent){
+ const candidate=attackOptions(players,a).find(o=>(o.publicId||o.username)===opponent);
+ if(!candidate)throw Error('Atak niedostępny. Sprawdź obronę, bieżące pozycje i limit prób.');
+ const day=a.save.season;
+ day.used++;
+ const repeat=day.hits[opponent]=(Object.hasOwn(day.hits,opponent)?day.hits[opponent]:0)+1;
+ return {candidate,ticket:{day:day.day,guildMember:a.save.guild?.member,repeat,elo:a.elo,other:candidate.elo,opponent}};
+}
+function eloDelta(elo,other,outcome,repeat,k=28){
+ const expected=1/(1+10**((other-elo)/400));
+ return Math.round(k*(repeat<=1?1:repeat===2?.75:.25)*(outcome-expected));
+}
+function finishAttack(a,other,ticket,result){
+ const s=a.save;
+ if(ticket.day!==s.season.day)throw Error('Dzienny okres tej walki już się zakończył.');
+ const win=result==='ally',loss=result==='enemy';
+ const delta=eloDelta(ticket.elo,ticket.other,win?1:loss?0:.5,ticket.repeat);
+ a.elo+=delta;other.elo-=delta;
+ const key=win?'wins':loss?'losses':'draws';
+ a[key]=(a[key]||0)+1;
+ s.season.completed++;
+ if(ticket.guildMember&&ticket.guildMember===s.guild?.member)guildCredit(s,'arena');
+ for(const [key,yes] of [['winRun',win],['lossRun',loss]]){
+  s.stats[key]=yes?(s.stats[key]||0)+1:0;
+  s.stats[key+'Best']=Math.max(s.stats[key+'Best']||0,s.stats[key]);
+ }
+ return delta;
+}
+function recordRadi(s,damage){
+ s.season.best=Math.max(s.season.best,damage);
+ s.stats.bestBossDmg=Math.max(s.stats.bestBossDmg||0,damage);
+}
+function seasonText(s){
+ const x=s.season;
+ return 'Ataki '+(10-x.used)+'/10 · rozliczenie '+x.day+' o 23:59 (Warszawa). Co najmniej 1 zakończony atak. Miejsca 1 / 2 / 3 / 4–10 / 11–20 dają 20 / 15 / 12 / 10 / 8 złota. W poniedziałek po nagrodach ELO wraca do 1000.';
+}
+function localSeasons(action){
+ const accounts=getAccounts(),players=Object.entries(accounts).map(([id,e])=>localPlayer(id,e));
+ const self=players.find(a=>a.username===currentUser);
+ if(!self||revision!==(accounts[currentUser].revision||0))throw Error('Odśwież grę po zmianie zapisu w innej karcie.');
+ self.save=structuredClone(saveData);
+ const rollovers=resetPeriods(players,Date.now());
+ for(const {a,old,rank,arena,radi,reset} of rollovers)if(old){
+  const summary={day:old.day,rank,arena,radi,reset,elo:a.save.lastArena.elo,best:old.best};
+  const previous=Array.isArray(a.save.localPeriods)?a.save.localPeriods:[];
+  a.save.localPeriods=[summary,...previous].slice(0,84);
+ }
+ const changed=new Set(rollovers.map(x=>x.a));
+ guildSuccession(players,Date.now(),changed);
+ if(!self.save.activeAt||Date.now()-self.save.activeAt>60000){self.save.activeAt=Date.now();changed.add(self);}
+ const result=action?.(players,self,changed);
+ if(changed.size)noteChampion(players,changed);
+ if(changed.size){
+  for(const a of changed){
+   const e=accounts[a.username];
+   a.save.arena={...a.save.arena,elo:a.elo,wins:a.wins,losses:a.losses,draws:a.draws};
+   e.save=a.save;e.revision=(e.revision||0)+1;
+  }
+  saveAccounts(accounts);revision=accounts[currentUser].revision;
+  saveData=self.save;updateTopBar();
+ }
+ return result;
+}
+
+// Ordinal days use Warsaw calendar labels, so daylight saving changes don't break a streak.
+function noteSignIn(s,day){
+ if(s.lastLoginDay>=day)return false;
+ const stats=s.stats;
+ const consecutive=Date.parse(day)-Date.parse(s.lastLoginDay)===86400000;
+ stats.loginStreak=consecutive?(stats.loginStreak||0)+1:1;
+ stats.bestLoginStreak=Math.max(stats.bestLoginStreak||0,stats.loginStreak);
+ s.lastLoginDay=day;
+ return true;
+}
+function radiLeft(s,day){
+ if(s.lastBossDate!==day)return 2;
+ return s.bossAttempts===2?0:1; // Old saves only stored the date of the single attempt.
+}
+function takeRadiAttempt(s,day){
+ const left=radiLeft(s,day);
+ if(!left)throw Error('Obie dzisiejsze próby z Radim zostały wykorzystane.');
+ s.lastBossDate=day;
+ s.bossAttempts=3-left;
+ if(s.guild)guildCredit(s,'radi',day);
+ return {day};
+}
+function campaignGold(stage){return stage===20?2:1;}
+const ACTIVE_LOOT=[
+ {weight:40,kind:'gold',qty:4,label:'4 złota'},
+ {weight:20,kind:'gold',qty:5,label:'5 złota'},
+ {weight:15,kind:'steel',qty:1,label:'Astralna Stal'},
+ {weight:10,kind:'gold',qty:3,label:'3 złota'},
+ {weight:5,kind:'gold',qty:10,label:'10 złota'},
+ {weight:10,kind:'gems',qty:1,label:'Klejnoty z Godbergu'}
+];
+function chestPrice(s,day){return s.chestDay===day?10:1;}
+function buyChest(s,day,price){
+ if(price!==chestPrice(s,day))throw Error('Cena skrzyni uległa zmianie. Sprawdź ofertę.');
+ if(s.gold<price)throw Error('Za mało złota.');
+ s.gold-=price;s.chestDay=day;s.items.chests++;
+}
+function openChest(s,roll){
+ if(!s.items.chests)throw Error('Brak skrzyni w ekwipunku.');
+ if(!Number.isInteger(roll)||roll<0||roll>=100)throw Error('Błąd losowania.');
+ const index=ACTIVE_LOOT.findIndex(p=>(roll-=p.weight)<0);
+ const prize=ACTIVE_LOOT[index];
+ s.items.chests--;
+ s.stats.chestsOpened=(s.stats.chestsOpened||0)+1;
+ s.lastPrize=index;
+ if(prize.kind==='gold')s.gold+=prize.qty;
+ else s.items[prize.kind]+=prize.qty;
+}

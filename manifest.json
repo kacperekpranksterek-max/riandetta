@@ -1,9 +1,33 @@
 {
   "name": "Riandetta — Mroczne Fantasy RPG",
   "short_name": "Riandetta",
-  "start_url": "./index.html",
+  "start_url": "./",
   "display": "standalone",
   "background_color": "#06070b",
   "theme_color": "#06070b",
-  "orientation": "portrait"
+  "orientation": "any",
+  "id": "./",
+  "scope": "./",
+  "lang": "pl",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "description": "Buduj drużynę, walcz na Arenie i rozwijaj gildię w Riandetcie."
 }

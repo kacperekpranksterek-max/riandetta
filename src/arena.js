@@ -1,0 +1,149 @@
+let arenaTeamPick = [];
+let activeArenaOpponent = null;
+
+
+function renderArenaScreen() {
+  if (!saveData) return;
+  arenaTeamPick = arenaTeamPick.filter(h => saveData.owned.includes(h.name));
+  const cost = arenaTeamPick.reduce((s, h) => s + h.cost, 0);
+  document.getElementById("arenaCostBadge").textContent = `Koszt: ${cost} / 25 (${arenaTeamPick.length}/5)`;
+  document.getElementById("arenaSlots").innerHTML = [0,1,2,3,4].map(i => {
+    const h = arenaTeamPick[i];
+    return h
+      ? `<div class="slot filled" onclick="removeArenaSlot(${i})"><div class="s-name">${h.name}</div><div class="s-meta">${h.trait} • ${h.cost}</div></div>`
+      : `<div class="slot"><span style="color:var(--muted)">Pusty</span></div>`;
+  }).join("");
+  const syn = lineupSynergies(arenaTeamPick,'arena');
+  document.getElementById("arenaSynergies").innerHTML = syn.tags.length
+    ? syn.tags.map(t => `<span class="syn-pill ${t.cls}">${t.txt}</span>`).join("")
+    : `<span style="font-size:0.72rem; color:var(--muted);">Wybierz do 5 posiadanych postaci poniżej.</span>`;
+  renderSavedTeamsBar("arena");
+  renderArenaRoster();
+  loadArenaData();
+}
+
+function renderArenaRoster() {
+  if (!saveData) return;
+  const q = (document.getElementById("arenaSearch").value || "").toLowerCase().trim();
+  const tr = document.getElementById("arenaTraitFilter").value;
+  const picked = new Set(arenaTeamPick.map(h => h.name));
+  const list = HEROES.filter(h => saveData.owned.includes(h.name) && (!q || h.name.toLowerCase().includes(q) || h.trait.toLowerCase().includes(q)) && (!tr || h.trait === tr));
+  document.getElementById("arenaRosterGrid").innerHTML = list.map(h => `
+    <div class="r-card ${picked.has(h.name) ? 'picked' : ''}" onclick="toggleArenaHero('${h.name.replace(/'/g, "\'")}')">
+      <div class="r-card-inner">
+        <div class="r-thumb">${thumbImgTag(h.name)}</div>
+        <div class="r-info">
+          <div class="r-top"><span>${h.name}</span><span style="color:var(--gold)">${h.cost}</span></div>
+          <div class="r-trait">${h.trait}</div>
+          <div class="r-stats"><span>❤️${h.hp}</span><span>⚔️${h.atk}</span><span>⚡${h.init}</span></div>
+        </div>
+      </div>
+    </div>`).join("");
+}
+
+function toggleArenaHero(name) {
+  SFX.click();
+  const idx = arenaTeamPick.findIndex(h => h.name === name);
+  if (idx >= 0) arenaTeamPick.splice(idx, 1);
+  else {
+    if (arenaTeamPick.length >= 5) return;
+    const h = HERO_BY_NAME[name];
+    const cost = arenaTeamPick.reduce((s, x) => s + x.cost, 0);
+    if (cost + h.cost > 25) { alert("Przekroczono limit 25 pkt!"); return; }
+    if(!allowPick(arenaTeamPick,h))return;
+    arenaTeamPick.push(h);
+  }
+  renderArenaScreen();
+}
+function removeArenaSlot(i) { SFX.click(); arenaTeamPick.splice(i, 1); renderArenaScreen(); }
+function clearArenaTeam() { SFX.click(); arenaTeamPick = []; renderArenaScreen(); }
+
+let arenaVersion=0,arenaOpponents=[];
+async function saveArenaDefense(){
+  if(!validTeam(arenaTeamPick,saveData.owned,25,saveData.fusion))return alert("Wybierz prawidłowy skład.");
+  const team=arenaTeamPick.map(h=>h.name);
+  if(onlineSession){
+    if(!await syncPreferences("defense",{team}))return;
+  }else{
+    localSeasons((players,a,dirty)=>{a.team_cards=team;a.save.arena={...a.save.arena,team};dirty.add(a);});
+  }
+  document.getElementById("arenaStatusMsg").textContent="Zapisano obronę.";
+  loadArenaData();
+}
+function updateArenaAfterMatch(won){
+  localSeasons((players,a,changed)=>{
+    const target=players.find(x=>x.username===battle.ticket.opponent);
+    finishAttack(a,target,battle.ticket,battle.result);
+    changed.add(a);changed.add(target);
+  });
+  for(const u of units.filter(u=>u.side==="ally")){
+    saveData.stats.maxHit=Math.max(saveData.stats.maxHit||0,u.maxHit);
+    for(const key of ["ultsUsed","crits"])saveData.stats[key]=(saveData.stats[key]||0)+u[key];
+  }
+  if(won){
+    saveData.stats.wins=(saveData.stats.wins||0)+1;
+    if(lastAllyList.length>=3&&lastEnemyList.length>=3&&getAlive("ally").length===lastAllyList.length)saveData.stats.flawlessWins=(saveData.stats.flawlessWins||0)+1;
+  }
+  writeSave();
+}
+async function loadArenaData(){
+  const version=++arenaVersion;
+  const oppEl=document.getElementById("arenaOpponentsList"),lbEl=document.getElementById("arenaLeaderboard");
+  let list;
+  try{
+    let season;
+    if(onlineSession){
+      const response=await api('arena');
+      list=response.ranking;season=response.season;
+      if(version===arenaVersion&&season.day!==saveData.season.day)acceptProfile(await api('me'));
+    }else{
+      localSeasons();
+      const players=Object.entries(getAccounts()).map(([key,e])=>localPlayer(key,e)),a=players.find(x=>x.username===currentUser);
+      const available=attackOptions(players,a);
+      list=ladder(players).map(x=>({...x,profile:publicProfile(x),attack:available.includes(x),xevik_upgrades:x.save.xevikUpgrades,history_cards:x.save.historyCards}));
+      season=saveData.season;
+    }
+    if(version===arenaVersion)document.getElementById('seasonInfo').textContent=seasonText({season})+' Atakuj w zasięgu ±3 miejsc. Do 2 prób na rywala, chyba że wyczerpano wszystkie inne cele.';
+  }catch(e){if(version===arenaVersion)oppEl.textContent=e.message;return;}
+  if(version!==arenaVersion||!currentUser)return;
+  arenaRows=list;
+  const me=list.find(a=>onlineSession?a.self:a.username===currentUser);
+  document.getElementById("arenaEloBadge").textContent="ELO "+(me?.elo??1000)+(onlineSession?"":" · lokalnie");
+  const others=arenaOpponents=list.filter(a=>a.attack);
+    oppEl.innerHTML = others.length ? others.map((o, i) => `
+      <div class="stage-card" style="cursor:default;">
+        <div class="st-top">
+          <span>⚔️ ${escapeHtml(o.display_name)}</span>
+          <span class="st-fmt">ELO ${o.elo}</span>
+        </div>
+        <div class="st-enemies">${o.team_cards.join(", ")}</div>
+        <button class="btn-gold" style="margin-top:6px; padding:6px 10px; font-size:0.76rem;" onclick="startArenaMatch(${i})">Atakuj</button>
+        <button class="btn-sm" onclick="openForecast('arena',${i})">Podgląd mojego składu</button>
+      </div>`).join("") : `<div style="font-size:0.8rem; color:var(--muted);">Brak dostępnych celów. Sprawdź limit prób i zapisz obronę.</div>`;
+
+    lbEl.innerHTML = list.length ? `
+      <table class="boss-lb-table">
+        <thead><tr><th>#</th><th>Gracz</th><th>W/L</th><th>ELO</th></tr></thead>
+        <tbody>
+          ${list.filter(r=>r.team_cards.length).map((r, i) => `
+            <tr class="${(onlineSession?r.self:r.username === currentUser) ? 'me' : ''}">
+              <td><strong>${i === 0 ? '🥇' : (i === 1 ? '🥈' : (i === 2 ? '🥉' : '#'+(i+1)))}</strong></td>
+              <td>${rankName(r.profile,i,"arena")}</td>
+              <td>${r.wins}/${r.losses}</td>
+              <td><strong style="color:var(--gold);">${r.elo}</strong></td>
+            </tr>`).join("")}
+        </tbody>
+      </table>` : `<div style="font-size:0.8rem; color:var(--muted);">Ranking jest jeszcze pusty.</div>`;
+}
+function startArenaMatch(idx) {
+  if (!arenaTeamPick.length) { alert("Najpierw wybierz swoją drużynę Areny powyżej!"); return; }
+  const opp = arenaOpponents[idx];
+  if (!opp) return;
+  const eTeam = opp.team_cards.map(nm => HERO_BY_NAME[nm]).filter(Boolean);
+  if (!eTeam.length) return;
+  activeArenaOpponent = opp;
+
+  currentBattleMode = "arena";
+  activeCampaignStage = null; activeFireStage = null;
+  launchBattle(arenaTeamPick, eTeam, `TY (${currentDisplayName})`, `ARENA: ${opp.display_name} (ELO ${opp.elo})`, 1.0, null);
+}
