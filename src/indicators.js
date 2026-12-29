@@ -33,7 +33,7 @@ function combatBadges(u){
  ];
  const bonuses=[
   ['power','ATK +'+u.power+'%'],['armor','DEF +'+u.armor+'%'],['haste','Tempo +'+u.haste+'%'],
-  ['dodge','Unik +'+u.dodge+' p.p.'],['crit','Krytyk +'+u.crit+' p.p.'],['counter','Szansa kontry '+u.counter+'%'],
+  ['dodge','Unik +'+u.dodge+' p.p. · limit '+Math.round(ENG.evdCap*100)+'%'],['crit','Krytyk +'+u.crit+' p.p.'],['counter','Szansa kontry '+u.counter+'%'],
   ['addCounter','Kontra +'+u.addCounter+' p.p.'],['reflect','Odbija '+u.reflect+'% utraconego HP'],
   ['thorns','Po trafieniu wywołuje krwawienie raz na turę'],
   ['shieldTempo','Po absorpcji tarczą +'+u.shieldTempo+' do paska tury'],
@@ -48,6 +48,7 @@ function combatBadges(u){
  if(u.stunned)badge('STUN','stun','Ogłuszenie. Postać traci najbliższą turę, po czym zyska czasową odporność na ogłuszenie.');
  if(u.stunImm)badge('ODP','buff','Odporność na ponowne ogłuszenie do następnej tury tej postaci.');
  timed('antiheal','−LEC','curse','Osłabienie leczenia. Postać odzyskuje o '+u.antiheal+'% mniej HP z leczenia.');
+ if(u.mirror)badge('LUSTRO','buff','Zwierciadło Divesa odbije następne obrażenia w ich źródło.');
  if(u.decay)badge('ROZPAD','curse','Na początku każdej tury tracisz 10% maks. HP. Efekt pozostaje do końca walki. Aio zyskuje 2 p.p. uniku za każdy impuls.');
  timed('ultBlock','BLOK ULT','ultblock','Nie można użyć umiejętności ostatecznej.');
  timed('curse','KLĄTWA','curse','Atak i obrona są obniżone o 15%.');

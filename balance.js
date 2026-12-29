@@ -12,7 +12,7 @@ window.RIANDETTA_ENGINE = {
   teamShield: 0.09,       // Tarcza drużynowa (% maks. HP)
   selfShield: 0.13,       // Tarcza własna (% maks. HP)
   dotMult: 0.22,          // Obrażenia DoT (% ATK)
-  evdCap: 0.42,           // Maksymalny Unik (0.42 = 42%)
+  evdCap: 0.50,           // Maksymalny Unik (50%)
   dampStartRound: 5,      // Od której rundy zaczyna się zmęczenie leczeniem
   dampPerRound: 0.10      // Ile % spada leczenie co rundę (0.10 = -10%)
 };

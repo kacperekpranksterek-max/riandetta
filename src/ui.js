@@ -485,7 +485,7 @@ function openHeroModal(name,inspected=null,newVolume=0) {
      <button onclick="closeHeroModal()" aria-label="Zamknij kartę bohatera">×</button></nav>`:''}
     ${newVolume?'<div class="story-reveal"><small>NOWA KARTA · TOM '+'I'.repeat(newVolume)+'</small>'+storyVolume(h,ALL_STORIES.find(c=>c.hero===name&&c.number===newVolume))+'</div>':''}
     <div class="hm-top${saveData?.gilded?.includes(h.name)?' gilded':''}">
-      <div class="hm-portrait${saveData?.pollen?.includes(h.name)?' pollen':''}" title="Kliknij, aby powiększyć" onclick="openImgZoom(this, '${h.name.replace(/'/g, "\\'")}')">${portraitImgTag(h.name)}</div>
+      <div class="hm-portrait${saveData?.pollen?.includes(h.name)?' pollen':''}" title="Kliknij, aby powiększyć" onclick="openImgZoom(this, '${h.name.replace(/'/g, "\\'")}')">${portraitImgTag(h.name)}${royalFoil(saveData?.gilded?.includes(h.name))}</div>
       <div class="hm-meta">
         <div class="hm-name">
           <span>${h.name}</span>
@@ -502,7 +502,7 @@ function openHeroModal(name,inspected=null,newVolume=0) {
           <div>🛡️ DEF: <strong>${h.def}</strong></div>
           <div>⚡ INIT: <strong>${h.init}</strong></div>
           <div>💥 Kryt: <strong>${Math.round((h.crt||0.12)*100)}%</strong></div>
-          <div>💨 Unik: <strong>${Math.round((h.evd||0)*100)}%</strong></div>
+          <div>💨 Unik (maks. ${Math.round(ENG.evdCap*100)}%): <strong>${Math.round((h.evd||0)*100)}%</strong></div>
           ${h.prc ? `<div>🎯 Przebicie: <strong>${Math.round(h.prc*100)}%</strong></div>` : ''}
           ${h.ls ? `<div>🩸 Lifesteal: <strong>${Math.round(h.ls*100)}%</strong></div>` : ''}
           ${h.flank ? `<div>🗡️ Flanka: <strong>${Math.round(h.flank*100)}%</strong></div>` : ''}

@@ -7,7 +7,7 @@ function singleGear(gear={},allowed=['sword','mail','amulet','tunic'],owners=nul
  return result;
 }
 const FORGE_ITEMS={
- tunic:{name:'Tunika',desc:'+5 p.p. uniku (do limitu 42%)',art:'<path d="M37 9L22 15 5 41 21 51 31 37 21 89Q50 98 79 89L69 37 79 51 95 41 78 15 63 9Q50 23 37 9Z" fill="#287073" stroke="#ffe0a2" stroke-width="3"/><path d="M37 9 50 31 63 9M28 52H72M27 58H73M24 83Q50 92 76 83" fill="none" stroke="#eac77b" stroke-width="4"/><path d="M50 46 58 55 50 64 42 55Z" fill="#fff1ce"/>'},
+ tunic:{name:'Tunika',desc:'+5 p.p. uniku (do limitu 50%)',art:'<path d="M37 9L22 15 5 41 21 51 31 37 21 89Q50 98 79 89L69 37 79 51 95 41 78 15 63 9Q50 23 37 9Z" fill="#287073" stroke="#ffe0a2" stroke-width="3"/><path d="M37 9 50 31 63 9M28 52H72M27 58H73M24 83Q50 92 76 83" fill="none" stroke="#eac77b" stroke-width="4"/><path d="M50 46 58 55 50 64 42 55Z" fill="#fff1ce"/>'},
  amulet:{name:'Amulet z Beledoru',desc:'Raz na walkę zostawia 1 HP, gdy jeden ruch wroga zabiłby bohatera z pełnym HP. Chroni też przed kolejnymi ciosami tego ruchu.',art:'<path d="M10 4Q50 90 90 4" fill="none" stroke="#d6af60" stroke-width="6" stroke-dasharray="6 2"/><circle cx="50" cy="50" r="9" stroke="#f9da8c" fill="#332542" stroke-width="4"/><path fill="#d8a34e" stroke="#fff1ba" stroke-width="2" d="M50 46 79 65 50 98 21 65Z"/><path fill="#25659a" d="M50 52 72 66 50 90 28 66Z"/><path fill="#64efe7" d="M50 52 56 66 50 90 41 66Z"/><path fill="#fff" d="M50 52 41 66 28 66Z"/>'},
  mail:{name:'Kolczuga',desc:'+5% HP i DEF',art:'<path d="M25 14 38 9Q50 29 62 9L75 14 94 37 78 51 71 42V87H29V42L22 51 6 37Z" fill="#758aa8" stroke="#f5d399" stroke-width="3"/>'+Array.from({length:7},(_,i)=>'<path transform="translate(0 '+(i*8)+')" d="M31 27q5 10 10 0q5 10 10 0q5 10 10 0q5 10 10 0" fill="none" stroke="#d8e6ff" stroke-width="2"/>').join('')},
  sword:{name:'Miecz',desc:'+5% ATK, +3 p.p. krytyka i przebicia',art:'<g transform="rotate(36 50 50)"><path fill="#cee7fa" stroke="#fefbde" stroke-width="2" d="M50 0 59 16 55 65H45L41 16Z"/><path fill="#7393bc" d="M50 5 57 16 54 62H50Z"/><path fill="#edb866" d="M29 61H71L74 70 54 67V91H46V67L26 70Z"/><path fill="#663832" d="M47 70H53V88H47Z"/><circle fill="#49ceeb" stroke="#fff1a8" stroke-width="2" cx="50" cy="93" r="5"/></g>'}
@@ -55,7 +55,7 @@ function gearPicker(k,prefix=''){
 function heroGear(h){
  const s=saveData,dust=s.pollen.includes(h.name);
  return `<div class="hero-gear"><small>Jeden przedmiot na bohatera. Po wymianie poprzedni wraca do ekwipunku.</small>
- <div>${SUPPLIES.linen.icon}<div><b>Królewska pozłota</b><small>Ozdoba karty i złote imię · len ${s.items.linen} / 10 · bez zmiany statystyk</small></div>
+ <div>${SUPPLIES.linen.icon}<div><b>Królewska pozłota</b><small>Grawerowane narożniki, korona, złoty refleks i imię · len ${s.items.linen} / 10 · bez zmiany statystyk</small></div>
  <button class="btn-sm" data-gild onclick="forgeDo('gild','linen',false,'${h.name}')" ${s.gilded.includes(h.name)||s.items.linen<10?'disabled':''}>${s.gilded.includes(h.name)?'Pozłocono':'Użyj 10 lnu'}</button></div>
  <div>${SUPPLIES.herbs.icon}<div><b>Pyłek z Silvareth</b><small>${dust?'Stała ozdoba portretu':'Trwała ozdoba · zioła '+s.items.herbs+' / 10'}</small></div>
  <button class="btn-sm" data-pollen onclick="forgeDo('pollen','herbs',false,'${h.name}')" ${dust||s.items.herbs<10?'disabled':''}>${dust?'Nałożono':'Użyj 10 ziół'}</button></div>
@@ -86,4 +86,10 @@ async function forgeDo(action,kind,remove=false,directHero){
   if(currentUser!==session)return;
   SFX.click();renderForge();renderBag();refreshHeroSheet();
  }finally{forgeBusy=false;}
+}
+function royalFoil(active){
+ if(!active)return '';
+ const corner='<svg viewBox="0 0 42 42" aria-hidden="true"><path fill="#704310" stroke="#ffe597" stroke-width="1" d="M1 1H40L29 5 17 6 6 17 5 29 1 40Z"/><path fill="#ffe393" d="M3 3H21L12 6 6 12 3 21Z M9 17Q21 17 24 8L34 7Q28 13 23 14L18 20 14 23Q13 28 7 34L8 24Z"/><path fill="#9a671b" d="M5 5H13L5 13Z"/><path fill="#fff8d8" d="M6 6 9 10 14 11 10 12 9 17 7 12 3 11 7 10Z"/></svg>';
+ return '<span class="royal-foil" aria-hidden="true">'+corner.repeat(4)+
+ '<svg class="royal-seal" viewBox="0 0 84 26"><path d="M1 22Q20 21 24 14L34 19 29 5 38 11 42 2 46 11 55 5 50 19 60 14Q64 21 83 22L55 24H29Z" fill="#ba7822" stroke="#ffe6a5" stroke-width="1.6"/><path fill="#fff2b0" d="M31 8 38 13 42 5 46 13 53 8 49 18H35ZM27 20H57V22H27Z"/><path d="M42 10 47 16 42 23 37 16Z" fill="#134659" stroke="#ffdc74"/><path fill="#98f6ec" d="M42 12 45 16 39 16Z"/></svg></span>';
 }

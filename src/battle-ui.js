@@ -309,7 +309,7 @@ function renderUnit(u) {
         <span class="u-name">${u.name}</span>
         <span class="u-cost">${u.cost}</span>
       </div>
-      <div class="u-portrait-clean${u.decorated?' pollen':''}">${portraitImgTag(u.name)}${portraitMarks(u)}<button type="button" class="inspect-art" aria-label="Powiększ portret · ${u.name}" onclick="inspectPortrait(event,'${u.id}')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6M7 10h6M10 7v6"/></svg></button></div>
+      <div class="u-portrait-clean${u.decorated?' pollen':''}">${portraitImgTag(u.name)}${royalFoil(u.gilded)}${portraitMarks(u)}<button type="button" class="inspect-art" aria-label="Powiększ portret · ${u.name}" onclick="inspectPortrait(event,'${u.id}')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6M7 10h6M10 7v6"/></svg></button></div>
       <div class="u-trait">${u.trait}</div>
       <div class="bar-wrap">
         <div class="hp-fill" style="width:${hpPct}%"></div>

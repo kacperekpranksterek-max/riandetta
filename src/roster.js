@@ -143,7 +143,7 @@ function renderCollection() {
     return `
       <div data-trait="${h.trait}" class="r-card ${saveData.gilded.includes(h.name)?'gilded':''} ${owned ? 'picked' : 'col-locked'}" style="cursor:pointer;" onclick="openHeroModal('${h.name.replace(/'/g, "\\'")}')">
         <div class="r-card-inner">
-          <div class="r-thumb${saveData.pollen?.includes(h.name)?' pollen':''}">${thumbImgTag(h.name)}</div>
+          <div class="r-thumb${saveData.pollen?.includes(h.name)?' pollen':''}">${thumbImgTag(h.name)}${royalFoil(saveData.gilded.includes(h.name))}</div>
           <div class="r-info">
             <div class="r-top"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${owned ? '' : '🔒 '}${h.name}</span><span>${favBtnHtml(h.name)}<span style="color:var(--gold)">${h.cost}</span></span></div>
             <div class="r-trait" title="${kTxt}">${h.trait}</div>

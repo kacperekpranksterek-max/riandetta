@@ -275,3 +275,36 @@ body:has(#battleScreen.active){overflow-anchor:none}
 #installGame #installStatus{text-align:center;font-size:13px;color:#b9cbda}
 
 .av-pos-box .btn-sm{white-space:nowrap;flex-shrink:0}
+
+.gilded :is(.r-thumb,.hm-portrait,.u-portrait-clean){position:relative;isolation:isolate}
+.royal-foil{
+ position:absolute;inset:0;pointer-events:none;z-index:4;border-radius:inherit;
+ box-shadow:inset 0 0 0 1px #fff3be,inset 0 0 0 2px #8e5313,inset 0 0 0 3px #ffd879b5,inset 0 0 16px #db8d2466;
+ overflow:hidden
+}
+.royal-foil>svg{position:absolute;width:24%;height:auto;max-height:30%;filter:drop-shadow(0 1px 1px #29120a)}
+.royal-foil>svg:nth-child(1){top:0;left:0}
+.royal-foil>svg:nth-child(2){top:0;right:0;transform:scaleX(-1)}
+.royal-foil>svg:nth-child(3){bottom:0;left:0;transform:scaleY(-1)}
+.royal-foil>svg:nth-child(4){bottom:0;right:0;transform:rotate(180deg)}
+.royal-foil>.royal-seal{width:44%;bottom:0;left:28%;max-height:15%}
+.royal-foil::before,.royal-foil::after{
+ content:"";position:absolute;inset:0;z-index:1;pointer-events:none
+}
+.royal-foil::before{
+ background:linear-gradient(112deg,transparent 37%,#ffc84242 44%,#fff6cae8 49%,#fffce9 50%,#ffe49496 52%,transparent 60%) 135% 0/400% 100% no-repeat;
+ mask-image:linear-gradient(90deg,black,transparent 10% 90%,black),linear-gradient(0deg,black,transparent 14% 94%,black);
+ animation:royalLight 7.5s ease-in-out infinite
+}
+.royal-foil::after{
+ width:14%;aspect-ratio:1;inset:1% 1% auto auto;
+ clip-path:polygon(50% 0,58% 40%,100% 50%,58% 57%,50% 100%,43% 58%,0 50%,42% 42%);
+ background:#ffffdf;opacity:0;animation:royalStar 7.5s ease-in-out infinite
+}
+@keyframes royalLight{0%,62%{background-position:135% 0}92%,100%{background-position:-35% 0}}
+@keyframes royalStar{0%,74%,89%,100%{opacity:0;transform:scale(.3)}80%{opacity:1;transform:scale(1.05)}}
+.unit .royal-foil>svg:not(.royal-seal){width:min(20%,29px)}
+.unit .royal-foil>.royal-seal{width:min(40%,56px);left:50%;transform:translateX(-50%)}
+.unit .royal-foil>svg:nth-child(4){display:none}
+.unit.dead .royal-foil::before,.unit.dead .royal-foil::after,.reduced .royal-foil::before,.reduced .royal-foil::after{animation:none}
+@media(prefers-reduced-motion:reduce){.royal-foil::before,.royal-foil::after{animation:none}}

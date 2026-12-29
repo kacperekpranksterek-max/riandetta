@@ -15,7 +15,7 @@ function getEffectiveHeroStats(h, customUpgrades = null,gear=customUpgrades?{}:s
     def: Math.round(h.def * (1 + (upg.def || 0) * (defPct / 100))),
     init: Math.round(h.init + (upg.init || 0) * initFlat),
     crt: Math.min(0.85, (h.crt ?? 0.12) + (upg.crt || 0) * (crtPp / 100)),
-    evd: Math.min(ENG.evdCap || 0.42, (h.evd || 0) + (upg.evd || 0) * (evdPp / 100)),
+    evd: Math.min(ENG.evdCap, (h.evd || 0) + (upg.evd || 0) * (evdPp / 100)),
     prc: Math.min(0.85, (h.prc ?? 0.10) + (upg.prc || 0) * (prcPp / 100))
   };
   if(gear?.mail===h.name){stats.hp=Math.round(stats.hp*1.05);stats.def=Math.round(stats.def*1.05);}
