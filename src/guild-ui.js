@@ -83,7 +83,7 @@ function drawGuild(panel,v){
   ${h?'':applied?button('cancelApplication','Wycofaj podanie',i):button('apply',g.size>=20?'Brak miejsc':blocked?'Trwa przerwa':'Wyślij podanie',i,g.size>=20||blocked)}</div></details>`;
  }).join('')||'<p>Załóż pierwszą gildię.</p>'}</div></article>`;
  const levels=`<details class="guild-help"><summary aria-label="Poziomy i bonusy gildii">?</summary><div>
- <strong>Poziomy gildii</strong><p>I · 0 pkt · dostęp do Hordy Toro</p><p>II · 10 pkt · 1 złoto</p><p>III · 70 pkt · 2 złota</p><p>IV · 190 pkt · 2 złota i 1 Xevik</p>
+ <strong>Poziomy gildii</strong><p>I · ${GUILD_THRESHOLDS[0]} pkt · dostęp do Hordy Toro</p><p>II · ${GUILD_THRESHOLDS[1]} pkt · 1 złoto</p><p>III · ${GUILD_THRESHOLDS[2]} pkt · 2 złota</p><p>IV · ${GUILD_THRESHOLDS[3]} pkt · 2 złota i 1 Xevik</p>
  <small>Progi są łączne. Wypłata dla każdego członka co 24 godziny po wejściu do gry lub gildii.</small></div></details>`;
  const header=`<div class="hall-head">${crest(h?.style)}<div><small>${h?'GILDIA · POZIOM '+h.level:'BRACTWA RIANDETTY'}</small><h2>${h?esc(h.name):'Gildie'}</h2>
  ${h?`${h.next?`<progress value="${h.score-h.floor}" max="${h.next-h.floor}"></progress>`:'<b>Maksymalny poziom</b>'}<p>${h.score}${h.next?' / '+h.next:''} pkt · ${h.size}/20 graczy</p>

@@ -72,6 +72,7 @@ function finishToro(s,ticket,result){
  s.gold+=5;return points;
 }
 const GUILD_CAP=20;
+const GUILD_THRESHOLDS=[0,10,50,120];
 function guildEligible(s,id,now){
  return !(s.guildWait?.until>now&&s.guildWait.id!==id);
 }
@@ -81,11 +82,11 @@ function hallInfo(members){
  guildCheck(leader,'Nie znaleziono siedziby gildii.');
  const {id,hall}=leader.save.guild;
  const score=members.reduce((n,a)=>n+a.save.guild.score,hall.stored);
- const thresholds=[0,0,10,70,190];
- const level=score>=190?4:score>=70?3:score>=10?2:1;
+ let level=1;
+ while(level<GUILD_THRESHOLDS.length&&score>=GUILD_THRESHOLDS[level])level++;
  return {id,name:hall.name,style:hall.style,leader:visibleNick(leader),size:members.length,score,level,
   description:hall.description||'',colors:hall.colors||[],web:members.reduce((n,a)=>n+webScore(a.save),0),
-  floor:thresholds[level],next:thresholds[level+1]??null,income:Math.min(2,level-1),xevik:level===4?1:0};
+  floor:GUILD_THRESHOLDS[level-1],next:GUILD_THRESHOLDS[level]??null,income:Math.min(2,level-1),xevik:level===4?1:0};
 }
 function guildIncome(players,a,now){
  const s=a.save;
