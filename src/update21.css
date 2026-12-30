@@ -18,10 +18,6 @@ html,body{overscroll-behavior-y:none}
 #collectionGrid .r-top{display:flex;align-items:center;gap:4px;overflow:hidden}
 .reflected{display:block;color:#f6c780;font-size:.72rem}
 @media(max-width:670px){.campaign-go{width:100%;max-width:none}#campaignGo{width:100%}.u-header .story-dots{gap:1px;margin:0}.u-header .story-dots i{width:4px;height:4px}}
-.pollen::before,.pollen::after,.unit .u-portrait-clean.pollen::after{
- mask-image:linear-gradient(90deg,black 2%,transparent 23% 77%,black 98%),linear-gradient(to top,black 4%,transparent 33% 86%,black);
- filter:brightness(1.22) saturate(1.25) drop-shadow(0 0 1.4px #ffc234);box-shadow:inset 0 0 13px #ffb82dc2}
-.pollen::after,.unit .u-portrait-clean.pollen::after{opacity:.98}
 #navShop.daily-ready::after{content:"";display:inline-block;width:7px;height:7px;background:#ffe077;box-shadow:0 0 7px #ffba37;border-radius:50%;vertical-align:top;margin-left:4px}
 #shopSpecialGrid .daily-chest{border:2px solid #ffd36a;box-shadow:inset 0 0 18px #eea72932,0 0 14px #efb34135;background:linear-gradient(150deg,#493522,#191d2b 80%)}
 .daily-chest::before{content:"DZISIAJ · 1 ZŁOTO";font-size:.73rem;letter-spacing:.1em;color:#ffe29e;font-weight:850}
@@ -48,4 +44,12 @@ html,body{overscroll-behavior-y:none}
   position:fixed;z-index:100000;left:50%;transform:translateX(-50%);
   top:calc(env(safe-area-inset-top,0px) + 10px);width:max-content;max-width:94vw;
   padding:12px 18px;font-size:14px;box-shadow:0 6px 24px #000b;white-space:normal;
+}
+
+#networkStatus{
+ position:fixed;z-index:100001;bottom:calc(10px + env(safe-area-inset-bottom,0px));
+ left:50%;transform:translateX(-50%);pointer-events:none;
+ width:max-content;max-width:92vw;text-align:center;padding:8px 14px;
+ font-size:13px;font-weight:650;color:#ffdea2;background:#18141afa;
+ border:1px solid #a87a45;border-radius:8px;box-shadow:0 3px 12px #0007
 }

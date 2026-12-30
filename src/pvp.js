@@ -5,7 +5,7 @@ let pvpRole = null;
 let pvpMyReady = false;
 let pvpPeerReady = false;
 let pvpPeerName = "";
-let roomEpoch=0, roomVersion=-1,roomTimer;
+let roomEpoch=0, roomVersion=-1,roomTimer,pollingEpoch=-1,pollErrors=0;
 
 function renderPvpLiveScreen() {
   if (!saveData) return;
@@ -98,7 +98,7 @@ function joinPvpRoom(){connectRoom('join',document.getElementById('pvpJoinCode')
 async function connectRoom(cmd,code){
   if(!onlineSession)return alert("Do gry na żywo zaloguj się online.");
   const epoch=++roomEpoch;
-  clearTimeout(roomTimer);roomVersion=-1;
+  clearTimeout(roomTimer);roomVersion=-1;pollErrors=0;
   try{
     const state=await api(cmd,{code});
     if(epoch!==roomEpoch)return;
@@ -111,14 +111,18 @@ async function connectRoom(cmd,code){
     receiveRoom(state);scheduleRoom(epoch);
   }catch(e){if(epoch===roomEpoch){leavePvpRoom(false);alert(e.message);}}
 }
-function scheduleRoom(epoch){
+function scheduleRoom(epoch,immediate=false){
+  if(epoch!==roomEpoch||!pvpRoomCode||battle?.result||pollingEpoch===epoch)return;
   clearTimeout(roomTimer);
-  if(epoch!==roomEpoch||!pvpRoomCode||battle?.result)return;
+  if(!navigator.onLine)return;
+  const delay=document.hidden?4000:Math.min(4000,1000*2**pollErrors);
   roomTimer=setTimeout(async()=>{
+    if(epoch!==roomEpoch||!navigator.onLine||battle?.result)return;
+    pollingEpoch=epoch;
     try{
       const data=await api("poll",{code:pvpRoomCode,version:roomVersion});
       if(epoch!==roomEpoch)return;
-      receiveRoom(data);
+      pollErrors=0;receiveRoom(data);
       updatePvpLobbyUi();
     }catch(e){
       if(epoch!==roomEpoch)return;
@@ -128,12 +132,18 @@ function scheduleRoom(epoch){
         if(playing)showScreen("pvpLiveScreen");
         alert(e.status===401?e.message:"Pokój zamknięty.");return;
       }
+      pollErrors=Math.min(2,pollErrors+1);
       document.getElementById("pvpPeerStatus").textContent="Ponawiam połączenie…";
       if(battle)document.getElementById("turnHint").textContent="Ponawiam połączenie…";
-    }
+    }finally{if(pollingEpoch===epoch)pollingEpoch=-1;}
     scheduleRoom(epoch);
-  },document.hidden?4000:1000);
+  },immediate?0:delay);
 }
+function reconnectRoom(){
+  if(pvpRoomCode&&!document.hidden)scheduleRoom(roomEpoch,true);
+}
+window.addEventListener('online',reconnectRoom);
+document.addEventListener('visibilitychange',reconnectRoom);
 function receiveRoom(data){
   if(data.version>=roomVersion&&Number.isFinite(data.remaining))liveTurnEnd=performance.now()+data.remaining;
   if(data.version<=roomVersion){if(battle?.active)render();return;}

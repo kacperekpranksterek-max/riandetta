@@ -40,11 +40,12 @@ async function renderBossLeaderboard() {
     }catch(error){if(version===bossVersion)el.textContent=error.message;return;}
   }
   else {
-    const accs = getAccounts();
-    rows = Object.entries(accs).map(([key, acc]) => {
-      const sv = normalizeSave(acc?.save);
+    const players=Object.entries(getAccounts()).map(([key,acc])=>localPlayer(key,acc));
+    const profile=profilesForRanking(players,currentUser);
+    rows=players.map(player=>{
+      const sv=player.save;
       const dmg = (sv.stats && sv.stats.bestBossDmg) ? sv.stats.bestBossDmg : 0;
-      return { profile:publicProfile(localPlayer(key,acc)), week:sv.season?.best||0,key, name: acc?.displayName || key, avatar: sv.avatarHero || null, avatarPos: getAvatarPos(sv), title: sv.activeTitle || "", dmg };
+      return { profile:profile(player),week:sv.season?.best||0,key:player.username,dmg };
     }).filter(r => r.dmg > 0).sort((a, b) => b.week-a.week||b.dmg-a.dmg);
   }
 

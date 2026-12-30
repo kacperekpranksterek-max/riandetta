@@ -20,7 +20,15 @@ function stopBattle(){
   localFrames=null;battle=null; activeUnitId=null; isBusy=false; units=[]; turnQueue=[]; matchId=null; moves=[];
   cancelEffects();
 }
-async function launchBattle(aList,eList,aLabel,eLabel,scale=1,mod=null){
+async function launchBattle(...args){
+  const session=onlineSession;
+  if(!session)return prepareBattleStart(...args);
+  if(session.starting)return;
+  session.starting=true;
+  try{return await prepareBattleStart(...args);}
+  finally{session.starting=false;}
+}
+async function prepareBattleStart(aList,eList,aLabel,eLabel,scale=1,mod=null){
   const mode=currentBattleMode;
   const practice=['duel1v1','sandbox'].includes(mode);
   if(practice&&!canDevelop())return;

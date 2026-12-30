@@ -34,6 +34,7 @@ function displayScore(score,message,retry=false,confirmed=false){
 function retryScore(checkFirst=true){
   const session=onlineSession,score=session?.score;
   if(!score||session.sending)return pending;
+  clearTimeout(session.retryTimer);
   session.sending=true;
   displayScore(score,'Potwierdzanie wyniku…');
   const task=pending.then(async()=>{
@@ -59,7 +60,7 @@ function retryScore(checkFirst=true){
     acceptProfile(response.profile);
     if(unlocked)revealScorpio();
     if(hector)revealHector();
-    session.score=null;
+    session.score=null;session.retryCount=0;
     persistScore(null);
     displayScore(score,message,false,ok);
     if(score.id!==matchId){
@@ -75,11 +76,29 @@ function retryScore(checkFirst=true){
     return ok;
   }).catch(error=>{
     if(session!==onlineSession)return;
-    const msg=error.status===401?'Zaloguj się ponownie w tej karcie.':'Brak potwierdzenia. Ponów po odzyskaniu połączenia.';
+    let msg=error.status===401?'Zaloguj się ponownie w tej karcie.':'Brak potwierdzenia. Ponów po odzyskaniu połączenia.';
+    if(error.update)msg=error.message;
+    // A mobile data outage need not fire an 'online' event. Always check the receipt first.
+    if(connectionFailure(error)){
+      const delay=[2500,6000,15000][session.retryCount||0];
+      if(!navigator.onLine)msg='Wynik czeka na połączenie. Zostaw tę kartę otwartą.';
+      else if(delay){
+        session.retryCount=(session.retryCount||0)+1;
+        msg='Wynik czeka na zapis. Sprawdzę ponownie za '+Math.ceil(delay/1000)+' s.';
+        session.retryTimer=setTimeout(()=>{
+          if(onlineSession===session&&session.score===score&&navigator.onLine)retryScore();
+        },delay);
+      }
+    }
     displayScore(score,msg,true);
     console.warn('Zapis wyniku',error.message);
   }).finally(()=>{session.sending=false;});
   pending=task;
   return task;
 }
-window.addEventListener('online',()=>retryScore());
+function resumePendingScore(){
+  if(!onlineSession?.score||!navigator.onLine||document.hidden)return;
+  retryScore();
+}
+window.addEventListener('online',resumePendingScore);
+document.addEventListener('visibilitychange',resumePendingScore);

@@ -3,30 +3,65 @@ let onlineSession=null, pending=Promise.resolve();
 // Reopen a visible ladder on a fresh server day, even for an idle tab.
 // The browser timer only requests data. The server decides the current period.
 function refreshSeasonScreen(){
-  if(!currentUser||document.hidden)return;
+  if(!currentUser||document.hidden||(onlineSession&&!navigator.onLine))return;
   if(document.getElementById('arenaScreen').classList.contains('active'))loadArenaData();
   if(document.getElementById('bossScreen').classList.contains('active'))renderBossScreen();
 }
 document.addEventListener('visibilitychange',refreshSeasonScreen);
 setInterval(refreshSeasonScreen,60000);
+async function authRequest(path,options){
+  let res;
+  try{
+    res=await fetch(hostedUrl+'/auth/v1/'+path,options);
+    if(res.status>=500)throw Error();
+    return {res,data:await res.json()};
+  }catch(cause){
+    throw Object.assign(Error('Logowanie chwilowo niedostępne. Spróbuj ponownie za chwilę.'),{cause,network:!res||res.ok,status:res?.status});
+  }
+}
 async function refreshAccess(session){
-  const res=await fetch(hostedUrl+'/auth/v1/token?grant_type=refresh_token',{
+  const {res,data:next}=await authRequest('token?grant_type=refresh_token',{
     method:'POST',headers:{apikey:document.body.dataset.publicKey,'Content-Type':'application/json'},
     body:JSON.stringify({refresh_token:session.refresh}),signal:AbortSignal.timeout(15000)
   });
-  const next=await res.json();
+  if(res.status===429)throw Object.assign(Error('Spróbuj ponownie za kilka minut.'),{status:429});
   if(!res.ok||!next.access_token||session!==onlineSession)throw Object.assign(Error('Sesja wygasła. Zaloguj się ponownie.'),{status:res.status===400?401:res.status});
   session.token=next.access_token;session.refresh=next.refresh_token;
   session.expires=Date.now()+next.expires_in*1000;rememberSession();
 }
+const retryReads=new Set(['signin','me','receipt','arena','boss','guildView','archive','replay']);
+const confirmedOrders=new Set(['history','supply','rename','chestBuy','chestOpen','guild','forge']);
+function connectionFailure(error){
+  return error.network===true||error.name==='TimeoutError'||(error.status>=500&&error.status<=504);
+}
 async function api(cmd,params={},session=onlineSession){
+  if(session!==onlineSession)throw Error('Zakończono sesję');
   if(hostedUrl&&session?.refresh&&Date.now()+60000>=session.expires){
    session.renewal??=refreshAccess(session).finally(()=>{delete session.renewal;});
    await session.renewal;
   }
-  const response=await fetch(hostedUrl?hostedUrl+'/functions/v1/riandetta':'/api',{method:'POST',headers:{'Content-Type':'application/json',...(session?{Authorization:'Bearer '+session.token}:{})},
-    body:JSON.stringify({...params,cmd,rules:COMBAT_VERSION}),signal:AbortSignal.timeout(15000)});
-  const data=await response.json();
+  const body=JSON.stringify({...params,cmd,rules:COMBAT_VERSION});
+  try{return await gameRequest(cmd,body,session);}
+  catch(e){
+    if(session!==onlineSession||!session||!connectionFailure(e)||!navigator.onLine)throw e;
+    // Retry once only for reads and orders deduplicated by the server, with the original payload.
+    const recover=cmd==='start'&&params.order;
+    if(!recover&&!retryReads.has(cmd)&&!(params.order&&confirmedOrders.has(cmd)))throw e;
+    await new Promise(resolve=>setTimeout(resolve,650));
+    if(session!==onlineSession||!navigator.onLine)throw e;
+    if(recover)return gameRequest('recoverStart',JSON.stringify({cmd:'recoverStart',order:params.order,rules:COMBAT_VERSION}),session);
+    return gameRequest(cmd,body,session);
+  }
+}
+async function gameRequest(cmd,body,session){
+  let response,data;
+  try{
+    response=await fetch(hostedUrl?hostedUrl+'/functions/v1/riandetta':'/api',{method:'POST',headers:{'Content-Type':'application/json',...(session?{Authorization:'Bearer '+session.token}:{})},
+      body,signal:AbortSignal.timeout(cmd==='poll'?7000:15000)});
+    data=await response.json();
+  }catch(cause){
+    throw Object.assign(Error('Nie udało się potwierdzić odpowiedzi serwera. Sprawdź połączenie.'),{cause,network:!response||response.ok,status:response?.status});
+  }
   if(session!==onlineSession)throw Error('Zakończono sesję');
   if(!response.ok){
     const stale=response.status===409&&data.error==='Odśwież grę.';
@@ -46,6 +81,7 @@ function acceptProfile(a){
   if(document.getElementById('conclaveScreen').classList.contains('active'))renderConclave();
 }
 async function onlineLogin(email,password,register){
+  clearTimeout(resumeTimer);resumeTries=0;
   let token,refresh,expires;
   if(hostedUrl){
     const byNick=!email.includes('@');
@@ -54,11 +90,10 @@ async function onlineLogin(email,password,register){
      email=await nickAddress(nick);
      if(register)await api('registerNick',{nick,password},null);
     }else if(email.toLowerCase().endsWith('.invalid'))throw Error('Podaj nick albo prawidłowy e-mail.');
-    const auth=await fetch(hostedUrl+'/auth/v1/'+(register&&!byNick?'signup':'token?grant_type=password'),{
+    const {res:auth,data}=await authRequest(register&&!byNick?'signup':'token?grant_type=password',{
      method:'POST',headers:{apikey:document.body.dataset.publicKey,'Content-Type':'application/json'},
      body:JSON.stringify({email,password}),signal:AbortSignal.timeout(15000)
     });
-    const data=await auth.json();
     if(!auth.ok)throw Error(auth.status===429?'Spróbuj ponownie za kilka minut.':byNick?(register?'Konto utworzone. Przejdź do logowania.':'Sprawdź nick i hasło.'):register?'Sprawdź adres e-mail i hasło (minimum 6 znaków).':'Sprawdź adres, hasło i potwierdzenie e-mail.');
     token=data.access_token;refresh=data.refresh_token;expires=Date.now()+data.expires_in*1000;
   }else ({token}=await api('auth',{email,password,register}));
@@ -77,7 +112,10 @@ async function startSession(token,refresh,expires){
   }catch(e){onlineSession=null;throw e;}
 }
 function disconnectOnline(){
+  clearTimeout(onlineSession?.retryTimer);
+  clearTimeout(resumeTimer);resumeTries=0;
   onlineSession=null;pending=Promise.resolve();rememberSession();
+  showConnectionState();
   for(const id of ['resumeRoom','retryScore','retryEnd','scoreStatus'])document.getElementById(id).hidden=true;
 }
 function syncPreferences(cmd='prefs',params={}){
@@ -146,6 +184,12 @@ function rememberSession(){
   sessionStorage.setItem(gameSessionKey,JSON.stringify({token,refresh,expires}));
  }catch{} // A tab with disabled storage still works until the user reloads.
 }
+let resumeTimer,resumeTries=0;
+function retryResume(){
+  const button=document.getElementById('btnAuthSubmit');
+  if(!resumeTries||currentUser||onlineSession||button.disabled||authMode!=='login'||document.getElementById('authPass').value)return;
+  resumeSession();
+}
 async function resumeSession(){
  if(!hostedUrl||currentUser||onlineSession)return;
  let value;
@@ -154,9 +198,28 @@ async function resumeSession(){
  const button=document.getElementById('btnAuthSubmit'),msg=document.getElementById('authErr');
  button.disabled=true;msg.textContent='Wznawiam sesję…';
  try{
+  clearTimeout(resumeTimer);
   await startSession(value.token,value.refresh,value.expires);
+  resumeTries=0;
  }catch(e){
-  if(e.status===401)rememberSession();
+  if(e.status===401){rememberSession();resumeTries=0;}
+  if(connectionFailure(e)&&resumeTries<3){
+    msg.textContent='Przerwano połączenie. Spróbuję wznowić sesję.';
+    resumeTimer=setTimeout(retryResume,[2000,5000,12000][resumeTries++]);
+    return;
+  }
   msg.textContent=e.update?e.message:e.status===401?'Sesja wygasła. Zaloguj się ponownie.':'Nie udało się wznowić gry. Odśwież stronę lub zaloguj się.';
  }finally{button.disabled=false;}
 }
+
+function showConnectionState(){
+ const status=document.getElementById('networkStatus');
+ status.hidden=navigator.onLine||!(hostedUrl||onlineSession);
+}
+window.addEventListener('offline',showConnectionState);
+window.addEventListener('online',()=>{
+ showConnectionState();
+ retryResume();
+ if(onlineSession)refreshSeasonScreen();
+});
+showConnectionState();

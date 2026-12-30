@@ -218,7 +218,7 @@ body:has(#battleScreen.active) #resumeRoom{display:none}
 .frames button[aria-pressed=true]{border-color:#fcce7c;background:#322618}
 .frames button:disabled{opacity:.76}
 .frames small{font-weight:400;color:#dccfb9;line-height:1.45}
-.profile-stats strong{color:#fff}
+.profile-stats strong{color:#fff;max-width:100%;overflow-wrap:anywhere}
 
 #navCircle{color:#ffb6a0;border-color:#873b42}
 .circle-head,.dragon-finale #battleArena{background:radial-gradient(ellipse at 75% 10%,#68182675,transparent 58%),linear-gradient(125deg,#191119,#0d0a11);border-color:#993839}

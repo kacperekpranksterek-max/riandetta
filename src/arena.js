@@ -98,8 +98,8 @@ async function loadArenaData(){
     }else{
       localSeasons();
       const players=Object.entries(getAccounts()).map(([key,e])=>localPlayer(key,e)),a=players.find(x=>x.username===currentUser);
-      const available=attackOptions(players,a);
-      list=ladder(players).map(x=>({...x,profile:publicProfile(x,x.username===currentUser),attack:available.includes(x),xevik_upgrades:x.save.xevikUpgrades,history_cards:x.save.historyCards}));
+      const available=attackOptions(players,a),profile=profilesForRanking(players,currentUser);
+      list=ladder(players).map(x=>({...x,profile:profile(x),attack:available.includes(x),xevik_upgrades:x.save.xevikUpgrades,history_cards:x.save.historyCards}));
       season=saveData.season;
     }
     if(version===arenaVersion)document.getElementById('seasonInfo').textContent=seasonText({season})+' Atakuj w zasięgu ±3 miejsc. Maksymalnie 3 ataki na każdego rywala dziennie.';

@@ -37,7 +37,13 @@ function webScore(s){
    +Object.values(s.historyCards).reduce((n,c)=>n+14*(Number(c.includes(1))+Number(c.includes(2))+Number(c.includes(3))),0)
    +(s.forged?.length||0)*100+5*achievements+days;
 }
-function publicProfile(a,own=false){
+// Only the leader stores the guild name. Resolve it once per leaderboard, including non-ranked leaders.
+function profilesForRanking(players,viewer){
+ const names=new Map();
+ for(const {save:{guild}} of players)if(guild?.hall)names.set(guild.id,guild.hall.name);
+ return player=>publicProfile(player,player.username===viewer,names.get(player.save.guild?.id));
+}
+function publicProfile(a,own=false,guildName=null){
  const s=a.save,counts=s.uses;
  const ranked=s.owned.map(name=>{
    const upgrades=Object.values(s.xevikUpgrades[name]||{}).reduce((a,b)=>a+b,0)
@@ -51,8 +57,9 @@ function publicProfile(a,own=false){
  const top=HEROES.filter(h=>counts[h.name]>0).sort((a,b)=>counts[b.name]-counts[a.name]||a.id-b.id).slice(0,5);
  return {web:webScore(s),team:top.map(h=>h.name),teamCount:s.stats.played||0,name:visibleNick(a),avatar:s.avatarHero,avatarPos:s.avatarPos,frame:s.frame,heroes:s.owned.length,
    ...(own?{xeviks:s.owned.reduce((n,h)=>n+Object.values(s.xevikUpgrades[h]||{}).reduce((a,b)=>a+b,0),0),
-   cards:Object.values(s.historyCards).reduce((n,t)=>n+t.length,0)}:{}),
-   wins,losses,draws,ratio:total?wins/total:null,favorite:best?.name||null};
+   cards:Object.values(s.historyCards).reduce((n,t)=>n+t.length,0),
+   wins,losses,draws,ratio:total?wins/total:null}:{guild:guildName}),
+   favorite:best?.name||null};
 }
 function localPlayer(key,entry){
  const s=normalizeSave(entry.save),a=s.arena||{};
@@ -64,10 +71,11 @@ function rankName(p,index,source){
 }
 let bossRows=[],arenaRows=[];
 function profileStats(p){
- const ratio=p.ratio===null?'Brak walk':(p.ratio*100).toFixed(1)+'% · '+p.wins+' W / '+p.losses+' P / '+p.draws+' R';
- return '<div class="profile-stats">'+[['WEB',p.web],['Bohaterowie',p.heroes],...(p.xeviks==null?[]:[['Wydane Xeviki',p.xeviks],['Karty Historii',p.cards]]),['Arena',ratio],['Ulubiony bohater',p.favorite||'Brak ulepszeń']].map(([k,v])=>'<span>'+(k==='WEB'?'<button type="button" class="web-help" aria-expanded="false" onclick="toggleWebHelp(this)">WEB</button>':k)+'<strong>'+escapeHtml(v)+'</strong></span>').join('')+'</div>'+
+ const own=p.xeviks!=null;
+ const ratio=!own||p.ratio===null?'Brak walk':(p.ratio*100).toFixed(1)+'% · '+p.wins+' W / '+p.losses+' P / '+p.draws+' R';
+ return '<div class="profile-stats">'+[['WEB',p.web],['Bohaterowie',p.heroes],...(own?[['Wydane Xeviki',p.xeviks],['Karty Historii',p.cards],['Arena',ratio]]:[['Gildia',p.guild||'Bez gildii']]),['Ulubiony bohater',p.favorite||'Brak ulepszeń']].map(([k,v])=>'<span>'+(k==='WEB'?'<button type="button" class="web-help" aria-expanded="false" onclick="toggleWebHelp(this)">WEB</button>':k)+'<strong>'+escapeHtml(v)+'</strong></span>').join('')+'</div>'+
  '<small class="web-info" hidden>WEB mierzy rozwój kolekcji. Bohater daje 18 + 4 × koszt, wydany Xevik 3, każda karta I, II lub III 14, a wykuty przedmiot 100 punktów. Każde odblokowane osiągnięcie daje 5 WEB, każdy dzień od założenia konta daje 1 WEB.</small>'+
- '<h3>Najczęstszy skład · najczęściej grani bohaterowie</h3><div class="top-lineup">'+(p.team.map(n=>'<span title="'+n+'">'+thumbImgTag(n)+'</span>').join('')||'Od pierwszej zarejestrowanej walki.')+'</div>';
+ '<h3>Najczęściej grani bohaterowie</h3><div class="top-lineup">'+(p.team.map(n=>'<span title="'+n+'">'+thumbImgTag(n)+'</span>').join('')||'Lista pojawi się po pierwszej walce.')+'</div>';
 }
 function showPublicProfile(source,i){
  const p=(source==='arena'?arenaRows:bossRows)[i]?.profile;
