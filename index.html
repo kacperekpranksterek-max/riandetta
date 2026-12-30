@@ -311,7 +311,7 @@
 </svg></span>
         </div>
         <div style="flex:1; min-width:200px; font-size:0.82rem; color:#cbd5e1; line-height:1.45;">
-          <strong style="color:#6ee7b7;">Troll Radi</strong> — prastary, niezwykle wytrzymały olbrzym (50 000 HP, 170 DEF, 350 ATK, 80 INIT, 7% Przebicia, powolny; limit obrażeń procentowych: maks. 5 000 HP).<br>
+          <strong style="color:#6ee7b7;">Troll Radi</strong> — prastary, niezwykle wytrzymały olbrzym (50 000 HP, 170 DEF, 350 ATK, 80 INIT, 7% Przebicia, powolny; limit obrażeń procentowych: maks. 5 000 HP). Z Aio w składzie próba kończy się po zadaniu przez drużynę 29 500 obrażeń.<br>
           Każda postać może wykonać <strong>do 10 ruchów</strong>. Masz <strong>dwie próby dziennie</strong>. Wejście do leża zużywa próbę. W rankingu liczy się najlepszy wynik.<br>
           <p id="radiInfo" class="season-info"></p><span id="bossStatusText" style="color:var(--gold); font-weight:800;"></span>
         </div>
@@ -711,7 +711,7 @@
           <tr><td>Podpalenie<br>3,2% maks. HP ofiary</td><td>32</td><td>19</td></tr></tbody>
         </table>
         Dwa równoczesne krwawienia z przykładu odbiorą 88, a potem 52 HP. Po przedłużeniu pojedynczej warstwy trzeci impuls zabierze 16 HP. Dotknij znacznika DoT na karcie, aby sprawdzić warstwy i najbliższe obrażenia.</div>
-      <div class="guide-row"><strong>Wyjątki DoT</strong> Postać ze zdolnością odrodzenia dostaje 60% obrażeń okresowych. U Radiego, Hordy Toro i Golema część trucizny zależna od HP ma limit 65, a podpalenie 86 na warstwę. Łącznie Trucizna, Podpalenie i Krwawienie odbierają im do 500 HP na rundę. Rozpad Aio jest liczony osobno. Zwykłe oczyszczenie usuwa osłabienia przed warstwami DoT.</div>
+      <div class="guide-row"><strong>Wyjątki DoT</strong> Postać ze zdolnością odrodzenia dostaje 60% obrażeń okresowych. U Radiego, Hordy Toro i Golema część trucizny zależna od HP ma limit 65, a podpalenie 86 na warstwę. Łącznie Trucizna, Podpalenie i Krwawienie odbierają im do 500 HP na rundę. Rozpad Aio działa na bossach raz na walkę, do 5 impulsów po maks. 100 HP każdy. Zwykłe oczyszczenie usuwa osłabienia przed warstwami DoT.</div>
       <div class="guide-row"><strong>−LEC</strong> osłabia otrzymywane leczenie. Przy −25% z leczenia za 100 HP wróci 75. Tarcza stanowi osobną pulę ochrony.</div>
       <div class="guide-row"><strong>Blokada</strong> wstrzymuje nowe wzmocnienia oraz tarcze. Blokada Ultimate wyłącza tylko użycie umiejętności ostatecznej.</div>
       <div class="guide-row"><strong>Arena i PvP</strong> dają do 20 sekund na ruch. Zegar odlicza głośniej ostatnie 5 sekund. Po upływie czasu ruch wybiera komputer. Na Arenie wolno zaatakować danego gracza do 3 razy dziennie. W starciu dwóch różnych jednolitych frakcji (po min. 4 karty i 22 pkt) dodatkowy modyfikator HP i ATK zależy od pary frakcji i średniego rozwoju Xevików obu stron. Wartość wyświetla się w dzienniku.</div>
@@ -765,14 +765,14 @@
 <script src="src/barriers.js?r=26abe97d1ec6"></script>
 <script src="src/story-data.js?r=1ad637fd483b"></script>
 <script src="src/story-two.js?r=48f682f4a6f3"></script>
-<script src="src/story.js?r=e5c670c011e3"></script>
+<script src="src/story.js?r=c92edd244cf1"></script>
 <script src="src/formation.js?r=0b8c134dbe02"></script>
 <script src="src/mixed-balance.js?r=8bd1c2d2b01a"></script>
 <script src="src/escort.js?r=e74d7f0296ab"></script>
 <script src="src/competition.js?r=a40d139b0721"></script>
 <script src="src/faction-matchups.js?r=556d681237d5"></script>
-<script src="src/combat.js?r=3ba21e52a675"></script>
-<script src="src/ai.js?r=e61c5ff33a3e"></script>
+<script src="src/combat.js?r=52a652e70427"></script>
+<script src="src/ai.js?r=218fcbd8cdc9"></script>
 <script src="src/music.js?r=5e4da74cbfa1"></script>
 <script src="src/audio.js?r=9932625874b0"></script>
 <script src="src/skill-scenes.js?r=9ecf420667ce"></script>
@@ -794,7 +794,7 @@
 <script src="src/conclave-ui.js?r=e8dca69c8d00"></script>
 <script src="src/campaign.js?r=b4339b57cd9b"></script>
 <script src="src/roster.js?r=d46c9fb9f93c"></script>
-<script src="src/boss.js?r=571982814235"></script>
+<script src="src/boss.js?r=826aad8f1536"></script>
 <script src="src/rewards.js?r=3b651bff82a7"></script>
 <script src="src/shop.js?r=20afdcb4c4f9"></script>
 <script src="src/inventory.js?r=017f9da606ee"></script>
@@ -802,9 +802,9 @@
 <script src="src/pvp.js?r=63bdb0b26e98"></script>
 <script src="src/sandbox.js?r=c5ec7291c674"></script>
 <script src="src/forecast.js?r=550e46997306"></script>
-<script src="src/indicators.js?r=806e686fdaaf"></script>
+<script src="src/indicators.js?r=7ce47f68280f"></script>
 <script src="src/dawn-fx.js?r=d98804fbefc3"></script>
-<script src="src/battle-ui.js?r=95e776606565"></script>
+<script src="src/battle-ui.js?r=e41306539e44"></script>
 <script src="src/timeline.js?r=2aacec874dd7"></script>
 <script src="src/archive.js?r=973e5f343d95"></script>
 <script src="src/turn-clock.js?r=acd88d8912f8"></script>

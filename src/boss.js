@@ -106,6 +106,8 @@ function renderBossScreen() {
     ? bSyn.tags.map(t => `<span class="syn-pill ${t.cls}">${t.txt}</span>`).join("")
     : `<span style="font-size:0.72rem; color:var(--muted);">Wybierz do 5 posiadanych postaci na Trolla Radiego.</span>`;
 
+  if(bossTeamPick.some(h=>h.name==='Aio'))document.getElementById('bossSynergies').insertAdjacentHTML('beforeend',
+    '<strong style="color:#ffda8c">Z Aio próba kończy się przy 29 500 obrażeń całej drużyny, także bez karty III. Rozpad zadaje do 5 × 100 HP raz na walkę.</strong>');
   renderSavedTeamsBar("boss");
   renderBossRoster();
   renderBossLeaderboard();

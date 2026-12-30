@@ -1,4 +1,4 @@
-const COMBAT_VERSION=22;
+const COMBAT_VERSION=23;
 const STORY_CARDS=[...Object.entries(officialStories),...Object.entries(originalStories)].map(
   ([hero,[lore,unlock,condition,effect]])=>{
     const h=HERO_BY_NAME[hero];
@@ -101,7 +101,7 @@ const THIRD_CARDS=[
     'W drużynie jest Gapison lub Katharina.',{allies:['Gapison','Katharina']},{passive:'venom',text:'Odzyskuje 50 HP za każdy nałożony ładunek Trucizny, maksymalnie 200 HP na turę.'}),
   third('Aio','Aio, młody adept magii powietrza, płata kolegom dziecinne figle. Gdy trzeba ich bronić, pierwszy staje do walki.',
     'W drużynie jest Oxygen, Hector lub Atomus.',{allies:['Oxygen','Hector','Atomus']},
-    thirdSkill('ult','Brak Tlenu','Nakłada Rozpad do końca walki. Na początku każdej własnej tury cel traci 10% maks. HP. Każdy impuls daje Aio +2 p.p. uniku do końca walki. CD 5, start 3/5.',{cd:5,startCd:3,mult:0,decay:true})),
+    thirdSkill('ult','Brak Tlenu','Rozpad odbiera celowi 10% maks. HP na początku jego tur do końca walki. Na bossach działa raz na walkę przez 5 tur, do 100 HP na impuls i do 500 HP łącznie. Próba na Radim z Aio kończy się przy 29 500 obrażeń drużyny, nawet bez karty. Każdy impuls daje Aio +2 p.p. uniku do końca walki. CD 5, start 3/5.',{cd:5,startCd:3,mult:0,decay:true})),
   third('Oceanos II','Oceanos II każdą wolną chwilę spędza nad księgami. Na marginesach starych map zapisuje zaklęcia poznane podczas podróży.',
     'W drużynie jest Holcus lub Adamant.',{allies:['Holcus','Adamant']},thirdSkill('basic','Zaklęcie z marginesu','120% ATK w jeden cel. 50% szansy na przywrócenie najbardziej rannemu Magowi 5% brakującego HP.',{mult:1.2,mageHeal:true})),
   third('Hastan','Hastan pamięta świst pierwszej strzały, która minęła jego wartę. Od tamtej pory podnosi tarczę jeszcze przed sygnałem do bitwy.',

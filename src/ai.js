@@ -46,7 +46,7 @@ function decide(b){
     for(const target of targets){
       // Shields do not stop the Horde's piercing stampede.
       let value=['toro','golem'].includes(b.mode)?helpful*(s.heal&&friends.some(t=>ratio(t)<.36)?.46:.13):helpful;
-      if(s.decay&&!target.decay&&!target.immunities.includes('dot'))value+=Math.min(target.hp,.45*target.maxHp)+80;
+      if(s.decay&&!target.decay&&!target.immunities.includes('dot'))value+=Math.min(target.hp,target.trait==='Boss'?500:.45*target.maxHp)+80;
       if(s.conditionalShield&&target.abreak)value+=Math.max(0,u.maxHp*s.conditionalShield/100-skilledShield(u))*.5;
       const remaining=opponents.filter(t=>t!==target);
       const others=s.adjacent?remaining.filter(t=>Math.abs(opponents.indexOf(t)-opponents.indexOf(target))===1):s.rear?remaining.slice(-2):remaining;

@@ -49,7 +49,7 @@ function combatBadges(u){
  if(u.stunImm)badge('ODP','buff','Odporność na ponowne ogłuszenie do następnej tury tej postaci.');
  timed('antiheal','−LEC','curse','Osłabienie leczenia. Postać odzyskuje o '+u.antiheal+'% mniej HP z leczenia.');
  if(u.mirror)badge('LUSTRO','buff','Zwierciadło Divesa odbije następne obrażenia w ich źródło.');
- if(u.decay)badge('ROZPAD','curse','Na początku każdej tury tracisz 10% maks. HP. Efekt pozostaje do końca walki. Aio zyskuje 2 p.p. uniku za każdy impuls.');
+ if(u.decay)badge('ROZPAD','curse',u.trait==='Boss'?'Do 100 HP na turę bossa. Pozostałe impulsy · '+u.decayLeft+' z 5. Efektu nie można odnowić. Aio zyskuje 2 p.p. uniku za impuls.':'Na początku każdej tury tracisz 10% maks. HP. Efekt pozostaje do końca walki. Aio zyskuje 2 p.p. uniku za każdy impuls.');
  timed('ultBlock','BLOK ULT','ultblock','Nie można użyć umiejętności ostatecznej.');
  timed('curse','KLĄTWA','curse','Atak i obrona są obniżone o 15%.');
  timed('weaken','−ATK','curse','Osłabienie obniża atak o 15%.');

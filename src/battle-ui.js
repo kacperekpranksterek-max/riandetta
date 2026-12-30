@@ -269,7 +269,7 @@ function checkEnd() {
       const isNewRec = totalDmg > (progress.stats.bestBossDmg || 0);
       if(!onlineSession&&!late&&!trial){recordRadi(progress,totalDmg);writeSave();}
       document.getElementById("endTitle").textContent = "🏔️ KONIEC PRÓBY!";
-      document.getElementById("endDesc").textContent = `Zadałeś Trollowi Radiemu łącznie ${totalDmg} DMG!`;
+      document.getElementById("endDesc").textContent = `Zadałeś Trollowi Radiemu łącznie ${totalDmg} DMG!`+(battle.radiLimit===totalDmg?' Osiągnięto limit drużyny z Aio.':'');
       if(!late&&!trial)rewHtml = isNewRec
         ? `<div>Nowy rekord!</div>`
         : `<div style="color:var(--muted); font-size:0.82rem;">Wynik zapisany. </div>`;
@@ -444,8 +444,8 @@ function render(reaction=false,speed=battleSpeed) {
     btnB.disabled = !isPlayerTurn || !!needsReveal;
     btnS.disabled = !isPlayerTurn || act.spCd > 0;
     if (act.ult) {
-      document.getElementById("cdUlt").textContent = act.ult.cursedOnly&&!battle.opponents(act).some(t=>t.curse) ? "BRAK KLĄTWY" : act.ultBlock > 0 ? `BLOK (${act.timers.ultBlock})` : (act.ultCd > 0 ? `CD ${act.ultCd}` : "GOTOWY");
-      btnU.disabled = !isPlayerTurn || !!needsReveal || act.ultCd > 0 || act.ultBlock > 0 || (act.ult.cursedOnly&&!battle.opponents(act).some(t=>t.curse));
+      document.getElementById("cdUlt").textContent = act.bossDecaySpent ? "WYKORZYSTANO" : act.ult.cursedOnly&&!battle.opponents(act).some(t=>t.curse) ? "BRAK KLĄTWY" : act.ultBlock > 0 ? `BLOK (${act.timers.ultBlock})` : (act.ultCd > 0 ? `CD ${act.ultCd}` : "GOTOWY");
+      btnU.disabled = !isPlayerTurn || !!needsReveal || !!act.bossDecaySpent || act.ultCd > 0 || act.ultBlock > 0 || (act.ult.cursedOnly&&!battle.opponents(act).some(t=>t.curse));
     } else {
       document.getElementById("lblUlt").textContent = "Ult";
       document.getElementById("descUlt").textContent = THIRD_CARDS.some(c=>c.hero===act.name&&c.effect.slot==='ult')?'III karta nieaktywna':'Brak Ultimate';

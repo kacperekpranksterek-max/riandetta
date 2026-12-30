@@ -1,4 +1,5 @@
 // The only clock here is the sequence of accepted turns. No DOM, network or audio.
+const RADI_AIO_LIMIT=29500;
 class Battle {
   constructor(allies,enemies,{mode='sandbox',seed=1,scale=1,mod=null,upgrades={},opponent={},histories={},opponentHistories={},equipment={},opponentEquipment={},pollen=[],opponentPollen=[],gilded=[],opponentGilded=[],preview=false,table=[]}={}){
     const boss=['boss','toro','golem'].includes(mode);
@@ -18,6 +19,7 @@ class Battle {
     this.result=null;
     this.units=[];
     this.bossDamage=0;
+    this.radiLimit=mode==='boss'&&allies.some(h=>h.name==='Aio')?RADI_AIO_LIMIT:null;
     this.factionBonus=competitiveMode(mode)?factionMatchup(allies,enemies,upgrades,opponent):0;
     for(const [side,team,points] of [['ally',allies,upgrades],['enemy',enemies,opponent]]){
       const syn=calcTeamSynergies(team);
@@ -60,7 +62,7 @@ class Battle {
   }
   end(){
     const a=this.living('ally'),e=this.living('enemy');
-    if(this.mode==='boss' && (!e.length || a.every(u=>!u.movesLeft)))this.result='boss';
+    if(this.mode==='boss' && (this.radiLimit!==null&&this.bossDamage>=this.radiLimit || !e.length || a.every(u=>!u.movesLeft)))this.result='boss';
     else if(!a.length||!e.length)this.result=a.length?'ally':e.length?'enemy':'draw';
     else if((this.round>=300||this.turn>=3000)&&!this.active)this.result='draw';
     if(this.result)this.active=null;
@@ -81,6 +83,8 @@ class Battle {
       return 0;
     }
     let actual=Math.min(t.hp,Math.max(0,Math.round(amount)));
+    // Settle all sources at the same HP boundary, including the last hit of a combo and reflected hits.
+    if(this.radiLimit!=null&&t.trait==='Boss')actual=Math.min(actual,Math.max(0,this.radiLimit-this.bossDamage));
     if(kind!=='dot' && (t.amulet||t.protectedTurn===this.turn)){
       if(t.amuletTurn!==this.turn){
         t.amuletTurn=this.turn;
@@ -179,7 +183,9 @@ class Battle {
     if(u.passive==='friend'&&(u.friendStacks||0)<5){u.friendStacks=(u.friendStacks||0)+1;u.atk+=5;this.event(u,'+5 ATK','story');}
     if(u.decay){
       const source=this.units.find(a=>a.id===u.decay);
-      const lost=this.damageHp(source,u,u.maxHp*.10,'dot',{dotKind:'decay',trueDamage:true});
+      const boss=u.trait==='Boss';
+      const lost=this.damageHp(source,u,boss?Math.min(100,u.maxHp*.1):u.maxHp*.1,'dot',{dotKind:'decay',trueDamage:true});
+      if(boss&&--u.decayLeft===0){delete u.decay;this.event(u,'Rozpad wygasł','story');}
       if(lost){source.evd+=.02;this.event(source,'+2 p.p. uniku','story');}
       if(!u.alive)return;
     }
@@ -239,7 +245,7 @@ class Battle {
   }
   ready(u,type){
     return u?.alive && this.units.includes(u) && this.active===u && !this.result && !u.stunned && u.movesLeft>0 &&
-      (type==='basic'||(type==='special'&&!!u.special&&!u.spCd)||(type==='ult'&&!!u.ult&&!u.ultCd&&!u.ultBlock&&(!u.ult.cursedOnly||this.opponents(u).some(t=>t.curse))));
+      (type==='basic'||(type==='special'&&!!u.special&&!u.spCd)||(type==='ult'&&!!u.ult&&!u.ultCd&&!u.ultBlock&&!u.bossDecaySpent&&(!u.ult.cursedOnly||this.opponents(u).some(t=>t.curse))));
   }
   targets(u,bypass=false,reveal=false){
     const opp=this.opponents(u),visible=opp.filter(t=>!t.stealth);
@@ -427,6 +433,7 @@ class Battle {
     support(this,u,s);
     if(s.decay&&!target.immunities.includes('dot')){
       target.decay=u.id;
+      if(target.trait==='Boss'){target.decayLeft=5;u.bossDecaySpent=true;}
       this.event(target,'Rozpad','story',{sourceId:u.id});
     }
     if(s.mageHeal&&this.random()<.5){
