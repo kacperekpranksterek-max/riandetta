@@ -129,13 +129,22 @@ function renderCampaign() {
   }).join("");
 
   const stages = getTreeStages(tr);
+  const next=stages.find(st=>!clearedArr.includes(st.num));
+  const go=document.getElementById('campaignGo');
+  go.hidden=!next;
+  if(next){
+    go.textContent=(next.num===1?'⚔ Rozpocznij walkę':'⚔ Walcz')+' · Poziom '+next.num;
+    go.onclick=()=>startCampaignStage(tr,next.num);
+    document.getElementById('campaignFoes').textContent=next.pCount+' na '+next.eCount+'  ·  '+next.enemies.join(', ');
+  }else document.getElementById('campaignFoes').textContent='Szlak ukończony';
+
   document.getElementById("stagesGrid").innerHTML = stages.map(st => {
     const isCleared = clearedArr.includes(st.num);
     const isUnlocked = st.num === 1 || clearedArr.includes(st.num - 1) || isCleared;
     const isCurrent = isUnlocked && !isCleared && (st.num === maxCleared + 1);
     const cls = isCleared ? "cleared" : (isCurrent ? "current" : (isUnlocked ? "" : "locked"));
 
-    let rew = isCleared ? "✅ Złoto odebrane" : `+${campaignGold(st.num)} 🪙`;
+    let rew = isCleared ? "✅ Złoto odebrane" : `+${campaignGold(st.num)} 🪙${st.num===20?" i 1 Xevik":""}`;
     if (st.unlockHero) {
       const hasH = saveData.owned.includes(st.unlockHero);
       rew += ` • ${hasH ? '✅' : '🎁'} ${st.unlockHero}`;
@@ -144,7 +153,7 @@ function renderCampaign() {
     return `
       <div class="stage-card ${cls}" onclick="${isUnlocked ? `startCampaignStage('${tr}', ${st.num})` : ''}">
         <div class="st-top">
-          <span>${isCleared ? '✅' : (isUnlocked ? '⚔️' : '🔒')} Poziom ${st.num}</span>
+          <span>${isCleared ? '✅' : (isUnlocked ? '⚔️' : '🔒')} Poziom ${st.num}${isCurrent?' · WALCZ':''}</span>
           <span class="st-fmt">${st.pCount}v${st.eCount}</span>
         </div>
         <div class="st-enemies"><span style="color:var(--blue); font-weight:700;">[${st.themeName}]</span> ${st.enemies.join(", ")}</div>
@@ -392,7 +401,7 @@ function renderFireCampaign() {
     return `
       <div class="stage-card ${cls}" onclick="${isUnlocked ? `startFireStage(${st.num})` : ''}">
         <div class="st-top">
-          <span>${isCleared ? '✅' : (isUnlocked ? '🔥' : '🔒')} Poziom ${st.num}</span>
+          <span>${isCleared ? '✅' : (isUnlocked ? '🔥' : '🔒')} Poziom ${st.num}${isCurrent?' · WALCZ':''}</span>
           <span class="st-fmt">5v5</span>
         </div>
         <div class="st-enemies">Wrogowie: ${st.enemies.join(", ")}</div>

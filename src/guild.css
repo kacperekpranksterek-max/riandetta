@@ -153,7 +153,7 @@ body:has(#battleScreen.active){overflow-anchor:none}
 #battleArena .story-skill .sk-title{color:#ffda8b}
 .story-strip{height:27px;margin:0 0 4px;display:flex;align-items:center}
 #battleStory{background:#3a2a3a;border:1px solid #9f7952;border-radius:6px;max-width:100%;font-size:.77rem;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;text-align:left;color:#ffdd93;cursor:pointer;padding:4px 8px;min-height:0}
-.story-strip:has([hidden])::before{content:'◆ Obrażenia nieuchronne · pomijają DEF';font-size:.73rem;color:#97cbd9}
+.story-strip:has([hidden]){visibility:hidden}
 .story-summary{line-height:1.55;border:1px solid #9f7952;font-size:.86rem;border-radius:9px;padding:12px;background:#302433;color:#ffe1a6}
 .story-summary p{margin:4px 0}
 .pure-legend,.guide-row .pure-legend{color:#9dfaff}

@@ -1,0 +1,45 @@
+html,body{overscroll-behavior-y:none}
+#btnSpeed[hidden],#campaignGo[hidden]{display:none!important}
+.campaign-go{display:grid;justify-items:center;gap:7px;max-width:330px;min-width:0}
+#campaignGo,#jumpRivals.ready{display:block;color:#331e0a;background:linear-gradient(180deg,#fff1ad,#f7c55e 58%,#e09a37);border:1px solid #ffe4a3;box-shadow:0 3px 0 #865120,0 6px 20px #0007,0 0 22px #fac84138;font-size:1.04rem;font-weight:850;padding:13px 22px;white-space:normal}
+#campaignFoes{color:#fff4d8;text-shadow:0 1px 5px #000;background:#07101bd9;padding:5px 9px;border-radius:6px;line-height:1.4;letter-spacing:normal;text-align:center}
+#stagesGrid .current,#arenaOpponentsList .rival{border:1px solid #f3c464;background:linear-gradient(116deg,#3b3020,#122839);box-shadow:inset 4px 0 #ffd36d;cursor:default}
+#stagesGrid .current{cursor:pointer}
+#jumpRivals{margin:8px auto 16px}
+#arenaOpponentsList .st-top{font-size:1rem;color:#ffe7a7;overflow-wrap:anywhere}
+#arenaOpponentsList .rival button{font-size:.87rem!important;padding:9px 14px!important;margin-right:5px}
+#arenaOpponentsList .st-enemies{color:#a7efd9}
+.story-dots{display:inline-flex;gap:2px;align-items:center;flex:none;margin-right:auto}
+.story-dots i{width:7px;height:7px;border-radius:50%;background:radial-gradient(circle at 30% 25%,#fff,var(--orb,#4bc4ff) 40%,#0007 130%);box-shadow:0 0 4px var(--orb,#4bc4ff)}
+.story-dots [data-vol="2"]{--orb:#d68aff}.story-dots [data-vol="3"]{--orb:#62f6b2}
+#battleArena .u-header{max-width:100%;overflow:hidden;min-width:0;gap:3px}
+#battleArena .u-name,#collectionGrid .r-top>span:first-child{min-width:0;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;flex:0 1 auto}
+#battleArena .u-cost,#collectionGrid .r-top>span:last-child{flex:none}
+#collectionGrid .r-top{display:flex;align-items:center;gap:4px;overflow:hidden}
+.reflected{display:block;color:#f6c780;font-size:.72rem}
+@media(max-width:670px){.campaign-go{width:100%;max-width:none}#campaignGo{width:100%}.u-header .story-dots{gap:1px;margin:0}.u-header .story-dots i{width:4px;height:4px}}
+.pollen::before,.pollen::after,.unit .u-portrait-clean.pollen::after{
+ mask-image:linear-gradient(90deg,black 2%,transparent 23% 77%,black 98%),linear-gradient(to top,black 4%,transparent 33% 86%,black);
+ filter:brightness(1.22) saturate(1.25) drop-shadow(0 0 1.4px #ffc234);box-shadow:inset 0 0 13px #ffb82dc2}
+.pollen::after,.unit .u-portrait-clean.pollen::after{opacity:.98}
+#navShop.daily-ready::after{content:"";display:inline-block;width:7px;height:7px;background:#ffe077;box-shadow:0 0 7px #ffba37;border-radius:50%;vertical-align:top;margin-left:4px}
+#shopSpecialGrid .daily-chest{border:2px solid #ffd36a;box-shadow:inset 0 0 18px #eea72932,0 0 14px #efb34135;background:linear-gradient(150deg,#493522,#191d2b 80%)}
+.daily-chest::before{content:"DZISIAJ · 1 ZŁOTO";font-size:.73rem;letter-spacing:.1em;color:#ffe29e;font-weight:850}
+#shopScreen.processing :is(#shopSpecialGrid,#shopGrid) .btn-gold{opacity:.62;cursor:progress}
+#shopScreen.processing::after{content:"Zakup w toku…";position:fixed;bottom:15%;left:50%;transform:translateX(-50%);z-index:90;pointer-events:none;color:#fff4c4;padding:12px 25px;border:1px solid #ffc861;background:#152034;border-radius:10px;box-shadow:0 4px 15px #0008;animation:receiptIn .32s ease-out}
+@keyframes receiptIn{from{opacity:0;bottom:12%}}
+
+.hall .hall-head{overflow:visible;padding-right:48px}
+.guild-help{position:absolute;top:14px;right:13px;z-index:5}
+.guild-help summary{display:grid;place-items:center;list-style:none;border-radius:50%;border:1px solid #d6ad61;color:#ffdd93;background:#101827;width:29px;height:29px;cursor:pointer;font:bold 18px Georgia}
+.guild-help>div{width:min(270px,76vw);position:absolute;top:36px;right:0;background:#111e2f;border:1px solid #c99e56;border-radius:10px;padding:14px;box-shadow:0 10px 24px #000b}
+.guild-detail summary{cursor:pointer;list-style:none}
+.guild-detail summary:hover,.guild-detail[open]{background:#243148;border-radius:7px}
+.guild-detail>div{padding:0 12px 12px;overflow-wrap:anywhere}
+.guild-detail summary span{flex:1;min-width:0;overflow-wrap:anywhere}
+.guild-detail summary small{display:block}
+@media(max-width:550px){.hall .hall-head{padding-right:17px;padding-top:46px}.guild-detail summary{flex-wrap:wrap}}
+
+.admin-goods,#adminSpeed:not([hidden]){display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}
+#adminSpeed{border:1px solid #816644;border-radius:8px;padding:12px}
+#adminSpeed legend{color:#f5cf90;padding:0 6px}

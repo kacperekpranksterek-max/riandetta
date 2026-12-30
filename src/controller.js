@@ -27,7 +27,7 @@ async function launchBattle(aList,eList,aLabel,eLabel,scale=1,mod=null){
   if(practice&&onlineSession){
     try{await api('developer');}catch(e){alert(e.message);return;}
   }
-  if(!validTeam(aList,practice?null:saveData.owned,25,saveData.fusion)||(!validTeam(eList,null,25,mode==='arena'||saveData.fusion)&&!['boss','toro'].includes(mode)))return alert('Sprawdź koszt, liczbę i dostępność kart.');
+  if(!validTeam(aList,practice?null:saveData.owned,25,saveData.fusion)||(!(onlineSession&&mode==='arena')&&!validTeam(eList,null,25,mode==='arena'||saveData.fusion)&&!['boss','toro'].includes(mode)))return alert('Sprawdź koszt, liczbę i dostępność kart.');
   stopBattle();
   const ticket=generation;
   let seed=crypto.getRandomValues(new Uint32Array(1))[0];
@@ -70,7 +70,7 @@ async function launchBattle(aList,eList,aLabel,eLabel,scale=1,mod=null){
         stage:mode==='campaign'?activeCampaignStage?.num:mode==='conclave'?conclaveStage?.num:mode==='circle'?circleStage?.num:activeFireStage?.num,opponent:activeArenaOpponent?.username});
       if(ticket!==generation)return;
       if(data.profile)acceptProfile(data.profile);
-      seed=data.seed;matchId=data.id;
+      updateSpeedGrant(data.speed);seed=data.seed;matchId=data.id;
       Object.assign(options,{equipment:data.equipment,pollen:data.pollen,gilded:data.gilded,opponentGilded:data.opponentGilded,opponentEquipment:data.opponentEquipment,opponentPollen:data.opponentPollen,upgrades:data.upgrades,opponent:data.opponent,histories:data.histories,
         opponentHistories:data.opponentHistories,scale:data.scale,mod:data.mod});
       eList=data.enemies.map(n=>n===TROLL_RADI.name?TROLL_RADI:n===HORDA_TORO.name?HORDA_TORO:HERO_BY_NAME[n]);
@@ -165,6 +165,7 @@ function paintAction(previous){
   units=previous?.length?previous:structuredClone(battle.units);
   render();
   const art=battleArt(actorUnit,type);
+  refreshSpeed();
   const speed=battleSpeed;
   const wait=(ms,reaction=false)=>mix.reduce||document.hidden?0:playTime(ms,reaction,speed);
   const duration=wait(art.windup);

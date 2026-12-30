@@ -3057,7 +3057,7 @@ const TROLL_RADI = {
 };
 
 const HORDA_TORO=Object.freeze({
-  ...TROLL_RADI,id:998,name:'Horda Toro',hp:10000,init:300,atk:200,ls:.05,def:65,prc:0,crt:0,
+  ...TROLL_RADI,id:998,name:'Horda Toro',hp:10000,init:300,atk:222,ls:.05,def:65,prc:0,crt:0,
   basic:Object.freeze({name:'Rogi pierwszej linii',mult:1,bleed:100,
     desc:'100% ATK w jeden cel. Trafienie nakłada Krwawienie na 2 rundy.'}),
   special:Object.freeze({name:'Tętent tysiąca kopyt',aoe:true,cd:3,mult:.9,trueDamage:true,

@@ -42,6 +42,7 @@ function onlineHint(){
  document.getElementById('authPass').autocomplete=reg?'new-password':'current-password';
  document.getElementById('accountHint').textContent=!reg?'Użyj nicku z rejestracji lub adresu e-mail.':user.value.includes('@')?
   'Potwierdź adres e-mail przed pierwszym logowaniem.':'Nick jest publiczny. Zapisz hasło (min. 8 znaków). Konta na nick nie odzyskasz e-mailem.';
+ if(reg)document.getElementById('accountHint').textContent+=' Limit 4 kont gry na adres IP.';
 }
 function switchAccountMode(){
   const online=document.getElementById('onlineMode').checked;
@@ -77,3 +78,31 @@ for(const [id,d] of Object.entries({
  }
  document.documentElement.style.setProperty('--silvareth','url('+tile.toDataURL()+')');
 })();
+
+// The offers are rebuilt after a purchase. Lock the whole shop across that redraw.
+const shopPanel=document.getElementById('shopScreen');
+shopPanel.addEventListener('click',e=>{
+ if(!e.target.closest('#shopSpecialGrid .btn-gold,#shopGrid .btn-gold'))return;
+ if(shopPanel.classList.contains('processing')){e.stopImmediatePropagation();e.preventDefault();return;}
+ shopPanel.classList.add('processing');shopPanel.setAttribute('aria-busy','true');
+ queueMicrotask(async()=>{
+  try{await Promise.allSettled([pending,new Promise(resolve=>setTimeout(resolve,950))]);}
+  finally{shopPanel.classList.remove('processing');shopPanel.removeAttribute('aria-busy');}
+ });
+},true);
+
+if(hostedUrl){
+ resumeSession();
+ // Older mobile webviews may ignore overscroll-behavior. Keep native pinch zoom and inner scrolling.
+ let touchY=0;
+ document.addEventListener('touchstart',e=>{touchY=e.touches[0]?.clientY||0;},{passive:true});
+ document.addEventListener('touchmove',e=>{
+   if(e.touches.length!==1||!e.cancelable||window.scrollY>0)return;
+   const y=e.touches[0].clientY,down=y>touchY;touchY=y;
+   if(!down||e.target.closest('input,textarea,select,[contenteditable]'))return;
+   for(let node=e.target;node&&node!==document.body;node=node.parentElement){
+     if(node.scrollTop>0&&/(auto|scroll)/.test(getComputedStyle(node).overflowY))return;
+   }
+   e.preventDefault();
+ },{passive:false});
+}

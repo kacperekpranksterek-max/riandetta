@@ -8,13 +8,14 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#06070b">
-<link rel="stylesheet" href="src/base.css?r=20-nick">
-<link rel="stylesheet" href="src/theme.css?r=20-nick">
-<link rel="stylesheet" href="src/conclave.css?r=20-nick">
-<link rel="stylesheet" href="src/archive.css?r=20-nick">
-<link rel="stylesheet" href="src/active.css?r=20-nick">
-<link rel="stylesheet" href="src/dawn.css?r=20-nick">
-<link rel="stylesheet" href="src/guild.css?r=20-nick">
+<link rel="stylesheet" href="src/base.css?r=21-nick">
+<link rel="stylesheet" href="src/theme.css?r=21-nick">
+<link rel="stylesheet" href="src/conclave.css?r=21-nick">
+<link rel="stylesheet" href="src/archive.css?r=21-nick">
+<link rel="stylesheet" href="src/active.css?r=21-nick">
+<link rel="stylesheet" href="src/dawn.css?r=21-nick">
+<link rel="stylesheet" href="src/guild.css?r=21-nick">
+<link rel="stylesheet" href="src/update21.css?r=21-nick">
 </head>
 <body data-online="https://urtyuyifrngjukfmkegz.supabase.co" data-public-key="sb_publishable_1wg4yZG3Sh8fsKHSAMKQwg_ojHq7wQF">
 <div id="storageError" role="alert" hidden>Błąd zapisu. Sprawdź wolne miejsce i inne otwarte karty gry. Odśwież przed dalszą grą.</div>
@@ -28,7 +29,7 @@
   <label>Jakość efektów<select id="quality"><option value="low">Niska</option><option value="medium">Średnia</option><option value="high">Wysoka</option></select></label>
   <label><input id="voices" type="checkbox"> Głosy Pentamagów i bohaterów za 7</label>
   <label><input id="cinematic" type="checkbox"> Zbliżenia Ultimate i wejścia bohaterów</label>
-  <label><input id="reduce" type="checkbox"> Ogranicz ruch</label>
+
   <button class="btn-gold">Gotowe</button>
   </form>
 </dialog>
@@ -116,7 +117,7 @@
 <!-- EKRAN 1: KAMPANIA -->
 <div class="screen" id="campaignScreen">
   <div class="wrap">
-    <section class="campaign-panorama"><div><small>RIANDETTA &nbsp; ✦ &nbsp; KAMPANIA</small><h2 id="realmName"></h2><p id="realmProgress"></p></div><button class="btn-gold" onclick="document.getElementById('treeTabs').scrollIntoView({block:'start'})">Wybierz szlak</button></section>
+    <section class="campaign-panorama"><div><small>RIANDETTA &nbsp; ✦ &nbsp; KAMPANIA</small><h2 id="realmName"></h2><p id="realmProgress"></p></div><div class="campaign-go"><button class="btn-gold" id="campaignGo">Rozpocznij walkę</button><small id="campaignFoes"></small></div></section>
     <div class="box">
       <h3>
         <span>DRZEWKA KAMPANII</span>
@@ -354,6 +355,7 @@
 
 <!-- EKRAN 1D: ARENA ONLINE (ASYNCHRONICZNE PVP) -->
 <div class="screen" id="arenaScreen">
+<button class="btn-sm" id="jumpRivals" onclick="document.getElementById('arenaOpponentsList').scrollIntoView({block:'center'})">Dostępni rywale ↓</button>
   <div class="wrap">
     <div class="box" style="border-top-color:var(--azure);">
       <h3>
@@ -710,7 +712,7 @@
       <div class="guide-row"><strong>Wyjątki DoT</strong> Postać ze zdolnością odrodzenia dostaje 60% obrażeń okresowych. U Radiego i Hordy Toro część trucizny zależna od HP ma limit 65, a podpalenie 86 na warstwę. Łącznie DoT odbiera im do 500 HP na rundę. Zwykłe oczyszczenie usuwa osłabienia przed warstwami DoT.</div>
       <div class="guide-row"><strong>−LEC</strong> osłabia otrzymywane leczenie. Przy −25% z leczenia za 100 HP wróci 75. Tarcza stanowi osobną pulę ochrony.</div>
       <div class="guide-row"><strong>Blokada</strong> wstrzymuje nowe wzmocnienia oraz tarcze. Blokada Ultimate wyłącza tylko użycie umiejętności ostatecznej.</div>
-      <div class="guide-row"><strong>Arena i PvP</strong> dają do 20 sekund na ruch. Po pięciu cichych tyknięciach ruch wybiera komputer. W starciu dwóch różnych jednolitych frakcji (po min. 4 karty i 22 pkt) dodatkowy modyfikator HP i ATK zależy od pary frakcji i średniego rozwoju Xevików obu stron. Wartość wyświetla się w dzienniku.</div>
+      <div class="guide-row"><strong>Arena i PvP</strong> dają do 20 sekund na ruch. Zegar odlicza głośniej ostatnie 5 sekund. Po upływie czasu ruch wybiera komputer. Na Arenie wolno zaatakować danego gracza do 3 razy dziennie. W starciu dwóch różnych jednolitych frakcji (po min. 4 karty i 22 pkt) dodatkowy modyfikator HP i ATK zależy od pary frakcji i średniego rozwoju Xevików obu stron. Wartość wyświetla się w dzienniku.</div>
       <div class="guide-row"><strong>+BUFF / -INIT / RYTM:</strong> +BUFF oznacza aktywne wzmocnienie opisane w umiejętności; -INIT obniża Inicjatywę o 20%; RYTM (Tancerze Ostrzy) daje +5% Uniku za ładunek (max 3) i wzmacnia Ulta.</div>
       <div class="guide-row"><strong>Zmęczenie Leczeniem:</strong> Od 5. rundy (lub od 3. w Krwawej Mgle) leczenie słabnie o 10% co rundę (minimum 20% mocy).</div>
       <div class="guide-row"><strong>Rozpad</strong> Po użyciu „Braku Tlenu” przez Aio cel traci 10% maksymalnego HP na początku każdej swojej tury. Rozpad trwa do końca bitwy, nie kumuluje się i nie znika po oczyszczeniu. Odporność na DoT zapobiega jego nałożeniu.</div>
@@ -742,69 +744,69 @@
  <p><strong>iPhone · Safari</strong><br>Wybierz „Udostępnij” i „Do ekranu głównego”. Włącz „Otwórz jako aplikację”, jeśli widzisz tę opcję. Stuknij „Dodaj”.</p>
  <form method="dialog"><button class="btn-sm">Przejdź do gry</button></form>
 </dialog>
-<script src="src/install.js?r=20-nick"></script>
-<script src="balance.js?r=20-nick"></script>
-<script src="riandetta-vfx-audio.js?r=20-nick"></script>
-<script src="src/heroes.js?r=20-nick"></script>
-<script src="src/teams.js?r=20-nick"></script>
-<script src="src/guilds.js?r=20-nick"></script>
-<script src="src/seasons.js?r=20-nick"></script>
-<script src="src/profiles.js?r=20-nick"></script>
-<script src="src/forge.js?r=20-nick"></script>
-<script src="src/rules.js?r=20-nick"></script>
-<script src="src/world.js?r=20-nick"></script>
-<script src="src/circle.js?r=20-nick"></script>
-<script src="src/conclave.js?r=20-nick"></script>
-<script src="src/synergies.js?r=20-nick"></script>
-<script src="src/xevik.js?r=20-nick"></script>
-<script src="src/status.js?r=20-nick"></script>
-<script src="src/barriers.js?r=20-nick"></script>
-<script src="src/story-data.js?r=20-nick"></script>
-<script src="src/story-two.js?r=20-nick"></script>
-<script src="src/story.js?r=20-nick"></script>
-<script src="src/formation.js?r=20-nick"></script>
-<script src="src/mixed-balance.js?r=20-nick"></script>
-<script src="src/escort.js?r=20-nick"></script>
-<script src="src/competition.js?r=20-nick"></script>
-<script src="src/faction-matchups.js?r=20-nick"></script>
-<script src="src/combat.js?r=20-nick"></script>
-<script src="src/ai.js?r=20-nick"></script>
-<script src="src/music.js?r=20-nick"></script>
-<script src="src/audio.js?r=20-nick"></script>
-<script src="src/skill-scenes.js?r=20-nick"></script>
-<script src="src/skill-animation.js?r=20-nick"></script>
-<script src="src/mastery.js?r=20-nick"></script>
-<script src="src/ultimate-scenes.js?r=20-nick"></script>
-<script src="src/battle-art.js?r=20-nick"></script>
-<script src="src/identity-effects.js?r=20-nick"></script>
-<script src="src/effects.js?r=20-nick"></script>
-<script src="src/skill-demo.js?r=20-nick"></script>
-<script src="src/storage.js?r=20-nick"></script>
-<script src="src/auth.js?r=20-nick"></script>
-<script src="src/nick.js?r=20-nick"></script>
-<script src="src/network.js?r=20-nick"></script>
-<script src="src/settlement.js?r=20-nick"></script>
-<script src="src/ui.js?r=20-nick"></script>
-<script src="src/circle-ui.js?r=20-nick"></script>
-<script src="src/conclave-ui.js?r=20-nick"></script>
-<script src="src/campaign.js?r=20-nick"></script>
-<script src="src/roster.js?r=20-nick"></script>
-<script src="src/boss.js?r=20-nick"></script>
-<script src="src/rewards.js?r=20-nick"></script>
-<script src="src/shop.js?r=20-nick"></script>
-<script src="src/inventory.js?r=20-nick"></script>
-<script src="src/arena.js?r=20-nick"></script>
-<script src="src/pvp.js?r=20-nick"></script>
-<script src="src/sandbox.js?r=20-nick"></script>
-<script src="src/forecast.js?r=20-nick"></script>
-<script src="src/indicators.js?r=20-nick"></script>
-<script src="src/dawn-fx.js?r=20-nick"></script>
-<script src="src/battle-ui.js?r=20-nick"></script>
-<script src="src/timeline.js?r=20-nick"></script>
-<script src="src/archive.js?r=20-nick"></script>
-<script src="src/turn-clock.js?r=20-nick"></script>
-<script src="src/controller.js?r=20-nick"></script>
-<script src="src/guild-ui.js?r=20-nick"></script>
-<script src="src/init.js?r=20-nick"></script>
+<script src="src/install.js?r=21-nick"></script>
+<script src="balance.js?r=21-nick"></script>
+<script src="riandetta-vfx-audio.js?r=21-nick"></script>
+<script src="src/heroes.js?r=21-nick"></script>
+<script src="src/teams.js?r=21-nick"></script>
+<script src="src/guilds.js?r=21-nick"></script>
+<script src="src/seasons.js?r=21-nick"></script>
+<script src="src/profiles.js?r=21-nick"></script>
+<script src="src/forge.js?r=21-nick"></script>
+<script src="src/rules.js?r=21-nick"></script>
+<script src="src/world.js?r=21-nick"></script>
+<script src="src/circle.js?r=21-nick"></script>
+<script src="src/conclave.js?r=21-nick"></script>
+<script src="src/synergies.js?r=21-nick"></script>
+<script src="src/xevik.js?r=21-nick"></script>
+<script src="src/status.js?r=21-nick"></script>
+<script src="src/barriers.js?r=21-nick"></script>
+<script src="src/story-data.js?r=21-nick"></script>
+<script src="src/story-two.js?r=21-nick"></script>
+<script src="src/story.js?r=21-nick"></script>
+<script src="src/formation.js?r=21-nick"></script>
+<script src="src/mixed-balance.js?r=21-nick"></script>
+<script src="src/escort.js?r=21-nick"></script>
+<script src="src/competition.js?r=21-nick"></script>
+<script src="src/faction-matchups.js?r=21-nick"></script>
+<script src="src/combat.js?r=21-nick"></script>
+<script src="src/ai.js?r=21-nick"></script>
+<script src="src/music.js?r=21-nick"></script>
+<script src="src/audio.js?r=21-nick"></script>
+<script src="src/skill-scenes.js?r=21-nick"></script>
+<script src="src/skill-animation.js?r=21-nick"></script>
+<script src="src/mastery.js?r=21-nick"></script>
+<script src="src/ultimate-scenes.js?r=21-nick"></script>
+<script src="src/battle-art.js?r=21-nick"></script>
+<script src="src/identity-effects.js?r=21-nick"></script>
+<script src="src/effects.js?r=21-nick"></script>
+<script src="src/skill-demo.js?r=21-nick"></script>
+<script src="src/storage.js?r=21-nick"></script>
+<script src="src/auth.js?r=21-nick"></script>
+<script src="src/nick.js?r=21-nick"></script>
+<script src="src/network.js?r=21-nick"></script>
+<script src="src/settlement.js?r=21-nick"></script>
+<script src="src/ui.js?r=21-nick"></script>
+<script src="src/circle-ui.js?r=21-nick"></script>
+<script src="src/conclave-ui.js?r=21-nick"></script>
+<script src="src/campaign.js?r=21-nick"></script>
+<script src="src/roster.js?r=21-nick"></script>
+<script src="src/boss.js?r=21-nick"></script>
+<script src="src/rewards.js?r=21-nick"></script>
+<script src="src/shop.js?r=21-nick"></script>
+<script src="src/inventory.js?r=21-nick"></script>
+<script src="src/arena.js?r=21-nick"></script>
+<script src="src/pvp.js?r=21-nick"></script>
+<script src="src/sandbox.js?r=21-nick"></script>
+<script src="src/forecast.js?r=21-nick"></script>
+<script src="src/indicators.js?r=21-nick"></script>
+<script src="src/dawn-fx.js?r=21-nick"></script>
+<script src="src/battle-ui.js?r=21-nick"></script>
+<script src="src/timeline.js?r=21-nick"></script>
+<script src="src/archive.js?r=21-nick"></script>
+<script src="src/turn-clock.js?r=21-nick"></script>
+<script src="src/controller.js?r=21-nick"></script>
+<script src="src/guild-ui.js?r=21-nick"></script>
+<script src="src/init.js?r=21-nick"></script>
 </body>
 </html>

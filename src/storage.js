@@ -57,7 +57,7 @@ async function submitAuth(){
     if(old && !old.verifier) localStorage.setItem('riandetta_backup_'+key,JSON.stringify(old.save));
     if(old&&(!old.save||typeof old.save!=='object'||Array.isArray(old.save)))return fail('Uszkodzony zapis. Zachowano oryginał.');
     if(register&&Object.values(accounts).some(e=>e.displayName?.normalize('NFKC').toLowerCase()===user.normalize('NFKC').toLowerCase()))return fail('Nazwa jest już zajęta.');
-    const entry={...old,displayName:old?.displayName||user,salt,verifier,save:old?old.save:normalizeSave({})};
+    const entry={...old,displayName:old?.displayName||user,salt,verifier,save:old?old.save:normalizeSave({gold:5})};
     delete entry.pass;
     accounts[key]=entry;
     saveAccounts(accounts);

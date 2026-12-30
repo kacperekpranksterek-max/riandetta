@@ -1,6 +1,6 @@
 // === SKLEP RIANDETTY ===
-const SHOP_PRICE_BY_COST = { 2: 5, 3: 10, 4: 15, 5: 20, 6: 30, 7: 40 };
-const XEVIK_SHOP_PRICE = 20;
+const SHOP_PRICE_BY_COST = { 2: 10, 3: 10, 4: 15, 5: 20, 6: 30, 7: 50 };
+const XEVIK_SHOP_PRICE = 10;
 const HISTORY_CARD_SHOP_PRICE = 10;
 
 function getShopHeroes() {

@@ -92,6 +92,7 @@ class Battle {
     }
     t.hp-=actual;
     u.dmgDealt+=actual;
+    if(kind==='reflect')u.reflected=(u.reflected||0)+actual;
     u.maxHit=Math.max(u.maxHit,actual);
     if(t.trait==='Boss')this.bossDamage+=actual;
     if(actual)this.event(t,'−'+actual,kind,{sourceId:u.id,amount:actual,...details});

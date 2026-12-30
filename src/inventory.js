@@ -32,7 +32,7 @@ function chestOdds(){
 let chestBusy=false;
 function chestOffer(){
  const price=chestPrice(saveData,getTodayKey());
- return `<article class="shop-special-card chest-offer">
+ return `<article class="shop-special-card chest-offer ${price===1?"daily-chest":""}">
  <div class="loot-art">${treasureArt}</div><strong>Skrzynia Aktywnych</strong>
  <small>Pierwsza za 1 złoto każdego dnia, kolejne po 10. Odnowienie o 23:59 w Warszawie.</small>
  ${chestOdds()}

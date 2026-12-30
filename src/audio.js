@@ -4,7 +4,7 @@ const mix={master:70,music:36,combat:72,ui:55,quality:(navigator.hardwareConcurr
 try{
   const saved=JSON.parse(localStorage.getItem('riandetta.settings')||'{}');
   for(const key of Object.keys(mix)){
-    if(typeof saved[key]!==typeof mix[key])continue;
+    if(key==='reduce'||typeof saved[key]!==typeof mix[key])continue;
     if(key==='quality'&&!['low','medium','high'].includes(saved[key]))continue;
     mix[key]=typeof mix[key]==='number'?Math.max(0,Math.min(100,saved[key])):saved[key];
   }
@@ -202,7 +202,7 @@ function toggleMusic(){mix.musicEnabled=!mix.musicEnabled;persistMix();}
 function toggleSfx(){mix.sfxEnabled=!mix.sfxEnabled;persistMix();}
 function openSettings(){
   ensureAudio();
-  for(const key of ['master','music','combat','ui','quality','reduce','cinematic','voices']){
+  for(const key of ['master','music','combat','ui','quality','cinematic','voices']){
     const el=document.getElementById(key);
     if(el.type==='checkbox')el.checked=mix[key];else el.value=mix[key];
     el.oninput=()=>{

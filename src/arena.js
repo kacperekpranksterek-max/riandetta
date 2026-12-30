@@ -89,9 +89,8 @@ function updateArenaAfterMatch(won){
 async function loadArenaData(){
   const version=++arenaVersion;
   const oppEl=document.getElementById("arenaOpponentsList"),lbEl=document.getElementById("arenaLeaderboard");
-  let list;
+  let list,season;
   try{
-    let season;
     if(onlineSession){
       const response=await api('arena');
       list=response.ranking;season=response.season;
@@ -100,36 +99,39 @@ async function loadArenaData(){
       localSeasons();
       const players=Object.entries(getAccounts()).map(([key,e])=>localPlayer(key,e)),a=players.find(x=>x.username===currentUser);
       const available=attackOptions(players,a);
-      list=ladder(players).map(x=>({...x,profile:publicProfile(x),attack:available.includes(x),xevik_upgrades:x.save.xevikUpgrades,history_cards:x.save.historyCards}));
+      list=ladder(players).map(x=>({...x,profile:publicProfile(x,x.username===currentUser),attack:available.includes(x),xevik_upgrades:x.save.xevikUpgrades,history_cards:x.save.historyCards}));
       season=saveData.season;
     }
-    if(version===arenaVersion)document.getElementById('seasonInfo').textContent=seasonText({season})+' Atakuj w zasięgu ±3 miejsc. Do 2 prób na rywala, chyba że wyczerpano wszystkie inne cele.';
+    if(version===arenaVersion)document.getElementById('seasonInfo').textContent=seasonText({season})+' Atakuj w zasięgu ±3 miejsc. Maksymalnie 3 ataki na każdego rywala dziennie.';
   }catch(e){if(version===arenaVersion)oppEl.textContent=e.message;return;}
   if(version!==arenaVersion||!currentUser)return;
   arenaRows=list;
   const me=list.find(a=>onlineSession?a.self:a.username===currentUser);
   document.getElementById("arenaEloBadge").textContent="ELO "+(me?.elo??1000)+(onlineSession?"":" · lokalnie");
   const others=arenaOpponents=list.filter(a=>a.attack);
+  const jump=document.getElementById('jumpRivals');
+  jump.textContent='⚔ Dostępni rywale · '+others.length+'  ↓';
+  jump.classList.toggle('ready',!!others.length);
     oppEl.innerHTML = others.length ? others.map((o, i) => `
-      <div class="stage-card" style="cursor:default;">
+      <div class="stage-card rival">
         <div class="st-top">
           <span>⚔️ ${escapeHtml(o.display_name)}</span>
           <span class="st-fmt">ELO ${o.elo}</span>
         </div>
-        <div class="st-enemies">${o.team_cards.join(", ")}</div>
+        <div class="st-enemies">Pozostałe ataki na gracza · ${3-(season.hits[o.username]||0)}/3</div>
         <button class="btn-gold" style="margin-top:6px; padding:6px 10px; font-size:0.76rem;" onclick="startArenaMatch(${i})">Atakuj</button>
         <button class="btn-sm" onclick="openForecast('arena',${i})">Podgląd mojego składu</button>
       </div>`).join("") : `<div style="font-size:0.8rem; color:var(--muted);">Brak dostępnych celów. Sprawdź limit prób i zapisz obronę.</div>`;
 
     lbEl.innerHTML = list.length ? `
       <table class="boss-lb-table">
-        <thead><tr><th>#</th><th>Gracz</th><th>W/L</th><th>ELO</th></tr></thead>
+        <thead><tr><th>#</th><th>Gracz</th><th>ELO</th></tr></thead>
         <tbody>
-          ${list.filter(r=>r.team_cards.length).map((r, i) => `
+          ${list.map((r, i) => `
             <tr class="${(onlineSession?r.self:r.username === currentUser) ? 'me' : ''}">
               <td><strong>${i === 0 ? '🥇' : (i === 1 ? '🥈' : (i === 2 ? '🥉' : '#'+(i+1)))}</strong></td>
               <td>${rankName(r.profile,i,"arena")}</td>
-              <td>${r.wins}/${r.losses}</td>
+              
               <td><strong style="color:var(--gold);">${r.elo}</strong></td>
             </tr>`).join("")}
         </tbody>
@@ -139,8 +141,8 @@ function startArenaMatch(idx) {
   if (!arenaTeamPick.length) { alert("Najpierw wybierz swoją drużynę Areny powyżej!"); return; }
   const opp = arenaOpponents[idx];
   if (!opp) return;
-  const eTeam = opp.team_cards.map(nm => HERO_BY_NAME[nm]).filter(Boolean);
-  if (!eTeam.length) return;
+  const eTeam = onlineSession?[]:opp.team_cards.map(nm => HERO_BY_NAME[nm]).filter(Boolean);
+  if (!onlineSession&&!eTeam.length) return;
   activeArenaOpponent = opp;
 
   currentBattleMode = "arena";

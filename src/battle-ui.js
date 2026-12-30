@@ -110,9 +110,25 @@ function exitBattle() {
   else if (currentBattleMode === "pvp_live") showScreen("pvpLiveScreen");
   else showScreen("campaignScreen");
 }
-function toggleSpeed() {
-  SFX.click();
-  battleSpeed=battleSpeed%3+1;
+function updateSpeedGrant(right){
+ if(!onlineSession||!right)return;
+ onlineSession.speed=right.limit;
+ onlineSession.speedEnd=right.remaining?performance.now()+right.remaining:Infinity;
+ refreshSpeed();
+}
+function maxBattleSpeed(){
+ if(currentBattleMode==='pvp_live')return 1;
+ if(!onlineSession)return location.protocol==='file:'?4:1;
+ return performance.now()<onlineSession.speedEnd?onlineSession.speed:1;
+}
+function toggleSpeed(){
+ SFX.click();refreshSpeed(true);
+}
+function refreshSpeed(toggle=false){
+  const limit=maxBattleSpeed();
+  if(battleSpeed>limit)battleSpeed=1;
+  if(toggle)battleSpeed=battleSpeed%limit+1;
+  document.getElementById('btnSpeed').hidden=limit===1;
   fastMode=battleSpeed>1;
   const btn = document.getElementById("btnSpeed");
   btn.textContent = "×"+battleSpeed;
@@ -201,7 +217,8 @@ function checkEnd() {
       if (firstClear) {
         progress.cleared[trait].push(num);
         progress.gold += campaignGold(num);
-        rewHtml += `<div>+${campaignGold(num)} 🪙 Złota (pierwsze przejście)</div>`;
+        if(num===20)progress.items.xevik++;
+        rewHtml += `<div>+${campaignGold(num)} 🪙 złota ${num===20?"i 1 Xevik ":""}(pierwsze przejście)</div>`;
       } else {
         rewHtml += `<div style="color:var(--muted); font-size:0.78rem;">Poziom już wcześniej ukończony (Złoto odebrane).</div>`;
       }
@@ -218,7 +235,7 @@ function checkEnd() {
       if (firstClear) {
         progress.fireCleared.push(num);
         progress.gold += 2;
-        rewHtml += `<div>+2 🪙 Złota (pierwsze przejście)</div>`;
+        rewHtml += `<div>+2 🪙 złota (pierwsze przejście)</div>`;
       } else {
         rewHtml += `<div style="color:var(--muted); font-size:0.78rem;">Poziom już wcześniej ukończony (Złoto odebrane).</div>`;
       }
@@ -276,7 +293,7 @@ function checkEnd() {
               ${allyUnits.map(u => `
                 <tr class="${u.id === mvpId ? 'is-mvp' : ''}">
                   <td>${u.id === mvpId ? '👑 ' : ''}${u.name}</td>
-                  <td>${u.dmgDealt || 0}</td>
+                  <td>${u.dmgDealt || 0}${u.reflected?`<small class="reflected">w tym odbite ${u.reflected}</small>`:""}</td>
                   <td>${u.healDone || 0}</td>
                   <td>${u.shieldAbsorbed || 0}</td>
                 </tr>`).join("")}
@@ -289,6 +306,12 @@ function checkEnd() {
     return true;
   }
   return false;
+}
+function storyDots(volumes=[]){
+ const owned=[1,2,3].filter(n=>volumes.includes(n));
+ if(!owned.length)return '';
+ const label='Karty Historii · '+owned.map(n=>'I'.repeat(n)).join(', ');
+ return `<span class="story-dots" title="${label}" role="img" aria-label="${label}">${owned.map(n=>'<i data-vol="'+n+'"></i>').join('')}</span>`;
 }
 function renderUnit(u) {
   const isAct = u.id === activeUnitId;
@@ -306,7 +329,7 @@ function renderUnit(u) {
     <div id="card_${u.id}" data-cost="${u.cost || 2}" data-trait="${u.trait || ''}" class="unit ${u.gilded?'gilded':''} ${u.side} ${!u.alive ? 'dead' : ''} ${isAct ? 'active-turn' : ''} ${isSel ? 'selected-target' : ''} ${u.stealth > 0 ? 'stealthed' : ''}"
          onclick="${u.side === _oppS ? `selectTarget('${u.id}')` : ''}">
       <div class="u-header">
-        <span class="u-name">${u.name}</span>
+        <span class="u-name" title="${u.name}">${u.name}</span>${storyDots(u.volumes)}
         <span class="u-cost">${u.cost}</span>
       </div>
       <div class="u-portrait-clean${u.decorated?' pollen':''}">${portraitImgTag(u.name)}${royalFoil(u.gilded)}${portraitMarks(u)}<button type="button" class="inspect-art" aria-label="Powiększ portret · ${u.name}" onclick="inspectPortrait(event,'${u.id}')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6M7 10h6M10 7v6"/></svg></button></div>

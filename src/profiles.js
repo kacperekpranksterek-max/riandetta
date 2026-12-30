@@ -3,7 +3,7 @@ const FRAMES=[
  {id:'black',name:'Obsydian',hint:'Czarno to widzę · 5 porażek z rzędu na Arenie'},
  {id:'white',name:'Kość słoniowa',hint:'Wychodzę na prostą · 5 zwycięstw z rzędu na Arenie'},
  {id:'guild',name:'Ametyst gildii',hint:'W grupie siła! · 5/5 punktów w jeden dzień'},
- {id:'champion',name:'Złoto Areny',hint:'Champion Areny · zajmij 1. miejsce w rankingu ELO'},
+ {id:'champion',name:'Złoto Areny',hint:'Champion Areny · zajmij 1. miejsce z co najmniej 1111 ELO'},
  {id:'stripe',name:'Pręgi Radiego',hint:'Tu i teraz · 10 000 obrażeń w jednej próbie'}
 ];
 function framedPortrait(frame,html){
@@ -37,7 +37,7 @@ function webScore(s){
    +Object.values(s.historyCards).reduce((n,c)=>n+14*(Number(c.includes(1))+Number(c.includes(2))+Number(c.includes(3))),0)
    +(s.forged?.length||0)*100+5*achievements+days;
 }
-function publicProfile(a){
+function publicProfile(a,own=false){
  const s=a.save,counts=s.uses;
  const ranked=s.owned.map(name=>{
    const upgrades=Object.values(s.xevikUpgrades[name]||{}).reduce((a,b)=>a+b,0)
@@ -50,8 +50,8 @@ function publicProfile(a){
  const wins=a.wins||0,losses=a.losses||0,draws=a.draws||0,total=wins+losses+draws;
  const top=HEROES.filter(h=>counts[h.name]>0).sort((a,b)=>counts[b.name]-counts[a.name]||a.id-b.id).slice(0,5);
  return {web:webScore(s),team:top.map(h=>h.name),teamCount:s.stats.played||0,name:visibleNick(a),avatar:s.avatarHero,avatarPos:s.avatarPos,frame:s.frame,heroes:s.owned.length,
-   xeviks:s.owned.reduce((n,h)=>n+Object.values(s.xevikUpgrades[h]||{}).reduce((a,b)=>a+b,0),0),
-   cards:Object.values(s.historyCards).reduce((n,t)=>n+t.length,0),
+   ...(own?{xeviks:s.owned.reduce((n,h)=>n+Object.values(s.xevikUpgrades[h]||{}).reduce((a,b)=>a+b,0),0),
+   cards:Object.values(s.historyCards).reduce((n,t)=>n+t.length,0)}:{}),
    wins,losses,draws,ratio:total?wins/total:null,favorite:best?.name||null};
 }
 function localPlayer(key,entry){
@@ -65,7 +65,7 @@ function rankName(p,index,source){
 let bossRows=[],arenaRows=[];
 function profileStats(p){
  const ratio=p.ratio===null?'Brak walk':(p.ratio*100).toFixed(1)+'% · '+p.wins+' W / '+p.losses+' P / '+p.draws+' R';
- return '<div class="profile-stats">'+[['WEB',p.web],['Bohaterowie',p.heroes],['Wydane Xeviki',p.xeviks],['Karty Historii',p.cards],['Arena',ratio],['Ulubiony bohater',p.favorite||'Brak ulepszeń']].map(([k,v])=>'<span>'+(k==='WEB'?'<button type="button" class="web-help" aria-expanded="false" onclick="toggleWebHelp(this)">WEB</button>':k)+'<strong>'+escapeHtml(v)+'</strong></span>').join('')+'</div>'+
+ return '<div class="profile-stats">'+[['WEB',p.web],['Bohaterowie',p.heroes],...(p.xeviks==null?[]:[['Wydane Xeviki',p.xeviks],['Karty Historii',p.cards]]),['Arena',ratio],['Ulubiony bohater',p.favorite||'Brak ulepszeń']].map(([k,v])=>'<span>'+(k==='WEB'?'<button type="button" class="web-help" aria-expanded="false" onclick="toggleWebHelp(this)">WEB</button>':k)+'<strong>'+escapeHtml(v)+'</strong></span>').join('')+'</div>'+
  '<small class="web-info" hidden>WEB mierzy rozwój kolekcji. Bohater daje 18 + 4 × koszt, wydany Xevik 3, każda karta I, II lub III 14, a wykuty przedmiot 100 punktów. Każde odblokowane osiągnięcie daje 5 WEB, każdy dzień od założenia konta daje 1 WEB.</small>'+
  '<h3>Najczęstszy skład · najczęściej grani bohaterowie</h3><div class="top-lineup">'+(p.team.map(n=>'<span title="'+n+'">'+thumbImgTag(n)+'</span>').join('')||'Od pierwszej zarejestrowanej walki.')+'</div>';
 }
@@ -78,7 +78,7 @@ function showPublicProfile(source,i){
 }
 function frameOptions(){
  const a=onlineSession?.arena||saveData.arena||{};
- const p=publicProfile({...a,save:saveData,display_name:currentDisplayName});
+ const p=publicProfile({...a,save:saveData,display_name:currentDisplayName},true);
  return profileStats(p)+'<h3>Ramki portretu</h3><div class="frames">'+FRAMES.map(f=>
    '<button class="btn-sm" '+(canFrame(saveData,f.id)?'':'disabled')+' aria-pressed="'+(saveData.frame===f.id)+'" onclick="equipFrame(\''+f.id+'\')"><span class="user-av-mini ring-'+f.id+'">'+framedPortrait(f.id,p.avatar?avatarImgHtml(p.avatar,p.avatarPos):'♟')+'</span>'+f.name+'<small>'+f.hint+'</small></button>').join('')+'</div>';
 }

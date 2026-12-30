@@ -55,6 +55,7 @@ function updateTopBar() {
       ? `<span class="user-av-mini ring-${saveData.frame}">${framedPortrait(saveData.frame,avatarImgHtml(av, getAvatarPos(saveData)))}</span><span>${disp}${ttl}</span>`
       : `👤 ${disp}${ttl}`;
   }
+  document.getElementById('navShop').classList.toggle('daily-ready',chestPrice(saveData,getTodayKey())===1);
   updateCalendarDot();
   updateAchDot();
 }
@@ -78,6 +79,7 @@ function showScreen(id) {
   document.getElementById(id).classList.add("active");
 
   const inBattle = (id === "battleScreen");
+  if(inBattle)refreshSpeed();
   const finale=inBattle&&currentBattleMode==='circle'&&circleStage?.num===10;
   document.getElementById('battleScreen').classList.toggle('dragon-finale',finale);
   const seals=inBattle&&currentBattleMode==='conclave'&&conclaveStage?.num===10;
@@ -220,7 +222,7 @@ function openProfileModal() {
       </div>
       <div class="av-pos-row">
         <label>Przybliżenie</label>
-        <input type="range" id="avPosZoom" min="100" max="300" value="${avPos.zoom}" oninput="updateAvatarPos()">
+        <input type="range" id="avPosZoom" min="100" max="400" value="${avPos.zoom}" oninput="updateAvatarPos()">
         <span id="avPosZoomVal" style="width:36px; text-align:right; color:#fff;">${avPos.zoom}%</span>
       </div>
     </div>` : "";

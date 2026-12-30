@@ -66,13 +66,14 @@ function normalizeSave(input) {
   const byTree=fn=>Object.fromEntries(trees.map(t=>[t,fn(t)]));
   s.gold=count(s.gold);
   if(!s.createdDay&&s.season?.day)s.createdDay=[s.lastLoginDay,s.lastArena?.day,s.season.day].filter(Boolean).sort()[0];
-  if(s.lastArena?.rank===1)s.stats={...s.stats,champion:1};
+  if(s.lastArena?.rank===1&&s.lastArena.elo>=1111||s.claimedAch?.includes?.('frame_champion'))s.stats={...s.stats,champion1111:1};
+  if(s.guild||s.guildDay)s.stats={...s.stats,guildJoined:1};
   s.owned=names(s.owned);
   s.favorites=names(s.favorites);
   s.avatarHero=s.owned.includes(s.avatarHero)?s.avatarHero:null;
   const position=obj(s.avatarPos);
   const bound=(x,min,max,fallback)=>Number.isFinite(x)?Math.max(min,Math.min(x,max)):fallback;
-  s.avatarPos={x:bound(position.x,0,100,50),y:bound(position.y,0,100,15),zoom:bound(position.zoom,100,300,100)};
+  s.avatarPos={x:bound(position.x,0,100,50),y:bound(position.y,0,100,15),zoom:bound(position.zoom,100,400,100)};
   s.unlockedTrees=list(s.unlockedTrees,t=>trees.includes(t));
   if(!s.unlockedTrees.includes(s.activeTree)) s.activeTree=s.unlockedTrees[0]||null;
   s.cleared=byTree(t=>levels(s.cleared?.[t],20));

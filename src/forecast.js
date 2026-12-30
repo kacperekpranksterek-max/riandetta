@@ -21,7 +21,7 @@ function openForecast(mode,index){
  };
  const [options,cleared]=stages[mode]?.()||[[],[]];
  const enemies=mode==='toro'?[HORDA_TORO]:mode==='boss'?[TROLL_RADI]:mode==='sandbox'?enemyPick.slice():mode==='duel1v1'?[hero('duelEnemySelect')]:
-  mode==='arena'&&arenaOpponents[index]?arenaOpponents[index].team_cards.map(n=>HERO_BY_NAME[n]):[];
+  [];
  const selector=document.getElementById('forecastStage');
  selector.replaceChildren(...options.map(s=>new Option('Poziom '+s.num+(s.title?' · '+s.title:''),s.num)));
  selector.parentElement.hidden=!options.length;
@@ -31,7 +31,7 @@ function openForecast(mode,index){
  if(practice&&practiceUpgrades){points.add(new Option('Testowe','practice'));points.value='practice';}
  const cards=document.getElementById('forecastCards');
  cards.value=practice&&!document.getElementById('practiceStories').checked?'none':'own';
- forecastRun={team,mode,enemies,options,practice,opponent:mode==='arena'?arenaOpponents[index]?.xevik_upgrades:undefined};
+ forecastRun={team,mode,enemies,options,practice};
  paintForecast();forecastDialog.showModal();forecastDialog.scrollTop=0;
 }
 const previewStats={hp:'HP',atk:'Atak',def:'Obrona',init:'Inicjatywa',crt:'Krytyk',evd:'Unik',prc:'Przebicie',cnt:'Kontra',ls:'Kradzież życia',flank:'Flanka',shield:'Tarcza'};

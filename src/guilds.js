@@ -71,6 +71,10 @@ function finishToro(s,ticket,result){
  s.stats.toroWins=(s.stats.toroWins||0)+1;
  s.gold+=5;return points;
 }
+const GUILD_CAP=20;
+function guildEligible(s,id,now){
+ return !(s.guildWait?.until>now&&s.guildWait.id!==id);
+}
 function guildList(players,id){return players.filter(a=>a.save.guild?.id===id);}
 function hallInfo(members){
  const leader=members.find(a=>a.save.guild.hall);
@@ -103,6 +107,8 @@ function guildView(players,a,query=''){
  const ranking=[...groups.values()].map(hallInfo).sort((a,b)=>b.web-a.web||b.level-a.level||a.name.localeCompare(b.name,'pl'));
  const view={day,tasks:guildToday(s),inbox:[],ranking,rank:guildRank(group)};
  if(!group){
+  view.applied=s.guildApplications||[];
+  view.wait=s.guildWait;
   for(const owner of players){
    const g=owner.save.guild;
    if(g?.hall?.sent.includes(guildKey(a)))view.inbox.push(hallInfo(guildList(players,g.id)));
@@ -118,6 +124,8 @@ function guildView(players,a,query=''){
  }).sort((x,y)=>y.rank-x.rank||y.score-x.score);
  if(view.rank>=2){
   const hall=list.find(m=>m.save.guild.hall).save.guild.hall;
+  view.requests=players.filter(p=>!p.save.guild&&p.save.guildApplications?.includes(group.id))
+    .map(p=>({id:guildKey(p),name:visibleNick(p),web:webScore(p.save)}));
   const search=String(query).toLocaleLowerCase('pl').trim().slice(0,40);
   view.candidates=players.filter(p=>!p.save.guild&&visibleNick(p).toLocaleLowerCase('pl').includes(search))
     .map(p=>({id:guildKey(p),name:visibleNick(p),sent:hall.sent.includes(guildKey(p))}))
@@ -129,13 +137,21 @@ function guildView(players,a,query=''){
 function guildAction(players,a,p,dirty,uuid,now=Date.now()){
  const s=a.save,g=s.guild;
  const account=id=>players.find(player=>guildKey(player)===id);
- const join=(id,hall)=>{s.guild={id,member:uuid(),score:0,...(hall?{hall}:{})};};
+ const capacity=id=>guildCheck(guildList(players,id).length<GUILD_CAP,'Gildia liczy już 20 osób.');
+ const eligible=(save,id)=>guildCheck(guildEligible(save,id,now),'Po odejściu trzeba odczekać 24 godziny przed zmianą gildii.');
+ const join=(id,hall,player=a)=>{
+   const save=player.save;
+   guildCheck(!save.guild);eligible(save,id);capacity(id);
+   clearMail(player);delete save.guildApplications;delete save.guildWait;
+   save.guild={id,member:uuid(),score:0,...(hall?{hall}:{})};
+   save.stats.guildJoined=1;dirty.add(player);
+ };
  const drop=(leader,key)=>{
   const hall=leader.save.guild.hall;
   hall.sent=hall.sent.filter(id=>id!==key);dirty.add(leader);
  };
- const clearMail=()=>{
-  for(const owner of players)if(owner.save.guild?.hall?.sent.includes(guildKey(a)))drop(owner,guildKey(a));
+ const clearMail=player=>{
+  for(const owner of players)if(owner.save.guild?.hall?.sent.includes(guildKey(player)))drop(owner,guildKey(player));
  };
  if(p.action==='found'){
   guildCheck(!g,'Możesz należeć tylko do jednej gildii.');
@@ -143,11 +159,19 @@ function guildAction(players,a,p,dirty,uuid,now=Date.now()){
   guildCheck(/^[\p{L}\p{N}][\p{L}\p{N} ._-]{2,27}$/u.test(name),'Nazwa wymaga 3–28 znaków. Zacznij od litery lub cyfry.');
   guildCheck(!players.some(x=>x.save.guild?.hall?.name.toLocaleLowerCase('pl')===name.toLocaleLowerCase('pl')),'Taka gildia już istnieje.');
   guildCheck(s.gold>=20,'Założenie gildii kosztuje 20 złota.');
-  clearMail();s.gold-=20;join(uuid(),{name,leadSince:now,style:0,stored:0,sent:[]});
+  join(uuid(),{name,leadSince:now,style:0,stored:0,sent:[]});s.gold-=20;
+ }else if(p.action==='apply'||p.action==='cancelApplication'){
+  guildCheck(!g&&players.some(x=>x.save.guild?.hall&&x.save.guild.id===p.guild),'Gildia jest niedostępna.');
+  const ids=s.guildApplications||[];
+  if(p.action==='apply'){
+    eligible(s,p.guild);capacity(p.guild);
+    guildCheck(!ids.includes(p.guild),'Już wysłano podanie.');
+    s.guildApplications=[...ids,p.guild];
+  }else s.guildApplications=ids.filter(id=>id!==p.guild);
  }else if(p.action==='accept'||p.action==='decline'){
   const owner=players.find(x=>x.save.guild?.hall&&x.save.guild.id===p.guild);
   guildCheck(!g&&owner?.save.guild.hall.sent.includes(guildKey(a)),'To zaproszenie jest już nieaktualne.');
-  if(p.action==='accept'){clearMail();join(p.guild);}
+  if(p.action==='accept')join(p.guild);
   else drop(owner,guildKey(a));
  }else{
   guildCheck(g&&p.guild===g.id,'Gildia uległa zmianie. Odśwież widok.');
@@ -166,11 +190,18 @@ function guildAction(players,a,p,dirty,uuid,now=Date.now()){
     const leader=rest.find(m=>m.save.guild.hall);
     leader.save.guild.hall.stored+=g.score;dirty.add(leader);
    }
-   delete s.guild;
+   s.guildWait={id:g.id,until:now+86400000};delete s.guild;
   }else{
    const rank=guildRank(g),leader=members.find(m=>m.save.guild.hall),hall=leader.save.guild.hall;
    guildCheck(rank>=2,'Wymagana ranga Marszałka lub wyższa.');
-   if(p.action==='invite'){
+   if(p.action==='approve'||p.action==='reject'){
+    const other=account(p.target);
+    guildCheck(other&&!other.save.guild&&other.save.guildApplications?.includes(g.id),'Podanie jest już nieaktualne.');
+    if(p.action==='approve')join(g.id,null,other);
+    else other.save.guildApplications=other.save.guildApplications.filter(id=>id!==g.id);
+    dirty.add(other);
+   }else if(p.action==='invite'){
+    capacity(g.id);
     const other=account(p.target);
     guildCheck(other&&!other.save.guild&&!hall.sent.includes(p.target),'Gracz jest niedostępny albo ma już zaproszenie.');
     hall.sent.push(p.target);
@@ -180,7 +211,7 @@ function guildAction(players,a,p,dirty,uuid,now=Date.now()){
     const target=members.find(m=>guildKey(m)===p.target),other=target?.save.guild;
     guildCheck(other&&rank>guildRank(other),'Możesz zarządzać wyłącznie niższą rangą.');
     if(p.action==='kick'){
-     hall.stored+=other.score;delete target.save.guild;
+     hall.stored+=other.score;target.save.guildWait={id:g.id,until:now+86400000};delete target.save.guild;
     }else{
      guildCheck((rank===4&&[0,1,2,3].includes(p.role))||(rank===3&&guildRank(other)===0&&p.role===1),'Brak uprawnień do zmiany rangi.');
      other.role=p.role;

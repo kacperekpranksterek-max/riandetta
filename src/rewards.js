@@ -104,7 +104,8 @@ function claimDailyReward() {
 // === OSIĄGNIĘCIA (NAGRODY: ZŁOTO I XEVIKI) ===
 function currentSave(){return saveData;}
 const ACHIEVEMENTS = [
-  {id:'frame_champion',title:'Champion Areny',desc:'Zajmij choć raz 1. miejsce w rankingu ELO Areny. Nie musisz czekać na wypłatę.',target:1,getVal:(s=currentSave())=>s.stats.champion||0,reward:{type:'gold',amt:20,label:'Pozłacana ramka i 20 złota'}},
+  {id:'frame_champion',title:'Champion Areny',desc:'Zajmij 1. miejsce na Arenie z co najmniej 1111 ELO.',target:1,getVal:(s=currentSave())=>s.stats.champion1111||0,reward:{type:'gold',amt:20,label:'Pozłacana ramka i 20 złota'}},
+  {id:'guild_join',title:'Pod wspólnym sztandarem',desc:'Po raz pierwszy dołącz do gildii lub załóż własną.',target:1,getVal:(s=currentSave())=>s.stats.guildJoined||0,reward:{type:'gold',amt:5,xevik:1,label:'+5 złota i 1 Xevik'}},
   {id:'frame_guild',title:'W grupie siła!',desc:'Zdobądź 5/5 punktów gildii w jednym dniu.',target:1,getVal:(s=currentSave())=>s.stats.guildFull||0,reward:{type:'xevik',amt:5,label:'Ametystowa ramka i 5 Xevików'}},
   {id:'toro_win',title:'Połamane rogi',desc:'Pokonaj Hordę Toro.',target:1,getVal:(s=currentSave())=>s.stats.toroWins||0,reward:{type:'gold',amt:10,label:'10 złota'}},
   {id:'boemo_set',title:'Dzieło Boemo',desc:'Wykuj kolczugę i miecz.',target:2,getVal:(s=currentSave())=>['mail','sword'].filter(k=>s.forged?.includes(k)).length,reward:{type:'xevik',amt:3,label:'3 Xeviki'}},
@@ -119,10 +120,10 @@ const ACHIEVEMENTS = [
     reward:{type:'gold',amt,label:'+'+amt+' 🪙'}
   })),
   {id:'dual_penta',title:'Dwa oblicza magii',desc:'Zdobądź Hectora i Scorpio.',target:2,getVal:(s=currentSave())=>['Hector','Scorpio'].filter(n=>s.owned.includes(n)).length,reward:{type:'gold',amt:40,label:'+40 🪙'}},
-  {id:'radi_15',title:'Pęknięcie w skale',desc:'Zadaj Radiemu 15 000 obrażeń w jednej walce.',target:15000,getVal:(s=currentSave())=>s.stats.bestBossDmg||0,reward:{type:'gold',amt:50,label:'+50 🪙'}},
+  {id:'radi_15',title:'Pęknięcie w skale',desc:'Zadaj Radiemu 15 000 obrażeń w jednej walce.',target:15000,getVal:(s=currentSave())=>s.stats.bestBossDmg||0,reward:{type:'gold',amt:30,label:'+30 🪙'}},
   {id:'frame_black',title:'Czarno to widzę',desc:'Przegraj pięć kolejnych ataków na Arenie.',target:5,getVal:(s=currentSave())=>s.stats.lossRunBest||0,reward:{type:'xevik',amt:2,label:'Obsydian i 2 Xeviki'}},
   {id:'frame_white',title:'Wychodzę na prostą',desc:'Wygraj pięć kolejnych ataków na Arenie.',target:5,getVal:(s=currentSave())=>s.stats.winRunBest||0,reward:{type:'xevik',amt:2,label:'Biała ramka i 2 Xeviki'}},
-  {id:'frame_stripe',title:'Tu i teraz',desc:'Zadaj Radiemu 10 000 obrażeń w jednej walce.',target:10000,getVal:(s=currentSave())=>s.stats.bestBossDmg||0,reward:{type:'gold',amt:30,label:'Pręgi Radiego i 30 złota'}},
+  {id:'frame_stripe',title:'Tu i teraz',desc:'Zadaj Radiemu 10 000 obrażeń w jednej walce.',target:10000,getVal:(s=currentSave())=>s.stats.bestBossDmg||0,reward:{type:'gold',amt:10,label:'Pręgi Radiego i 10 złota'}},
   {id:'penta_one',title:'Pentamag 1',desc:'Odblokuj Scorpio.',target:1,getVal:(s=currentSave())=>Number(s.owned.includes('Scorpio')),reward:{type:'gold',amt:50,label:'50 złota'}},
   {id:'penta_two',title:'Pentamag 2',desc:'Odblokuj Hectora.',target:1,getVal:(s=currentSave())=>Number(s.owned.includes('Hector')),reward:{type:'gold',amt:50,label:'50 złota'}},
   { id: "first_win",    title: "Pierwsze Zwycięstwo", desc: "[PvP] Wygraj swoją pierwszą walkę z innym graczem.", target: 1,    getVal: (saveData=currentSave()) => (saveData.stats && saveData.stats.wins) || 0, reward: { type: "gold", amt: 5, label: "+5 🪙" } },
@@ -226,7 +227,7 @@ function claimAchievement(id) {
   const a = ACHIEVEMENTS.find(x => x.id === id);
   if (!a || saveData.claimedAch.includes(id) || a.getVal() < a.target) return;
   saveData.claimedAch.push(id);
-  if (a.reward.type === "gold") saveData.gold += a.reward.amt;
+  if (a.reward.type === "gold") {saveData.gold += a.reward.amt;saveData.items.xevik+=a.reward.xevik||0;}
   else if (a.reward.type === "xevik") saveData.items.xevik = (saveData.items.xevik || 0) + a.reward.amt;
 
   SFX.click(true);writeSave("claim",{id});

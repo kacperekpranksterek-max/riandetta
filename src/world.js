@@ -8,7 +8,19 @@ const UNLOCK_STAGES = [0, 1, 3, 8, 12, 20];
 function campaignPressure(level){
   return level<5||level>17?0:Math.min(.045,.009*(18-level),.015*(level-4));
 }
-const CAMPAIGN_SCALE_OVERRIDES={Topornik:{19:.82,20:.80},Król:{19:.80,20:.84}};
+// Scales tested with the heroes earned up to each stage, without shop purchases.
+const CAMPAIGN_SCALE_OVERRIDES={
+ Asasyn:{18:.89,19:.88,20:.865},'Czarnoksiężnik':{18:.88,19:.895,20:.94},
+ 'Strażnik':{12:.84,18:.98,19:.98,20:.895},'Mroczny najemnik':{18:.82,19:.96,20:1},
+ 'Łowca':{18:1,19:1,20:1},'Ziemie Zakazane':{18:1,19:.92,20:.98},
+ 'Tancerz ostrzy':{18:.84,19:.84,20:1},Topornik:{17:.84,18:.83,19:.90,20:.79},
+ Król:{18:.93,19:.81,20:.815},Paladyn:{18:.82,19:.98,20:.94}
+};
+function treeScale(trait,stage){
+ const base=.68+campaignPressure(stage)+(stage-1)*(.22/19);
+ const boost=trait==='Mag'||stage<5?0:Math.min(1,(stage-4)/8)*(['Łowca','Ziemie Zakazane'].includes(trait)?.064:.032);
+ return CAMPAIGN_SCALE_OVERRIDES[trait]?.[stage]??Number((base+boost).toFixed(3));
+}
 
 STARTERS.forEach(stName => {
   const sh = HERO_BY_NAME[stName];
@@ -106,9 +118,11 @@ function getTreeStages(trait) {
       picked = pickThemedEnemies(s, 5, s === 20 ? 7 : 6, 21 + (s - 18) * 2);
     }
 
-    const enemyScale = CAMPAIGN_SCALE_OVERRIDES[trait]?.[s]??Number((0.68 + campaignPressure(s) + (s - 1) * (0.22 / 19)).toFixed(3));
+    const enemyScale = treeScale(trait,s);
     const unlockIdx = UNLOCK_STAGES.indexOf(s);
     const unlockHero = unlockIdx > 0 ? treeChars[unlockIdx] : null;
+    if(s===19&&trait==='Łowca')picked.enemies=picked.enemies.map(n=>n==='Ryffon'?'Görnir':n);
+    if(s===19&&trait==='Paladyn')picked.enemies=picked.enemies.map(n=>n==='Aio'?'Oxygen':n);
     stages.push({ num: s, pCount, eCount, enemies: picked.enemies, themeName: picked.themeName, unlockHero, enemyScale });
   }
   return stages;

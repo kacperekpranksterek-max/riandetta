@@ -31,7 +31,7 @@ function clockPulse(){
  }else if(sec<=5&&t.mine&&!document.hidden&&mix.sfxEnabled&&audioCtx&&mix.master&&mix.combat){
    const ctx=audioCtx,osc=ctx.createOscillator(),gain=ctx.createGain(),now=ctx.currentTime;
    osc.frequency.setValueAtTime(810,now);osc.frequency.exponentialRampToValueAtTime(460,now+.043);
-   gain.gain.setValueAtTime(.052*mix.master*mix.combat/10000,now);gain.gain.exponentialRampToValueAtTime(.0001,now+.064);
+   gain.gain.setValueAtTime((sec<=2?.14:.105)*mix.master*mix.combat/10000,now);gain.gain.exponentialRampToValueAtTime(.0001,now+.064);
    osc.connect(gain);gain.connect(ctx.destination);osc.start();osc.stop(now+.065);
  }
 }

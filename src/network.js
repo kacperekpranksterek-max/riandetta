@@ -15,9 +15,9 @@ async function refreshAccess(session){
     body:JSON.stringify({refresh_token:session.refresh}),signal:AbortSignal.timeout(15000)
   });
   const next=await res.json();
-  if(!res.ok||!next.access_token||session!==onlineSession)throw Error('Sesja wygasła. Zaloguj się ponownie.');
+  if(!res.ok||!next.access_token||session!==onlineSession)throw Object.assign(Error('Sesja wygasła. Zaloguj się ponownie.'),{status:res.status===400?401:res.status});
   session.token=next.access_token;session.refresh=next.refresh_token;
-  session.expires=Date.now()+next.expires_in*1000;
+  session.expires=Date.now()+next.expires_in*1000;rememberSession();
 }
 async function api(cmd,params={},session=onlineSession){
   if(hostedUrl&&session?.refresh&&Date.now()+60000>=session.expires){
@@ -33,7 +33,7 @@ async function api(cmd,params={},session=onlineSession){
 }
 function acceptProfile(a){
   if(!onlineSession||a.username!==currentUser||a.rev<revision)return;
-  currentDisplayName=a.display_name;onlineSession.arena={wins:a.wins,losses:a.losses,draws:a.draws};
+  updateSpeedGrant(a.speed);currentDisplayName=a.display_name;onlineSession.arena={wins:a.wins,losses:a.losses,draws:a.draws};
   revision=a.rev;saveData=normalizeSave(a.save);updateTopBar();
   if(document.getElementById('conclaveScreen').classList.contains('active'))renderConclave();
 }
@@ -55,18 +55,21 @@ async function onlineLogin(email,password,register){
     token=data.access_token;refresh=data.refresh_token;expires=Date.now()+data.expires_in*1000;
   }else ({token}=await api('auth',{email,password,register}));
   if(!token)throw Error('Potwierdź konto przez e-mail i zaloguj się.');
+  return startSession(token,refresh,expires);
+}
+async function startSession(token,refresh,expires){
   onlineSession={token,refresh,expires};
   try{
     const a=await api('signin');
-    onlineSession.admin=a.admin;onlineSession.arena={wins:a.wins,losses:a.losses,draws:a.draws};
+    updateSpeedGrant(a.speed);onlineSession.admin=a.admin;onlineSession.arena={wins:a.wins,losses:a.losses,draws:a.draws};
     loginUser(a.username,a.display_name,a.save);revision=a.rev;
     onlineSession.room=a.room;
     document.getElementById('resumeRoom').hidden=!a.room;
-    recoverScore();
+    rememberSession();recoverScore();
   }catch(e){onlineSession=null;throw e;}
 }
 function disconnectOnline(){
-  onlineSession=null;pending=Promise.resolve();
+  onlineSession=null;pending=Promise.resolve();rememberSession();
   for(const id of ['resumeRoom','retryScore','retryEnd','scoreStatus'])document.getElementById(id).hidden=true;
 }
 function syncPreferences(cmd='prefs',params={}){
@@ -97,17 +100,55 @@ async function renderAdminUsers(){
   if(panel.hidden)return;
   try{
     const rows=onlineSession?await api('users'):[[currentUser,'Twój lokalny zapis']];
-    sel.replaceChildren(...rows.map(([key,label])=>new Option(label,key)));
+    const previous=sel.value;
+    sel.replaceChildren(...rows.map(([key,label,access])=>new Option(label+(access?.limit===4?' · ×4':access?.limit===2?access.remaining?' · ×2 do '+new Date(Date.now()+access.remaining).toLocaleString('pl-PL'):' · ×2 stale':''),key)));
+    if(rows.some(r=>r[0]===previous))sel.value=previous;
+    document.getElementById('adminSpeed').hidden=!onlineSession;
   }catch(e){document.getElementById('adminGrantMsg').textContent=e.message;}
 }
 async function adminGrantResource(kind){
   const amount=Number(document.getElementById('adminGrantAmt').value),uid=document.getElementById('adminUserSelect').value;
-  if(!canDevelop()||!Number.isSafeInteger(amount)||amount<=0||amount>100000||!['gold','xevik'].includes(kind))return;
+  if(!canDevelop()||!Number.isSafeInteger(amount)||amount<=0||amount>100000||!['gold','xevik','chests','linen','gems','steel'].includes(kind))return;
   if(onlineSession){
     if(!onlineSession.admin||!await syncPreferences('grant',{amount,uid,kind}))return;
   }else if(currentUser&&uid===currentUser){
-    if(kind==='gold')saveData.gold+=amount;else saveData.items.xevik+=amount;
+    if(kind==='gold')saveData.gold+=amount;else saveData.items[kind]+=amount;
     writeSave();
   }else return;
-  document.getElementById('adminGrantMsg').textContent='Dodano '+amount+' '+kind;
+  document.getElementById('adminGrantMsg').textContent='Dodano '+amount+' × '+({gold:'Złoto',xevik:'Xevik',chests:'Skrzynia',linen:'Królewski Len',gems:'Klejnot',steel:'Astralna Stal'})[kind];
+}
+
+async function grantDouble(duration){
+ const uid=document.getElementById('adminUserSelect').value,notice=document.getElementById('adminGrantMsg');
+ if(!uid||!onlineSession?.admin)return;
+ const panel=document.getElementById('adminSpeed');panel.disabled=true;
+ try{
+  const result=await api('doubleSpeed',{uid,duration});
+  if(uid===currentUser)updateSpeedGrant(result.speed);
+  await renderAdminUsers();
+  notice.textContent=duration==='off'?'Odebrano ×2.':duration==='day'?'Przyznano ×2 na 24 godziny.':'Przyznano ×2 na stałe.';
+ }catch(e){notice.textContent=e.message;}finally{panel.disabled=false;}
+}
+const gameSessionKey='riandetta.session.'+location.pathname.replace(/index[.]html$/,'');
+function rememberSession(){
+ if(!hostedUrl)return;
+ try{
+  if(!onlineSession?.refresh){sessionStorage.removeItem(gameSessionKey);return;}
+  const {token,refresh,expires}=onlineSession;
+  sessionStorage.setItem(gameSessionKey,JSON.stringify({token,refresh,expires}));
+ }catch{} // A tab with disabled storage still works until the user reloads.
+}
+async function resumeSession(){
+ if(!hostedUrl||currentUser||onlineSession)return;
+ let value;
+ try{value=JSON.parse(sessionStorage.getItem(gameSessionKey)||'null');}catch{return;}
+ if(typeof value?.token!=='string'||typeof value.refresh!=='string'||!Number.isFinite(value.expires))return;
+ const button=document.getElementById('btnAuthSubmit'),msg=document.getElementById('authErr');
+ button.disabled=true;msg.textContent='Wznawiam sesję…';
+ try{
+  await startSession(value.token,value.refresh,value.expires);
+ }catch(e){
+  if(e.status===401)rememberSession();
+  msg.textContent=e.status===401?'Sesja wygasła. Zaloguj się ponownie.':'Nie udało się wznowić gry. Odśwież stronę lub zaloguj się.';
+ }finally{button.disabled=false;}
 }

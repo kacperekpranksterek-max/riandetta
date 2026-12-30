@@ -1,4 +1,4 @@
-const COMBAT_VERSION=20;
+const COMBAT_VERSION=21;
 const STORY_CARDS=[...Object.entries(officialStories),...Object.entries(originalStories)].map(
   ([hero,[lore,unlock,condition,effect]])=>{
     const h=HERO_BY_NAME[hero];
@@ -11,6 +11,8 @@ function thirdSkill(slot,name,desc,props,extra={}){
   return {...extra,slot,skill:{name,desc:desc+' ✦ III',...props},text:'„'+name+'” · '+desc};
 }
 const THIRD_CARDS=[
+  third('Reredrum','Odkąd Reredrum włada Darkabanem, nawet najgłośniejsze rody składają broń przed bramą rady. Chaos, który przez pokolenia rozdzierał królestwo, niemal ucichł.',
+    'W drużynie jest Pervemal, Scorpio lub Lazaro.',{allies:['Pervemal','Scorpio','Lazaro']},{stats:{hp:30,evd:.04}}),
   {hero:'Aae',lore:'Niegdyś król ludzi, teraz król szkieletów z ludzką koroną.',unlock:'Pyłek z Silvareth na portrecie Aae.',condition:{pollen:true},
     effect:{extraRevive:true,text:'Odrodzi się dodatkowy raz z 20% HP. Po ostatnim odrodzeniu dostaje pełny pasek tury.'}},
   {hero:'Terra',lore:'Młody adept magii ziemi wciąż ćwiczy stawianie murów. Gdy zabraknie czasu, zamyka się w kamiennym pancerzu.',unlock:'Topornik, Mag lub Pentamag w drużynie przeciwnika.',condition:{enemy:['Topornik','Mag','Pentamag']},effect:{stats:{hp:250}}},
@@ -44,7 +46,7 @@ const THIRD_CARDS=[
   third('Everell','Everell nie boi się ran ani krwi. Gdy na rękawie zakwita czerwień, z uśmiechem wyzywa kolejnego przeciwnika.',
     'Bez dodatkowych warunków.',{},thirdSkill('special','Krwawy ukłon','30% ATK w wybrany cel. Na 2 tury zyskuje Prowokację, +15 p.p. uniku i +10% DEF. Cała drużyna zyskuje +10% ATK na 2 tury.',{mult:.3,taunt:2,selfDodge:15,selfArmor:10,power:10,scope:'all',time:2})),
   third('Hravik','Hravik nosi pod pancerzem ciężkie ogniwo z dawnej bramy. Przysiągł, że kolejny wyłom zatrzyma własnym ciałem.',
-    'W drużynie jest Olaf lub Quebor.',{allies:['Olaf','Quebor']},{stats:{def:60}}),
+    'W drużynie jest Olaf lub Quebor.',{allies:['Olaf','Quebor']},{stats:{def:70}}),
   third('Harlingan','Harlingan, król Beledoru, zachowuje chłodny spokój nawet pod gradem strzał. Rozkaz odwetu wydaje ledwie dostrzegalnym skinieniem głowy.',
     'W drużynie jest drugi bohater Beledoru.',{group:'Beledor'},{passive:'royalCounter',text:'100% szansy na kontratak za 30% ATK. Każda kontra daje mu tarczę równą 1% maks. HP.'}),
   third('Atomus','Atomus najchętniej przebywa pod Złotym Drzewem. Tam odprawia straże i słucha szelestu liści aż do zmierzchu.',
@@ -117,6 +119,7 @@ function applyStories(b,own,opponent,upgrades,enemyUpgrades){
   const choices=[];
   for(const [side,history,xevik] of [['ally',own,upgrades],['enemy',opponent,enemyUpgrades]]){
     const team=b.living(side), enemies=b.living(side==='ally'?'enemy':'ally');
+    for(const unit of team)unit.volumes=[1,2,3].filter(n=>history[unit.name]?.includes(n));
     for(const c of ALL_STORIES){
       const unit=team.find(u=>u.name===c.hero);
       if(!unit||!history[c.hero]?.includes(c.number)||!storyCondition(c,unit,team,enemies,cleanPoints(xevik[c.hero]),history[c.hero]))continue;

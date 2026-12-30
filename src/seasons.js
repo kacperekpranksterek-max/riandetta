@@ -15,7 +15,7 @@ function ladder(players){
 }
 function noteChampion(players,dirty){
  const first=ladder(players)[0];
- if(first&&!first.save.stats.champion){first.save.stats.champion=1;dirty.add(first);}
+ if(first&&first.elo>=1111&&!first.save.stats.champion1111){first.save.stats.champion1111=1;dirty.add(first);}
 }
 function resetPeriods(players,now){
  const next=periods(now),ranked=ladder(players);
@@ -23,14 +23,14 @@ function resetPeriods(players,now){
  for(const a of players){
   const s=a.save,old=s.season;
   s.createdDay??=[s.lastLoginDay,old?.day,s.lastArena?.day,next.day].filter(Boolean).sort()[0];
-  if(s.lastArena?.rank===1)s.stats.champion=1;
+  if(s.lastArena?.rank===1&&s.lastArena.elo>=1111)s.stats.champion1111=1;
   if(old?.day>=next.day)continue;
   const rank=ranked.indexOf(a)+1;
   const arena=old?.completed?dailyPrize(rank):0;
   const reset=!!old&&old.week!==next.week;
   const radi=reset?Math.floor(old.best/500):0;
   if(old){
-   if(rank===1)s.stats.champion=1;
+   if(rank===1&&a.elo>=1111)s.stats.champion1111=1;
    s.lastArena={day:old.day,rank,elo:a.elo,gold:arena};
    if(reset)s.lastRadi={week:old.week,best:old.best,gold:radi};
    s.gold+=arena+radi;
@@ -45,8 +45,7 @@ function attackOptions(players,a){
  const ranked=ladder(players),at=ranked.findIndex(t=>t.username===a.username);
  if(at<0||a.save.season.used>=10)return [];
  const range=ranked.filter((_,i)=>i!==at&&Math.abs(i-at)<=3);
- const regular=range.filter(x=>(a.save.season.hits[x.publicId||x.username]||0)<2);
- return regular.length?regular:range;
+ return range.filter(x=>(a.save.season.hits[x.publicId||x.username]||0)<3);
 }
 function authorizeAttack(players,a,opponent){
  const candidate=attackOptions(players,a).find(o=>(o.publicId||o.username)===opponent);
@@ -134,7 +133,7 @@ function takeRadiAttempt(s,day){
  if(s.guild)guildCredit(s,'radi',day);
  return {day};
 }
-function campaignGold(stage){return stage===20?2:1;}
+function campaignGold(stage){return stage===20?5:1;}
 const ACTIVE_LOOT=[
  {weight:40,kind:'gold',qty:4,label:'4 złota'},
  {weight:20,kind:'gold',qty:5,label:'5 złota'},

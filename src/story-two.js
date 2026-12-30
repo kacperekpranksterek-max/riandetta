@@ -79,7 +79,7 @@ for(const row of `
 63 crt Celira układa kroki tańca według wzorów mozaik Sandobisu.
 64 evd Lavelay znika z obrad Kręgu, zanim dopali się ostatnia świeca.
 65 atk Everell ćwiczy z obciążnikami, które zdejmuje dopiero przed walką.
-68 def Hravik przejął po ojcu młot do naprawy kolczug królewskiej straży.
+68 hp Hravik przejął po ojcu młot do naprawy kolczug królewskiej straży.
 69 hp Ryffon nocuje na pustkowiach Sandobisu pod własnym płaszczem.
 70 guard Grimuald dzieli ostatni bukłak z najmłodszym rekrutem.
 71 atk Aragr wykuwa w Godbergu topory o dwóch różnych krawędziach.
@@ -101,7 +101,7 @@ for(const row of `
 90 def Goszel szkoli strażników Nobliusu w walce na wąskich schodach.
 `.trim().split('\n')){
   const [id,key,...lore]=row.split(' ');
-  const value=+id===0?12:{atk:12,hp:60,init:8,def:18,evd:.035,crt:.05,prc:.065}[key];
+  const value=+id===68?50:+id===0?12:{atk:12,hp:60,init:8,def:18,evd:.035,crt:.05,prc:.065}[key];
   second(+id,lore.join(' '),'Zawsze.',{},value?{stats:{[key]:value}}:{opening:{target:key==='ward'?'self':'weakest',flat:+id===30?85:65}});
 }
 // Upgrade the full move, preserving its original cooldown, targeting and description.
