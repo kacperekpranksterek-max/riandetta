@@ -102,7 +102,7 @@ for(const row of `
 `.trim().split('\n')){
   const [id,key,...lore]=row.split(' ');
   const value=+id===68?50:+id===0?12:{atk:12,hp:60,init:8,def:18,evd:.035,crt:.05,prc:.065}[key];
-  second(+id,lore.join(' '),'Zawsze.',{},value?{stats:{[key]:value}}:{opening:{target:key==='ward'?'self':'weakest',flat:+id===30?85:65}});
+  second(+id,lore.join(' '),'Zawsze.',{},value?{stats:{[key]:value}}:{opening:{target:key==='ward'?'self':'weakest',flat:[30,52].includes(+id)?85:65}});
 }
 // Upgrade the full move, preserving its original cooldown, targeting and description.
 function improve(id,slot,patch,benefit){

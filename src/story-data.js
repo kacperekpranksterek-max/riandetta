@@ -17,7 +17,7 @@ const officialStories = {
   Spectrum: ['Tajemniczy, małomówny i bystry łucznik. Wygląda tak, jakby noc dodawała mu siły.', 'Najwyższy INIT w drużynie przed premiami historii. Remis wygrywa wcześniejszy slot.', {fastest:true}, {stats:{init:50}}],
   Syrius: ['W walce potrafił zaskoczyć nawet Hectora. Ostrza jego zdobionych włóczni wykuł Quebor.', 'Wrogi Pentamag, Czarnoksiężnik lub bohater z Ziem Zakazanych', {enemy:['Pentamag','Czarnoksiężnik','Ziemie Zakazane']}, {stats:{hp:100}}],
   'Vax Rurr': ['Potężny szaman i władca orków. Ze Scorpio planował atak na Jukatch, Yodaninez i Noblius.', 'Vax Nembro, Ra Garro, Rusticus lub Scorpio w drużynie', {allies:['Vax Nembro','Ra Garro','Rusticus','Scorpio']}, {stats:{prc:.10}}],
-  Arnvald: ['Zamożny magnat i topornik, który na uśmiech odpowiada zwykle zniesmaczoną miną.', 'Po 7/7 Xevików w PRC i ATK', {points:{prc:7,atk:7}}, {stats:{crt:.06}}],
+  Arnvald: ['Zamożny magnat i topornik, który na uśmiech odpowiada zwykle zniesmaczoną miną.', 'Po 7/7 Xevików w PRC i ATK', {points:{prc:7,atk:7}}, {stats:{crt:.05}}],
   Diana: ['Pogodna łuczniczka trafia z dwustu metrów. Najchętniej nosi lekki łuk myśliwski.', 'Po pierwszym Ultimate w walce', {}, {ultimate:{shield:10}}],
   Everell: ['Potrafi podnieść na duchu każdego Tancerza Ostrzy po wyjątkowo ciężkim dniu.', 'Co najmniej dwóch innych Tancerzy Ostrzy', {group:'Tancerz ostrzy',count:2}, {opening:{target:'random',flat:50}}],
   Garmagorn: ['Pierworodny syn Görnira. Tak jak ojciec potrafi zaskoczyć przeciwnika w boju.', 'Podczas Ultimate', {}, {ultMod:{stun:100,addAtk:.10}}],

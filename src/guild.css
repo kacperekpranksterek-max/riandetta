@@ -308,3 +308,22 @@ body:has(#battleScreen.active){overflow-anchor:none}
 .unit .royal-foil>svg:nth-child(4){display:none}
 .unit.dead .royal-foil::before,.unit.dead .royal-foil::after,.reduced .royal-foil::before,.reduced .royal-foil::after{animation:none}
 @media(prefers-reduced-motion:reduce){.royal-foil::before,.royal-foil::after{animation:none}}
+
+.guild-roster{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(215px,100%),1fr));gap:5px;margin:9px 0}
+.guild-roster span{background:#121c27;padding:.5rem;overflow-wrap:anywhere;font-size:.81rem}
+.hall .golem{background:linear-gradient(112deg,#152422,#121920);border-color:#90703b}
+.hall .golem img{object-fit:cover;object-position:center 30%;border:1px solid #94754b}
+.expeditions,.expeditions>div{display:flex;flex-wrap:wrap;gap:8px;margin:5px 0}
+.expeditions>div{flex:1;min-width:min(100%,230px)}
+.table-tech strong,.golem strong{color:#ffdc94}
+.table-tech{background:radial-gradient(ellipse at 95% 0,#82703538,transparent 58%)}
+.crest-list+button svg{width:32px;vertical-align:middle}
+
+.hall .toro>img{flex-shrink:0}
+@media(max-width:620px){
+ .hall .toro{display:grid;grid-template-columns:94px minmax(0,1fr);gap:14px;align-items:start}
+ .hall .toro>img{grid-area:1/1/4/2;width:100%;height:124px;max-width:none;object-fit:cover;object-position:50% 25%}
+ .hall .toro>div{display:contents}
+ .hall .toro h2,.hall .toro p{margin:0}
+ .hall .toro p,.hall .toro strong{grid-column:1/-1}
+}

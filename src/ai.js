@@ -1,6 +1,7 @@
 // Utility uses visible state and expected outcomes. It never advances the battle RNG.
 function decide(b){
   const u=b.active;
+  if(b.mode==='golem'&&u.side==='enemy'){const targets=b.targets(u);return {type:'basic',id:targets[(b.turn-1)%targets.length].id};}
   if(b.mode==='toro'&&u.side==='enemy'){
     const type=b.ready(u,'special')?'special':'basic';
     const targets=b.targets(u);
@@ -20,7 +21,7 @@ function decide(b){
     helpful+=(s.guard&&friends.length>1?s.guard*3:0)+(s.selfIntercept||s.intercept||0)*2;
     helpful+=(s.brace&&!u.brace?s.brace*2:0)+(s.wardStun&&!u.wardStun?28:0);
     if(s.counter&&!u.counter&&s.taunt){
-      const threats=opponents.filter(t=>!t.stunned&&!t.flank&&!t.special.aoe);
+      const threats=opponents.filter(t=>!t.stunned&&!t.flank&&!t.special?.aoe);
       helpful+=Math.min(260,threats.reduce((sum,t)=>sum+u.atk*.23*impending(t),0));
     }
     if(s.taunt&&!u.taunt&&ratio(u)>.4&&friends.some(a=>a!==u&&ratio(a)<.55))helpful+=95;
@@ -44,7 +45,7 @@ function decide(b){
     const targets=b.targets(u,s.flank||s.aoe||(s.hiddenFlank&&u.stealth),s.reveal);
     for(const target of targets){
       // Shields do not stop the Horde's piercing stampede.
-      let value=b.mode==='toro'?helpful*(s.heal&&friends.some(t=>ratio(t)<.36)?.46:.13):helpful;
+      let value=['toro','golem'].includes(b.mode)?helpful*(s.heal&&friends.some(t=>ratio(t)<.36)?.46:.13):helpful;
       if(s.decay&&!target.decay&&!target.immunities.includes('dot'))value+=Math.min(target.hp,.45*target.maxHp)+80;
       if(s.conditionalShield&&target.abreak)value+=Math.max(0,u.maxHp*s.conditionalShield/100-skilledShield(u))*.5;
       const remaining=opponents.filter(t=>t!==target);

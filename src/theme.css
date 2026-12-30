@@ -220,6 +220,7 @@ body:has(#battleScreen.active) #resumeRoom{display:none}
 .frames small{font-weight:400;color:#dccfb9;line-height:1.45}
 .profile-stats strong{color:#fff;max-width:100%;overflow-wrap:anywhere}
 
+#navConclave{color:#ffe1a0;border-color:#be8b31}
 #navCircle{color:#ffb6a0;border-color:#873b42}
 .circle-head,.dragon-finale #battleArena{background:radial-gradient(ellipse at 75% 10%,#68182675,transparent 58%),linear-gradient(125deg,#191119,#0d0a11);border-color:#993839}
 .circle-head p,#circleChoice p,.season-info,.circle-stage p{font-size:.87rem;line-height:1.55;color:#d9cdb8}
@@ -365,3 +366,12 @@ body[data-beta=local] .auth-card>input,body[data-beta=local] #btnAuthSubmit{disp
 body[data-beta=local] #authErr:empty{display:none}
 body[data-beta=local] #accountHint{margin:0;color:#aab8ca}
 @media(max-height:720px){body[data-beta=local] .hero-art{min-height:0}body[data-beta=local] .auth-card{padding-block:14px}}
+
+/* Keep native editing and accessibility controls in text fields. */
+body{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+img,svg{-webkit-user-drag:none}
+input,textarea,[contenteditable=true]{user-select:text;-webkit-user-select:text;-webkit-touch-callout:default}
+
+.practice-modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
+.practice-modes label{display:grid;gap:6px;color:#ffe1a0}
+.practice-modes select{width:100%;min-width:0}

@@ -1,9 +1,9 @@
 // The only clock here is the sequence of accepted turns. No DOM, network or audio.
 class Battle {
-  constructor(allies,enemies,{mode='sandbox',seed=1,scale=1,mod=null,upgrades={},opponent={},histories={},opponentHistories={},equipment={},opponentEquipment={},pollen=[],opponentPollen=[],gilded=[],opponentGilded=[],preview=false}={}){
-    const boss=mode==='boss'||mode==='toro';
-    if(!validTeam(allies,null,25,true) || !(boss ? enemies.length===1&&enemies[0]===(mode==='toro'?HORDA_TORO:TROLL_RADI) : (preview&&Array.isArray(enemies)&&!enemies.length)||validTeam(enemies,null,25,true)) ||
-      !Number.isSafeInteger(seed)||!Number.isFinite(scale)||scale<=0||scale>1)throw Error('Nieprawidłowe dane walki');
+  constructor(allies,enemies,{mode='sandbox',seed=1,scale=1,mod=null,upgrades={},opponent={},histories={},opponentHistories={},equipment={},opponentEquipment={},pollen=[],opponentPollen=[],gilded=[],opponentGilded=[],preview=false,table=[]}={}){
+    const boss=['boss','toro','golem'].includes(mode);
+    if(!validTeam(allies,null,25,true) || !(boss ? enemies.length===1&&enemies[0]===(mode==='golem'?GOLEM:mode==='toro'?HORDA_TORO:TROLL_RADI) : (preview&&Array.isArray(enemies)&&!enemies.length)||validTeam(enemies,null,25,true)) ||
+      !Number.isSafeInteger(seed)||!Number.isFinite(scale)||scale<=0||scale>(mode==='campaign'?1.014:1))throw Error('Nieprawidłowe dane walki');
     equipment=singleGear(equipment);
     opponentEquipment=singleGear(opponentEquipment);
     this.seed=seed;
@@ -34,7 +34,7 @@ class Battle {
           spCd:0,ultCd:h.ult?Math.max(0,h.ult.startCd-(this.mod==='ancient_runes'?1:0)):99,
           shield:0,barriers:[],guardAbsorbed:0,taunt:+h.startTaunt,stealth:+h.startStealth,
           dots:[],timers:{},fresh:new Set(),rhythm:0,received:0,tm:0,stunned:false,stunImm:false,
-          holyGuard,stories:[],storyUsed:[],immunities:[],
+          table:mode==='arena'&&!!table[side==='ally'?0:1],holyGuard,stories:[],storyUsed:[],immunities:[],
           amulet:(side==='ally'?equipment:opponentEquipment).amulet===h.name,
           movesLeft:mode==='boss'&&side==='ally'?10:999,dmgDealt:0,healDone:0,shieldAbsorbed:0,ultsUsed:0,crits:0,maxHit:0});
       });
@@ -69,6 +69,11 @@ class Battle {
   damageHp(u,t,amount,kind,details={}){
     if(!t.alive)return 0;
     if(!Number.isFinite(amount))throw Error('Nieprawidłowe obrażenia');
+    if(kind!=='hit'&&kind!=='crit'&&kind!=='redirected'){
+      if(u.table)amount*=1.01;
+      if(t.name==='Golem'&&['Ziemie Zakazane','Łowca','Paladyn'].includes(u.trait))amount*=1.2;
+      if(t.passive==='shadowWard'&&t.shield)amount*=.8;
+    }
     if(t.mirror&&u!==t&&amount>=.5&&kind!=='reflect'){
       t.mirror=false;
       this.event(t,'Zwierciadło Divesa','guard');
@@ -92,6 +97,10 @@ class Battle {
     }
     t.hp-=actual;
     u.dmgDealt+=actual;
+    if(actual&&(u.passive==='bond'||u.name==='Scorpio')){
+      const linked=this.living(u.side).find(a=>u.name==='Scorpio'?a.passive==='bond':a.name==='Scorpio');
+      if(linked)this.heal(u,linked,actual*(u.name==='Scorpio'?10:15)/linked.maxHp);
+    }
     if(kind==='reflect')u.reflected=(u.reflected||0)+actual;
     u.maxHit=Math.max(u.maxHit,actual);
     if(t.trait==='Boss')this.bossDamage+=actual;
@@ -166,6 +175,7 @@ class Battle {
     return queue;
   }
   beginPassives(u){
+    u.ribbonUsed=false;
     if(u.passive==='friend'&&(u.friendStacks||0)<5){u.friendStacks=(u.friendStacks||0)+1;u.atk+=5;this.event(u,'+5 ATK','story');}
     if(u.decay){
       const source=this.units.find(a=>a.id===u.decay);
@@ -229,7 +239,7 @@ class Battle {
   }
   ready(u,type){
     return u?.alive && this.units.includes(u) && this.active===u && !this.result && !u.stunned && u.movesLeft>0 &&
-      (type==='basic'||(type==='special'&&!u.spCd)||(type==='ult'&&!!u.ult&&!u.ultCd&&!u.ultBlock&&(!u.ult.cursedOnly||this.opponents(u).some(t=>t.curse))));
+      (type==='basic'||(type==='special'&&!!u.special&&!u.spCd)||(type==='ult'&&!!u.ult&&!u.ultCd&&!u.ultBlock&&(!u.ult.cursedOnly||this.opponents(u).some(t=>t.curse))));
   }
   targets(u,bypass=false,reveal=false){
     const opp=this.opponents(u),visible=opp.filter(t=>!t.stealth);
@@ -272,11 +282,13 @@ class Battle {
     if(!firstCrit&&!area&&!s.sure&&!u.ignoreEvasion&&this.random()<dodge){
       this.event(t,'Unik','evade',{sourceId:u.id,index});
       if(t.evadeMeter){this.shiftMeter(t,t.evadeMeter);removeStatus(t,'evadeMeter');}
+      if(t.passive==='ribbon'&&!t.ribbonUsed){t.ribbonUsed=true;t.rhythm=Math.min(3,t.rhythm+1);this.shiftMeter(t,15);}
       storyReaction(this,t,'evade');
       return false;
     }
     const attack=u.atk*(u.curse ? .85:1)*(1+(u.power||0)/100)*(u.weaken ? .85:1);
-    const pierce=Math.min(1,u.prc+((s.pierce||0)+(index?s.secondPierce||0:0)+(t.mark?s.markPierce||0:0)+
+    const quarry=u.passive==='quarry'&&(t.taunt||t.shield);
+    const pierce=Math.min(1,u.prc+(quarry?.15:0)+(u.passive==='siege'&&t.mark?.25:0)+((s.pierce||0)+(index?s.secondPierce||0:0)+(t.mark?s.markPierce||0:0)+
       (s.hiddenMark&&u.stealth?20:0)+(s.executeCrit&&ratio(t)<.5?25:0))/100);
     const bark=t.passive==='bark'&&['Paladyn','Strażnik','Ziemie Zakazane'].some(g=>member(u,g));
     const def=(t.def+(bark?30:0))*(t.curse ? .85:1)*(t.abreak ? .75:1)*(1+(t.armor||0)/100)*(1-pierce);
@@ -297,24 +309,40 @@ class Battle {
     const conditions={bleed,curseOrBleed:t.curse||bleed,bleedOrLow:bleed||ratio(t)<.5,markOrLow:t.mark||ratio(t)<.5,
       curseOrBurn:t.curse||burn,hiddenOrMark:u.stealth||t.mark,bigger:t.maxHp>u.maxHp,taunting:u.taunt,first:this.first===u.id};
     if(s.bonus&&(conditions[s.bonus]||t[s.bonus]))dmg*=1+s.extra/100;
+    if(u.table)dmg*=1.01;
+    if(t.name==='Golem'&&['Ziemie Zakazane','Łowca','Paladyn'].includes(u.trait))dmg*=1.2;
+    if(quarry)dmg*=1.18;
+    if(u.passive==='bloodTrail'&&bleed)dmg*=1.1;
+    const violet=u.passive==='violet'&&t.curse;
+    if(violet)dmg*=1.12;
+    if(u.passive==='silentArrow'&&u.stealth){
+      dmg*=1.15;
+      if(!u.silentUsed){u.silentUsed=true;this.shiftMeter(u,20);}
+    }
+    if(u.passive==='trap'&&t.slow&&t.trapTurn!==this.turn){this.shiftMeter(t,-8);t.trapTurn=this.turn;}
+    if(u.passive==='axeWall'&&bleed&&u.axeTurn!==this.turn){
+      u.axeTurn=this.turn;this.shield(u,6);this.shiftMeter(u,10);
+    }
     if(s.bleedScale)dmg*=1+bleed*s.bleedScale/100;
     if(s.revenge)dmg*=1+.15*Math.min(u.received,3);
-    if(s.detonate==='burn')dmg*=1+.25*burn;
+    if(s.detonate==='burn')dmg*=1+(s.detonationBonus||25)*.01*burn;
     if(s.detonate==='bleed')dmg+=t.dots.filter(d=>d.kind==='bleed').reduce((n,d)=>n+d.power*(1-.6**d.turns)/.4,0);
     if(s.detonate)t.dots=t.dots.filter(d=>d.kind!==s.detonate);
     if(s.ownHp)dmg+=u.maxHp*s.ownHp/100;
     if(s.maxHpPct)dmg+=Math.min(BOSS_PCT_DMG_CAP,t.maxHp*s.maxHpPct);
     if(t.darkaban&&member(u,'Darkaban'))dmg*=1.15;
     dmg*=.88+this.random()*.24;
-    const crt=u.crt+((u.crit||0)+(s.hitCrit||0)+(index?s.secondCrit||0:0)+(index&&t.mark?s.markedCrit||0:0)+
+    const hunter=u.passive==='fourFoes'&&['Paladyn','Ziemie Zakazane','Topornik','Strażnik'].some(g=>member(t,g));
+    const crt=u.crt+(hunter?.20:0)+(u.passive==='snare'&&t.slow?.08:0)+((u.crit||0)+(s.hitCrit||0)+(index?s.secondCrit||0:0)+(index&&t.mark?s.markedCrit||0:0)+
       (ratio(t)<.7?(s.lowCrit||(s.woundedCrit?20:0)):0)+(s.hiddenFlank&&u.stealth?30:0)+(s.rhythmCrit||0)*u.rhythm)/100;
     const crit=firstCrit||(!area&&this.random()<crt);
     if(crit&&u.passive==='firstStrike')u.evd+=.01;
     if(crit){u.crits++;dmg*=1.5+(s.executeCrit&&ratio(t)<.5 ? .35:0)+(s.critDamage&&t[s.critDamage] ? .25 : 0);}
     if(!area&&t.mark)dmg*=1.2;
     if(u.gift==='hound'&&t.curse){dmg*=1.4;addDot(u,t,'poison',1,1);}
-    const split=u.passive==='spikes'&&!reaction?.2:crit&&u.passive==='raven'?.5:((u.gift==='riposte'&&u.counter)||(crit&&s.critTrue))?.2:0;
-    const pure=split?Math.round(split*dmg*(1+def*(t.trait==='Boss'?.16:.35)/100)):0;
+    if(t.passive==='shadowWard'&&t.shield)dmg*=.8;
+    const split=s.trueShare|| (u.passive==='spikes'&&!reaction?.2:crit&&u.passive==='raven'?.5:((u.gift==='riposte'&&u.counter)||(crit&&s.critTrue))?.2:0);
+    const pure=Math.round(u.maxHp*(s.trueHp||0)/100)+(split?Math.round(split*dmg*(1+def*(t.trait==='Boss'?.16:.35)/100)):0);
     if(split)dmg*=1-split;
     if(area){
       if(t.areaCover){dmg*=.86;this.event(t,'Osłona salwy','guard',{index});}
@@ -348,8 +376,9 @@ class Battle {
       this.shiftMeter(t,t.rallyHit);
       removeStatus(t,'rallyHit');
     }
-    if(t.reflect&&t.special.fullReflect&&actual)this.damageHp(t,u,actual*t.reflect/100,'reflect');
+    if(t.reflect&&t.special?.fullReflect&&actual)this.damageHp(t,u,actual*t.reflect/100,'reflect');
     t.received++;
+    if(violet&&actual)this.heal(u,u,actual*8/u.maxHp);
     if((s.ls??u.ls)&&actual)this.heal(u,u,actual/u.maxHp*100*(s.ls??u.ls));
     if(!reaction){
       const condition=s.tempoCondition;
@@ -368,7 +397,7 @@ class Battle {
       if(t.alive&&!oldCurse&&t.curse)this.event(t,'Klątwa','curse',{sourceId:u.id,index});
       if(!t.alive&&s.hideOnKill)status(u,'stealth',1,1);
       if(t.alive&&t.thorns&&t.thornTurn!==this.turn){addDot(t,u,'bleed');t.thornTurn=this.turn;}
-      if(t.alive&&t.reflect&&actual&&!t.special.fullReflect)this.damageHp(t,u,actual*t.reflect/100,'reflect');
+      if(t.alive&&t.reflect&&actual&&!t.special?.fullReflect)this.damageHp(t,u,actual*t.reflect/100,'reflect');
       if(main&&!index){
         if(crit)storyReaction(this,u,'crit');
         if(!t.alive)storyReaction(this,u,'kill');
@@ -423,7 +452,7 @@ class Battle {
         continue;
       }
       const secondary=t!==target;
-      const strength=s.cursedOnly?mult:s.aoe?mult*ENG.aoeMult:s.splash&&secondary?s.splash/100:s.targets?mult*(s.targetFactor??limitedTargetFactor):mult;
+      const strength=s.cursedOnly?mult:s.aoe?mult*(s.areaFactor??ENG.aoeMult):s.splash&&secondary?s.splash/100*(s.scaleSplash?mult/s.mult:1):s.targets?mult*(s.targetFactor??limitedTargetFactor):mult;
       for(let i=0;i<(s.hits||1)&&u.alive&&t.alive;i++){
         const outcome=this.hit(u,t,s,strength/(s.hits||1),{main:!secondary,index:i,area:s.aoe,secondary});
         if(outcome&&!secondary)landed=true;

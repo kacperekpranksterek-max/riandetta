@@ -24,6 +24,10 @@ GUILD_COLORS.push(['Śliwka','#ffcae5','#481533'],['Sosna','#e8f1b1','#164c33'],
 GUILD_FIELDS.forEach((_,p)=>GUILD_COLORS.forEach((_,c)=>GUILD_SIGILS.forEach((_,s)=>{
  if(p>=3||c>=8||s>=12)addCrest(s,c,p);
 })));
+// Append, never reindex, so existing guilds keep the same crest.
+GUILD_SIGILS.push('Serce Godbergu','Krąg przysięgi');
+for(const symbol of [18,19])for(let color=0;color<GUILD_COLORS.length;color++)
+ for(let pattern=0;pattern<GUILD_FIELDS.length;pattern++)addCrest(symbol,color,pattern);
 const GUILD_ROLES=['Członek','Weteran','Marszałek','Zastępca','Lider'];
 function guildRank(g){return g?.hall?4:[1,2,3].includes(g?.role)?g.role:0;}
 function guildSuccessor(members){
@@ -71,6 +75,23 @@ function finishToro(s,ticket,result){
  s.stats.toroWins=(s.stats.toroWins||0)+1;
  s.gold+=5;return points;
 }
+function golemTicket(players,s,now=Date.now()){
+ guildCheck(s.guild,'Dołącz do gildii, aby wyzwać Golema.');
+ const hall=hallInfo(guildList(players,s.guild.id));
+ guildCheck(hall.level>=3,'Wymagany III poziom gildii.');
+ guildCheck(!(s.golemUntil>now),'Golem jeszcze się nie odrodził.');
+ return {guild:s.guild.id,member:s.guild.member};
+}
+function finishGolem(s,ticket,result,now=Date.now()){
+ guildCheck(s.guild&&ticket.guild===s.guild.id&&ticket.member===s.guild.member&&!(s.golemUntil>now),'Wyprawa wygasła.');
+ if(result!=='ally')return;
+ s.gold+=2;s.guild.score++;
+ s.stats.golemWins=(s.stats.golemWins||0)+1;
+ s.golemUntil=now+86400000;
+}
+function hasTable(players,s){
+ return !!s.guild&&players.some(p=>p.save.guild?.id===s.guild.id&&p.save.guild.hall?.roundTable);
+}
 const GUILD_CAP=20;
 const GUILD_THRESHOLDS=[0,10,50,120];
 function guildEligible(s,id,now){
@@ -85,6 +106,8 @@ function hallInfo(members){
  let level=1;
  while(level<GUILD_THRESHOLDS.length&&score>=GUILD_THRESHOLDS[level])level++;
  return {id,name:hall.name,style:hall.style,leader:visibleNick(leader),size:members.length,score,level,
+  roundTable:!!hall.roundTable,available:Math.max(0,score-(hall.roundTable?50:0)),crystal:!!hall.crystal,
+  roster:members.map(p=>({name:visibleNick(p),role:GUILD_ROLES[guildRank(p.save.guild)],web:webScore(p.save)})).sort((a,b)=>b.web-a.web),
   description:hall.description||'',colors:hall.colors||[],web:members.reduce((n,a)=>n+webScore(a.save),0),
   floor:GUILD_THRESHOLDS[level-1],next:GUILD_THRESHOLDS[level]??null,income:Math.min(2,level-1),xevik:level===4?1:0};
 }
@@ -195,7 +218,11 @@ function guildAction(players,a,p,dirty,uuid,now=Date.now()){
   }else{
    const rank=guildRank(g),leader=members.find(m=>m.save.guild.hall),hall=leader.save.guild.hall;
    guildCheck(rank>=2,'Wymagana ranga Marszałka lub wyższa.');
-   if(p.action==='approve'||p.action==='reject'){
+   if(p.action==='table'){
+    guildCheck(rank>=3,'Technologie rozwija lider albo zastępca.');
+    guildCheck(!hall.roundTable&&hallInfo(members).available>=50,'Wymagane 50 niewydanych punktów.');
+    hall.roundTable=true;
+   }else if(p.action==='approve'||p.action==='reject'){
     const other=account(p.target);
     guildCheck(other&&!other.save.guild&&other.save.guildApplications?.includes(g.id),'Podanie jest już nieaktualne.');
     if(p.action==='approve')join(g.id,null,other);
@@ -220,7 +247,10 @@ function guildAction(players,a,p,dirty,uuid,now=Date.now()){
     dirty.add(target);
    }else{
     guildCheck(rank===4,'Tylko lider może zmieniać opis i herb.');
-    if(p.action==='description'){
+    if(p.action==='crystal'){
+     guildCheck(!hall.crystal&&s.items.gems>=1,'Potrzeba 1 Klejnotu z Godbergu.');
+     s.items.gems--;hall.crystal=true;
+    }else if(p.action==='description'){
      guildCheck(typeof p.description==='string'&&p.description.length<=300,'Opis może mieć do 300 znaków.');
      hall.description=p.description.trim().normalize('NFC');
     }else if(p.action==='color'){
@@ -230,6 +260,7 @@ function guildAction(players,a,p,dirty,uuid,now=Date.now()){
     }else if(p.action==='style'){
      const style=Number.isInteger(p.style)&&GUILD_STYLES[p.style];
      guildCheck(style&&(!GUILD_COLORS[style.color][3]||hall.colors?.includes(style.color)),'Wybierz dostępny kolor herbu.');
+     guildCheck((style.symbol!==18||hall.crystal)&&(style.symbol!==19||hall.roundTable),'Najpierw odblokuj to godło.');
      hall.style=p.style;
     }else guildCheck(false);
    }

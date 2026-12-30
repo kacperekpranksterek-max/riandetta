@@ -35,18 +35,20 @@ async function prepareBattleStart(aList,eList,aLabel,eLabel,scale=1,mod=null){
   if(practice&&onlineSession){
     try{await api('developer');}catch(e){alert(e.message);return;}
   }
-  if(!validTeam(aList,practice?null:saveData.owned,25,saveData.fusion)||(!(onlineSession&&mode==='arena')&&!validTeam(eList,null,25,mode==='arena'||saveData.fusion)&&!['boss','toro'].includes(mode)))return alert('Sprawdź koszt, liczbę i dostępność kart.');
+  if(!validTeam(aList,practice?null:saveData.owned,25,saveData.fusion)||(!(onlineSession&&mode==='arena')&&!validTeam(eList,null,25,mode==='arena'||saveData.fusion)&&!['boss','toro','golem'].includes(mode)))return alert('Sprawdź koszt, liczbę i dostępność kart.');
   stopBattle();
   const ticket=generation;
   let seed=crypto.getRandomValues(new Uint32Array(1))[0];
   const stories=practice&&!document.getElementById('practiceStories').checked?{}:saveData.historyCards;
   const options={mode,mod,scale,equipment:saveData.equipment,pollen:saveData.pollen,gilded:saveData.gilded,upgrades:(practice&&practiceUpgrades)||saveData.xevikUpgrades,histories:stories,
-    opponent:mode==='conclave'?conclaveStage.opponent:mode==='arena'?activeArenaOpponent?.xevik_upgrades:{},
+    opponent:mode==='fire'?activeFireStage.stageObj.opponent:mode==='conclave'?conclaveStage.opponent:mode==='arena'?activeArenaOpponent?.xevik_upgrades:{},
     opponentHistories:mode==='arena'?activeArenaOpponent?.history_cards:practice?stories:{}};
+  if(practice)applyPractice(options,aList,eList);
   let localTicket;
   if(!onlineSession&&mode==='arena'){
     try{
       const data=localSeasons((players,a,changed)=>{
+        options.table=[hasTable(players,a.save),hasTable(players,activeArenaOpponent.save)];
         const result=authorizeAttack(players,a,activeArenaOpponent.username);
         changed.add(a);return result;
       });
@@ -61,6 +63,10 @@ async function prepareBattleStart(aList,eList,aLabel,eLabel,scale=1,mod=null){
         changed.add(self);return takeRadiAttempt(self.save,self.save.season.day);
       });
     }catch(error){alert(error.message);return;}
+  }
+  if(mode==='golem'&&!onlineSession){
+    try{localTicket=localSeasons((players,a)=>golemTicket(players,a.save));}
+    catch(e){alert(e.message);return;}
   }
   if(mode==='toro'&&!onlineSession){
     try{localTicket=localSeasons((players,a)=>toroTicket(a.save));}
@@ -79,9 +85,9 @@ async function prepareBattleStart(aList,eList,aLabel,eLabel,scale=1,mod=null){
       if(ticket!==generation)return;
       if(data.profile)acceptProfile(data.profile);
       updateSpeedGrant(data.speed);seed=data.seed;matchId=data.id;
-      Object.assign(options,{equipment:data.equipment,pollen:data.pollen,gilded:data.gilded,opponentGilded:data.opponentGilded,opponentEquipment:data.opponentEquipment,opponentPollen:data.opponentPollen,upgrades:data.upgrades,opponent:data.opponent,histories:data.histories,
+      Object.assign(options,{table:data.table,equipment:data.equipment,pollen:data.pollen,gilded:data.gilded,opponentGilded:data.opponentGilded,opponentEquipment:data.opponentEquipment,opponentPollen:data.opponentPollen,upgrades:data.upgrades,opponent:data.opponent,histories:data.histories,
         opponentHistories:data.opponentHistories,scale:data.scale,mod:data.mod});
-      eList=data.enemies.map(n=>n===TROLL_RADI.name?TROLL_RADI:n===HORDA_TORO.name?HORDA_TORO:HERO_BY_NAME[n]);
+      eList=data.enemies.map(n=>n===GOLEM.name?GOLEM:n===TROLL_RADI.name?TROLL_RADI:n===HORDA_TORO.name?HORDA_TORO:HERO_BY_NAME[n]);
     }catch(error){if(ticket===generation){alert(error.message);try{acceptProfile(await api('me'));}catch{}if(mode==='arena')loadArenaData();}return;}
   }
   battle=new Battle(aList,eList,{...options,seed});battle.ticket=localTicket;

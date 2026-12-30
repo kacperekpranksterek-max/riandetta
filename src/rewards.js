@@ -109,6 +109,7 @@ const ACHIEVEMENTS = [
   {id:'frame_guild',title:'W grupie siła!',desc:'Zdobądź 5/5 punktów gildii w jednym dniu.',target:1,getVal:(s=currentSave())=>s.stats.guildFull||0,reward:{type:'xevik',amt:5,label:'Ametystowa ramka i 5 Xevików'}},
   {id:'toro_win',title:'Połamane rogi',desc:'Pokonaj Hordę Toro.',target:1,getVal:(s=currentSave())=>s.stats.toroWins||0,reward:{type:'gold',amt:10,label:'10 złota'}},
   {id:'boemo_set',title:'Dzieło Boemo',desc:'Wykuj kolczugę i miecz.',target:2,getVal:(s=currentSave())=>['mail','sword'].filter(k=>s.forged?.includes(k)).length,reward:{type:'xevik',amt:3,label:'3 Xeviki'}},
+  {id:'stone_beast',title:'Kamienny Stwór',desc:'Pokonaj Golema po raz pierwszy.',target:1,getVal:(s=currentSave())=>s.stats.golemWins||0,reward:{type:'gold',amt:7,label:'7 złota'}},
   {id:'pollen_first',title:'Blask Silvareth',desc:'Ozdób kartę pyłkiem.',target:1,getVal:(s=currentSave())=>s.pollen?.length||0,reward:{type:'gold',amt:10,label:'10 złota'}},
   {id:'story_duo',title:'Dwa rozdziały',desc:'Zbierz obie karty historii dla pięciu bohaterów.',target:5,getVal:(s=currentSave())=>Object.values(s.historyCards||{}).filter(c=>c.includes(1)&&c.includes(2)).length,reward:{type:'xevik',amt:2,label:'2 Xeviki'}},
   ...[[7,20,'Tydzień w Riandetcie'],[30,100,'Niezawodny'],[100,200,'Sto wschodów słońca']].map(([target,amt,title])=>({

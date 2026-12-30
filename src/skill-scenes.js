@@ -58,7 +58,7 @@ Eriaelis|ffb661 bolt1 rain3 rain8
 Layla|b294ea bolt1 haze2 hunt2
 Diana|74e6ff bolt1 bolt3 hunt1
 Spectrum|5bedd0 bolt1 rain4 split5
-Dollut|f4d284 bolt1 net3
+Dollut|f4d284 bolt1 net3 bolt6
 Barbra|d6e689 bolt1 net4 hunt2
 Xavier|85adeb spear1 net6 spear3
 Ignotus|ffebaf bolt1 net2 hunt1
@@ -107,13 +107,14 @@ Throrg|f7e5a5 maul1 mirror3 dome6
 Gladiolus|fbb756 stab1 bind4 rays6
 Goszel|ffcf8e ram1 dome4 verdict4
 Celestin|92ddfc rays1 renew3 renew7
+Golem|fd9a36 maul6
 Horda Toro|ffb35a cleave2:f17042 fissure6
 Troll Radi|de9c62 maul1 quake5 roar5
 `;
 for(const row of sceneRows.trim().split('\n')){
  const [name,list]=row.split('|'),[tint,...skills]=list.split(' ');
- const hero=name===HORDA_TORO.name?HORDA_TORO:HERO_BY_NAME[name]||TROLL_RADI;
- if(hero.name!==name||skills.length!==((hero.ult||THIRD_CARDS.some(c=>c.hero===name&&c.effect.slot==='ult'))?3:2)||skillScenes.has(name))throw Error('Profil umiejętności '+name);
+ const hero=name===GOLEM.name?GOLEM:name===HORDA_TORO.name?HORDA_TORO:HERO_BY_NAME[name]||TROLL_RADI;
+ if(hero.name!==name||skills.length!==(hero===GOLEM?1:(hero.ult||THIRD_CARDS.some(c=>c.hero===name&&c.effect.slot==='ult'))?3:2)||skillScenes.has(name))throw Error('Profil umiejętności '+name);
  skillScenes.set(name,skills.map((token,rank)=>{
   const [,form,n,accent]=token.match(/^([a-z]+)(\d+)(?::([a-f0-9]{6}))?$/);
   const [wind,impact]=motifAudio[form].split(' ');

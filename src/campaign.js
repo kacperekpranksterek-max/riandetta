@@ -405,6 +405,7 @@ function renderFireCampaign() {
           <span class="st-fmt">5v5</span>
         </div>
         <div class="st-enemies">Wrogowie: ${st.enemies.join(", ")}</div>
+        ${st.required?`<div class="st-mod-tag">Straż przednia · ${st.required} · ${fireTeamPick.filter(h=>h.trait===st.required).length}/2</div>`:''}
         ${st.arenaMod ? `<div class="st-mod-tag">${st.arenaMod.name}</div>` : ''}
         <div class="st-reward">${rew}</div>
       </div>`;
@@ -465,6 +466,10 @@ function startFireStage(stageNum) {
     return;
   }
   const st = getFireStages().find(s => s.num === stageNum);
+  if(st?.required&&fireTeamPick.filter(h=>h.trait===st.required).length<2){
+    showScreen('fireScreen');
+    return alert('Poziom '+stageNum+' wymaga dwóch bohaterów klasy „'+st.required+'”. Zmień skład i spróbuj ponownie.');
+  }
   if (!st) return;
   const enemyTeam = st.enemies.map(nm => HERO_BY_NAME[nm]).filter(Boolean);
 

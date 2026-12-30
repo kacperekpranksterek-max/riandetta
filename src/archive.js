@@ -1,5 +1,5 @@
 let archiveData=null,archiveVersion=0,playbackTimer=0,playback=null,playbackAt=0;
-const archiveModes={campaign:'Drzewka',fire:'Riandetta w ogniu',circle:'Czarny Krąg',conclave:'Konklawe',arena:'Arena',pvp_live:'PvP',boss:'Troll Radi',toro:'Horda Toro'};
+const archiveModes={campaign:'Drzewka',fire:'Riandetta w ogniu',circle:'Czarny Krąg',conclave:'Konklawe',arena:'Arena',pvp_live:'PvP',boss:'Troll Radi',golem:'Golem',toro:'Horda Toro'};
 const archiveOutcomes={win:'Wygrana',loss:'Porażka',draw:'Remis',boss:'Radi'};
 const archiveKey=()=> 'riandetta.chronicle.'+currentUser;
 const archiveBody=()=>document.getElementById('archiveContent');
@@ -90,7 +90,7 @@ function showReplayFrame(i){
  document.getElementById('playRange').value=playbackAt;
  const name=i=>escapeHtml(line[i]?.name||'');
  const team=own=>'<div class="replay-side">'+line.map((u,k)=>{
-  if(u.mine!==own||!(Object.hasOwn(HERO_BY_NAME,u.name)||u.name===TROLL_RADI.name||u.name===HORDA_TORO.name))return '';
+  if(u.mine!==own||!(Object.hasOwn(HERO_BY_NAME,u.name)||u.name===TROLL_RADI.name||u.name===GOLEM.name||u.name===HORDA_TORO.name))return '';
   const [hp,shield]=health[k];
   return '<div class="replay-hero '+(hp?'':'fallen ')+(actor===k?'caster':target===k?'recipient':'')+'"><img alt="" src="'+getImgCandidates(u.name)[0]+'"><strong>'+name(k)+'</strong><meter value="'+Number(hp)+'" max="'+Number(u.hp)+'"></meter>'+Number(hp)+' HP'+(shield?' +'+Number(shield):'')+'</div>';
  }).join('')+'</div>';

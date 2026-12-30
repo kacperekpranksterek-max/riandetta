@@ -80,9 +80,10 @@ function prepareBoard(aList, eList, aLabel, eLabel, enemyScale = 1.0, arenaMod =
   if (logWrapEl) logWrapEl.classList.remove("open");
   const logChEl = document.getElementById("logChevron");
   if (logChEl) logChEl.textContent = "▾";
-  document.querySelectorAll('button[onclick="restartCurrentBattle()"]').forEach(el=>el.hidden=['arena','boss','toro','pvp_live'].includes(currentBattleMode));
+  document.querySelectorAll('button[onclick="restartCurrentBattle()"]').forEach(el=>el.hidden=['arena','boss','toro','golem','pvp_live'].includes(currentBattleMode));
   selectedTargetId=null;
-  document.getElementById("logBox").replaceChildren();
+  // A new battle can reuse a unit ID with a different side, gear or portrait.
+  for(const id of ["allyGrid","enemyGrid","logBox"])document.getElementById(id).replaceChildren();
   document.getElementById("btnAuto").disabled=currentBattleMode==='pvp_live';
   afterEffect(35,()=>pentamagEntrance(aList,eList));
 }
@@ -92,7 +93,7 @@ function restartCurrentBattle() {
   if(currentBattleMode==="circle")return startCircle(circleStage.num);
   if (currentBattleMode === "campaign" && activeCampaignStage) startCampaignStage(activeCampaignStage.trait, activeCampaignStage.num);
   else if (currentBattleMode === "fire" && activeFireStage) startFireStage(activeFireStage.num);
-  else if (['boss','toro'].includes(currentBattleMode)) exitBattle();
+  else if (['boss','toro','golem'].includes(currentBattleMode)) exitBattle();
   else if (currentBattleMode === "duel1v1") startDuel1v1();
   else startSandboxBattle();
 }
@@ -104,7 +105,7 @@ function exitBattle() {
   else if(currentBattleMode==="conclave")showScreen("conclaveScreen");
   else if(currentBattleMode==="circle")showScreen("circleScreen");
   else if (currentBattleMode === "fire") showScreen("fireScreen");
-  else if(currentBattleMode==="toro") showScreen("guildScreen");
+  else if(["toro","golem"].includes(currentBattleMode)) showScreen("guildScreen");
   else if (currentBattleMode === "boss") showScreen("bossScreen");
   else if (currentBattleMode === "arena") showScreen("arenaScreen");
   else if (currentBattleMode === "pvp_live") showScreen("pvpLiveScreen");
@@ -158,7 +159,7 @@ function showFloat(unitId, text, color,reaction,speed) {
   afterEffect(playTime(1050,reaction,speed)+500,()=>ft.remove());
 }
 function selectTarget(id) {
-  if(isBusy || !battle?.active || !battle.targets(battle.active,true,battle.active.special.reveal).some(t=>t.id===id))return;
+  if(isBusy || !battle?.active || !battle.targets(battle.active,true,battle.active.special?.reveal).some(t=>t.id===id))return;
   const u = getUnit(id), act = getUnit(activeUnitId);
   if (currentBattleMode === "pvp_live" && pvpRole === "guest") {
     if (!u || !u.alive || u.side !== "ally" || !act || act.side !== "enemy") return;
@@ -182,7 +183,7 @@ function checkEnd() {
     const draw=battle.result==='draw';
     const won=battle.result==='boss'||battle.result===(pvpRole==='guest'&&currentBattleMode==='pvp_live'?'enemy':'ally');
 
-    const late=!onlineSession&&battle.ticket&&battle.ticket.day!==periods().day;
+    const late=!onlineSession&&battle.ticket?.day&&battle.ticket.day!==periods().day;
     const trial=!onlineSession&&currentBattleMode==='boss'&&!battle.ticket;
     if(!onlineSession&&!late&&!trial){
       if(currentBattleMode!=='fire'||!saveData.fireUnlockedByTest||circleRequirements(saveData)[0]===11){
@@ -255,6 +256,9 @@ function checkEnd() {
       if(!onlineSession){writeSave();if(fresh)revealScorpio();}
       if(circleStage.num<10)btnNext.style.display='inline-block';
       rewHtml=fresh?'Scorpio dołącza do kolekcji. Osiągnięcie Pentamag 1 czeka na odbiór.':'Próba ukończona.';
+    } else if (currentBattleMode === "golem" && progress) {
+      if(!onlineSession){finishGolem(saveData,battle.ticket,battle.result);writeSave();}
+      rewHtml=won?'Golem pokonany · +2 złota i +1 punkt rozwoju gildii.':'Możesz od razu spróbować ponownie.';
     } else if (currentBattleMode === "toro" && progress) {
       if(!onlineSession&&!late){finishToro(saveData,battle.ticket,battle.result);writeSave();}
       rewHtml=won?'Horda rozbita · +5 złota i wykonane zadanie gildii.':'Możesz ponownie wyzwać Hordę Toro.';
@@ -368,9 +372,28 @@ function render(reaction=false,speed=battleSpeed) {
         if(statusAnchor&&old.contains(statusAnchor))hideStatusInfo();
         const from=old.querySelector('.tm-fill')?.style.width;
         const bar=card.querySelector('.tm-fill');
-        const label=old.querySelector('.float-txt');
-        if(label)card.appendChild(label);
-        old.replaceWith(card);
+        if(old.id===card.id&&old.querySelector('.u-name').textContent===unit.name){
+          // Keep the live portrait, foil and ongoing particles on their own animation timeline.
+          old.markup=markup;
+          old.className=card.className;
+          for(const node of [...card.children]){
+            const prev=old.querySelector(':scope > .'+node.classList[0]);
+            if(!prev){old.append(node);continue;}
+            if(node.classList.contains('u-portrait-clean')){
+              prev.className=node.className;
+              const effects=new Map([...prev.querySelectorAll('.affliction')].map(e=>[e.className,e]));
+              for(const next of node.querySelectorAll('.affliction')){
+                const current=effects.get(next.className);
+                if(!current){prev.insertBefore(next,prev.querySelector('.inspect-art'));continue;}
+                effects.delete(next.className);
+                const size=next.childElementCount;
+                while(current.childElementCount>size)current.lastElementChild.remove();
+                while(current.childElementCount<size)current.append(next.lastElementChild);
+              }
+              for(const stale of effects.values())stale.remove();
+            }else if(!node.isEqualNode(prev))prev.replaceWith(node);
+          }
+        }else old.replaceWith(card);
         if(from&&from!==bar.style.width&&!mix.reduce&&bar.animate)
           bar.animate([{width:from},{width:bar.style.width}],{duration:playTime(180,reaction,speed),easing:'ease-out'});
       }else grid.append(card);
@@ -410,6 +433,7 @@ function render(reaction=false,speed=battleSpeed) {
   if (act) {
     for(const [key,slot,button] of [['Basic','basic',btnB],['Special','special',btnS],['Ult','ult',btnU]]){
       const detail=act[slot]&&skillDetails(act,slot);
+      if(slot==='special')button.hidden=!detail;
       button.classList.toggle('story-skill',!!detail?.modified);
       button.title=detail?.desc||'';
       if(!detail)continue;

@@ -2,7 +2,7 @@ function heroInitials(name) {
   const parts = name.trim().split(/\s+/);
   return parts.length > 1 ? (parts[0][0] + parts[1][0]).toUpperCase() : name.slice(0, 2).toUpperCase();
 }
-function getImgCandidates(name) { if(name===HORDA_TORO.name)return ["img/horda-toro.png"]; return ["img/" + encodeURIComponent(name) + (name === "Troll Radi" ? ".jpeg" : ".jpg")]; }
+function getImgCandidates(name) { if(name===GOLEM.name)return ['img/golem.jpg']; if(name===HORDA_TORO.name)return ["img/horda-toro.png"]; return ["img/" + encodeURIComponent(name) + (name === "Troll Radi" ? ".jpeg" : ".jpg")]; }
 function nextImgExt(img, name, displayMode) {
   const list = getImgCandidates(name);
   const idx = parseInt(img.dataset.extIdx || '0', 10) + 1;
@@ -376,6 +376,7 @@ function getHeroSynergyNotes(h) {
   const notes = [];
   if(h.openingGuard)notes.push(`Przysięga przed starciem. Do pierwszej tury Christopher przejmuje ${h.openingGuard}% obrażeń w HP najsłabszego innego sojusznika.`);
   if(h.openingIntercept)notes.push(`Warta. Do pierwszej tury Fineomir przejmuje ${h.openingIntercept}% obrażeń obszarowych w HP wymierzonych w sojuszników.`);
+  if(h.name===GOLEM.name)return ['+20% obrażeń od Ziem Zakazanych, Łowców i Paladynów'];
   if(h.name===HORDA_TORO.name)return ["Wyprawa gildii · kradzież życia 5%"];
   if(h.trait==="Boss")return ["Troll Radi · dwie próby dziennie"];
   if (h.name === "Hector") notes.push("⚔️ <strong>Z Gapisonem:</strong> Złoty Sojusz (+4% ATK i +3% Inicjatywy dla drużyny).");
@@ -457,21 +458,21 @@ function refreshHeroSheet(){
 }
 function openHeroModal(name,inspected=null,newVolume=0) {
   SFX.click();
-  const base = name===HORDA_TORO.name?HORDA_TORO:name===TROLL_RADI.name?TROLL_RADI:HERO_BY_NAME[name];
+  const base = name===GOLEM.name?GOLEM:name===HORDA_TORO.name?HORDA_TORO:name===TROLL_RADI.name?TROLL_RADI:HERO_BY_NAME[name];
   if (!base) return;
   const h=inspected?{...base,...inspected,id:base.id,hp:inspected.maxHp}:{...base,...getEffectiveHeroStats(base)};
   const owned = saveData && saveData.owned.includes(h.name);
   const subs = (h.subs || []).filter(s => s && s !== "Brak");
   const synNotes = getHeroSynergyNotes(h);
 
-  const ultimate=h.ult&&skillDetails(h,"ult"),special=skillDetails(h,"special");
+  const ultimate=h.ult&&skillDetails(h,"ult"),special=h.special&&skillDetails(h,"special");
   const unlockUlt=THIRD_CARDS.find(c=>c.hero===name&&c.effect.slot==='ult'&&!base.ult);
   const ultHtml = h.ult
     ? `<div class="hm-skill ult">
          <div class="hm-sk-hdr"><span>⚡ Ult: ${ultimate.name}</span><span style="color:var(--purple);">CD ${h.ult.cd}</span></div>
          <div class="hm-sk-desc">${escapeHtml(ultimate.desc)}</div>
        </div>`
-    : base===HORDA_TORO?'':`<div class="hm-skill basic" style="opacity:0.65;">
+    : base.trait==='Boss'?'':`<div class="hm-skill basic" style="opacity:0.65;">
          <div class="hm-sk-hdr"><span>⚡ Ult</span><span>${unlockUlt?'III Karta Historii':'Brak'}</span></div>
          <div class="hm-sk-desc">${unlockUlt?escapeHtml(unlockUlt.effect.skill.name+' · '+unlockUlt.unlock):'Bohater nie ma umiejętności Ultimate.'}</div>
        </div>`;
@@ -520,10 +521,10 @@ function openHeroModal(name,inspected=null,newVolume=0) {
       <div class="hm-sk-hdr"><span>🗡️ Basic: ${skillDetails(h,"basic").name}</span><span style="color:var(--muted);">CD 0</span></div>
       <div class="hm-sk-desc">${h.basic.desc}</div>
     </div>
-    <div class="hm-skill">
+    ${special?`<div class="hm-skill">
       <div class="hm-sk-hdr"><span>✨ Special: ${special.name}</span><span style="color:var(--blue);">CD ${h.special.cd}</span></div>
       <div class="hm-sk-desc">${escapeHtml(special.desc)}</div>
-    </div>
+    </div>` : ''}
     ${ultHtml}
     ${!battle&&saveData&&base.trait!=="Boss"?'<button type="button" class="btn-sm dry-button" onclick="openForecast(\'solo\','+h.id+')">Statystyki · solo</button>':''}
     ${ALL_STORIES.filter(c=>c.hero===name&&c.number!==newVolume).map(c=>storyVolume(h,c,inspected)).join("")}
@@ -624,3 +625,9 @@ const XEVIK_SVG = `<svg width="34" height="34" viewBox="0 0 64 64" xmlns="http:/
   <path d="M32 17 Q30 11 27 8" stroke="#78350f" stroke-width="2.5" fill="none" stroke-linecap="round"/>
   <ellipse cx="23" cy="27" rx="4" ry="7" fill="rgba(255,255,255,0.45)" transform="rotate(-20 23 27)"/>
 </svg>`;
+
+for(const event of ['selectstart','dragstart','contextmenu']){
+ document.addEventListener(event,e=>{
+  if(!e.target.closest?.('input,textarea,[contenteditable=true],a[href]'))e.preventDefault();
+ });
+}

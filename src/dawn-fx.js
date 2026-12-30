@@ -162,7 +162,7 @@ function setLandscape(mode,mod,team){
  const realm=mode==='campaign'?activeCampaignStage?.trait:team[0]?.trait;
  const regions={'Łowca':'grove','Ziemie Zakazane':'ash','Czarnoksiężnik':'void','Król':'crown',
   'Mag':'tide','Paladyn':'crown','Tancerz ostrzy':'grove','Mroczny najemnik':'void','Strażnik':'tide'};
- board.dataset.land=({conclave:'dawn',circle:'eclipse',fire:'ash',boss:'grove',toro:'ash'})[mode]||
+ board.dataset.land=({conclave:'dawn',circle:'eclipse',fire:'ash',boss:'grove',toro:'ash',golem:'grove'})[mode]||
    ({ancient_runes:'void',iron_bastion:'crown'})[mod?.id]||regions[realm]||'tide';
  board.classList.toggle('still-land',mix.quality==='low');
 }

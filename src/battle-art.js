@@ -11,7 +11,7 @@ const ART_WEAPONS={
   Holcus:'water','Oceanos II':'water',Inferno:'fire',Vulcana:'fire',Pervemal:'hex',Reredrum:'hex',
   Dollut:'bolt',Stignex:'bolt',Garneksil:'bolt',Xavier:'spear',Sentinelus:'shield',Catalyst:'shield',
   Lewis:'shield',Fineomir:'shield',Christopher:'steel',Diana:'arrow',Spectrum:'arrow',
-  'Vax Nembro':'hex','Vax Rurr':'hex','Troll Radi':'axe','Horda Toro':'axe',Gigon:'axe','Ra Garro':'axe'
+  'Vax Nembro':'hex','Vax Rurr':'hex','Troll Radi':'axe','Horda Toro':'axe',Golem:'earth',Gigon:'axe','Ra Garro':'axe'
 };
 const ART_SIGNATURES={
   Goszel:{basic:'iron-verdict',special:'sanctuary',ult:'iron-verdict'},

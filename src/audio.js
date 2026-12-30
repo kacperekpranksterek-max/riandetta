@@ -45,7 +45,7 @@ function playMageVoice(hero,type,speed=1,host=document.body){
   const priority={entry:1,special:2,ult:3}[type];
   if(mageVoice&&(priority<mageVoice.priority||priority===mageVoice.priority&&type!=='ult'))return;
   stopMageVoice();
-  const clip=new Audio('sfx/'+(line[0].startsWith('ult-')?line[0]:hero.name.toLowerCase()+'-'+line[0])+'.wav');
+  const clip=new Audio('sfx/'+(line[0].startsWith('ult-')?line[0]:hero.name.toLowerCase()+'-'+line[0])+'.wav'+(line[0]==='cien'?'?v=22':''));
   const caption=document.createElement('span');
   caption.className='mage-line '+hero.name;
   caption.textContent=hero.name+'  ·  '+line[1];

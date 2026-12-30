@@ -13,7 +13,7 @@ function canFrame(s,id){
  return id===''||FRAMES.some(f=>f.id===id&&s.claimedAch.includes('frame_'+id));
 }
 function noteBattle(s,b,side){
- if(!b.result||!['campaign','fire','circle','conclave','boss','toro','arena','pvp_live'].includes(b.mode))return;
+ if(!b.result||!['campaign','fire','circle','conclave','boss','toro','golem','arena','pvp_live'].includes(b.mode))return;
  const team=new Set(b.units.filter(u=>u.side===side).map(u=>u.name));
  for(const name of team)s.uses[name]=(s.uses[name]||0)+1;
  const key=[...team].map(n=>HERO_BY_NAME[n]?.id).filter(Number.isInteger).sort((a,b)=>a-b).join('-');
@@ -54,7 +54,7 @@ function publicProfile(a,own=false,guildName=null){
  });
  const best=ranked.filter(h=>h.upgrades).sort((a,b)=>b.upgrades-a.upgrades||b.uses-a.uses||a.id-b.id)[0];
  const wins=a.wins||0,losses=a.losses||0,draws=a.draws||0,total=wins+losses+draws;
- const top=HEROES.filter(h=>counts[h.name]>0).sort((a,b)=>counts[b.name]-counts[a.name]||a.id-b.id).slice(0,5);
+ const top=HEROES.filter(h=>counts[h.name]>0).sort((a,b)=>counts[b.name]-counts[a.name]||Number(b.name===best?.name)-Number(a.name===best?.name)||a.id-b.id).slice(0,5);
  return {web:webScore(s),team:top.map(h=>h.name),teamCount:s.stats.played||0,name:visibleNick(a),avatar:s.avatarHero,avatarPos:s.avatarPos,frame:s.frame,heroes:s.owned.length,
    ...(own?{xeviks:s.owned.reduce((n,h)=>n+Object.values(s.xevikUpgrades[h]||{}).reduce((a,b)=>a+b,0),0),
    cards:Object.values(s.historyCards).reduce((n,t)=>n+t.length,0),

@@ -212,3 +212,25 @@ function startSandboxBattle() {
   activeCampaignStage = null;
   launchBattle(allyPick, enemyPick, "TWOJA DRUŻYNA (TEST)", "WRÓG (AI)", 1.0);
 }
+
+// Disposable presets. No reference in the save is ever modified by a test battle.
+function applyPractice(options,allies,enemies){
+ for(const [side,team,points,cards,dust,gear,foil] of [
+  ['Ally',allies,'upgrades','histories','pollen','equipment','gilded'],
+  ['Enemy',enemies,'opponent','opponentHistories','opponentPollen','opponentEquipment','opponentGilded']
+ ]){
+  const choice=document.getElementById('practice'+side)?.value;
+  if(!choice||choice==='default')continue;
+  if(choice==='custom'){
+   options[points]=practiceUpgrades||saveData.xevikUpgrades;
+   options[dust]=saveData.pollen;options[gear]=saveData.equipment;options[foil]=saveData.gilded;
+   continue;
+  }
+  const names=team.map(h=>h.name);
+  options[points]=choice==='base'?{}:Object.fromEntries(names.map(n=>[n,{hp:7,atk:7,init:7}]));
+  options[cards]=choice==='full'?Object.fromEntries(names.map(n=>[n,[1,2,3]])):{};
+  options[dust]=choice==='full'?names:[];
+  options[gear]={};options[foil]=[];
+ }
+ return options;
+}

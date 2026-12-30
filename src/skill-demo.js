@@ -10,7 +10,7 @@ demoDialog.addEventListener('close',()=>{if(!demoDialog.open)endSkillDemo();});
 document.querySelector('#portraitView img').addEventListener('click',()=>document.getElementById('portraitView').close());
 function openSkillDemo(id){
  if(battle)return;
- const base=id===HORDA_TORO.id?HORDA_TORO:id===TROLL_RADI.id?TROLL_RADI:HEROES[id];
+ const base=id===GOLEM.id?GOLEM:id===HORDA_TORO.id?HORDA_TORO:id===TROLL_RADI.id?TROLL_RADI:HEROES[id];
  if(!base)return;
  const extra=!base.ult&&THIRD_CARDS.find(c=>c.hero===base.name&&c.effect.slot==='ult');
  const hero=extra?{...base,ult:extra.effect.skill}:base;

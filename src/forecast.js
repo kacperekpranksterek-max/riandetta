@@ -8,7 +8,7 @@ function openForecast(mode,index){
  const hero=id=>HERO_BY_NAME[document.getElementById(id).value];
  const teams={
   campaign:()=>getCampaignTeam(saveData.activeTree),fire:()=>fireTeamPick,conclave:()=>conclaveTeam,
-  toro:()=>toroTeam,circle:()=>circleTeam,arena:()=>arenaTeamPick,boss:()=>bossTeamPick,pvp_live:()=>pvpTeamPick,
+  golem:()=>toroTeam,toro:()=>toroTeam,circle:()=>circleTeam,arena:()=>arenaTeamPick,boss:()=>bossTeamPick,pvp_live:()=>pvpTeamPick,
   sandbox:()=>allyPick,duel1v1:()=>[hero('duelAllySelect')],solo:()=>[HEROES[index]]
  };
  const team=teams[mode]().slice();
@@ -20,7 +20,7 @@ function openForecast(mode,index){
   circle:()=>[CIRCLE_STAGES,saveData.circleCleared]
  };
  const [options,cleared]=stages[mode]?.()||[[],[]];
- const enemies=mode==='toro'?[HORDA_TORO]:mode==='boss'?[TROLL_RADI]:mode==='sandbox'?enemyPick.slice():mode==='duel1v1'?[hero('duelEnemySelect')]:
+ const enemies=mode==='golem'?[GOLEM]:mode==='toro'?[HORDA_TORO]:mode==='boss'?[TROLL_RADI]:mode==='sandbox'?enemyPick.slice():mode==='duel1v1'?[hero('duelEnemySelect')]:
   [];
  const selector=document.getElementById('forecastStage');
  selector.replaceChildren(...options.map(s=>new Option('Poziom '+s.num+(s.title?' · '+s.title:''),s.num)));
@@ -31,6 +31,14 @@ function openForecast(mode,index){
  if(practice&&practiceUpgrades){points.add(new Option('Testowe','practice'));points.value='practice';}
  const cards=document.getElementById('forecastCards');
  cards.value=practice&&!document.getElementById('practiceStories').checked?'none':'own';
+ const preset=practice&&document.getElementById('practiceAlly')?.value;
+ const fixed=preset&&preset!=='custom';
+ points.disabled=cards.disabled=!!fixed;
+ if(fixed){
+  if(preset==='base')points.value='none';
+  else{points.add(new Option('Testowe 21/21','max'));points.value='max';}
+  cards.value=preset==='full'?'all':'none';
+ }
  forecastRun={team,mode,enemies,options,practice};
  paintForecast();forecastDialog.showModal();forecastDialog.scrollTop=0;
 }
@@ -59,16 +67,22 @@ function paintForecast(){
  const friends=mode==='campaign'?team.slice(0,stage.pCount):team;
  const foes=stage?stage.enemies.map(n=>HERO_BY_NAME[n]):enemies;
  const root=document.getElementById('forecastBody');
- if(!validTeam(friends,null,25,true)||foes.length&&!['boss','toro'].includes(mode)&&!validTeam(foes,null,25,true)){
+ if(!validTeam(friends,null,25,true)||foes.length&&!['boss','toro','golem'].includes(mode)&&!validTeam(foes,null,25,true)){
   root.textContent='Sprawdź koszt i liczbę postaci w obu składach.';return;
  }
  const source=document.getElementById('forecastPoints').value;
- const upgrades=source==='none'?{}:source==='practice'?practiceUpgrades:saveData.xevikUpgrades;
+ let upgrades=source==='none'?{}:source==='practice'?practiceUpgrades:saveData.xevikUpgrades;
  const selection=document.getElementById('forecastCards').value;
- const histories=selection==='none'?{}:selection==='all'?Object.fromEntries(HEROES.map(h=>[h.name,ALL_STORIES.filter(c=>c.hero===h.name).map(c=>c.number)])):saveData.historyCards;
+ let histories=selection==='none'?{}:selection==='all'?Object.fromEntries(HEROES.map(h=>[h.name,ALL_STORIES.filter(c=>c.hero===h.name).map(c=>c.number)])):saveData.historyCards;
  const setup={mode,pollen:saveData.pollen,equipment:saveData.equipment,preview:true,seed:1,upgrades,mod:stage?.arenaMod,scale:stage?.enemyScale,opponent:stage?.opponent||forecastRun.opponent};
- const baseline=new Battle(friends,foes,setup);
- const start=new Battle(friends,foes,{...setup,histories,opponentHistories:practice?histories:{}});
+ const test={...setup,histories,opponentHistories:practice?histories:{}};
+ if(practice){
+  applyPractice(test,friends,foes);
+  if(document.getElementById('practiceAlly').value==='custom')test.upgrades=upgrades;
+  upgrades=test.upgrades;histories=test.histories;
+ }
+ const baseline=new Battle(friends,foes,{...test,histories:{},opponentHistories:{}});
+ const start=new Battle(friends,foes,test);
  const random=start.units.some(u=>u.stories.some(id=>CARD_BY_ID[id].effect.opening?.target==='random'));
  const syn=lineupSynergies(friends,mode,upgrades).tags;
  const cohesion=competitiveMode(mode)&&formationCohesion(friends);
@@ -76,6 +90,7 @@ function paintForecast(){
   start.factionBonus?'Korekta frakcji · HP i ATK '+(start.factionBonus>0?'+':'')+start.factionBonus.toFixed(1)+'%':'',
   cohesion?'Powiązania w drużynie · '+(cohesion.links.join(' / ')||'brak')+'. '+(cohesion.penalty?'Dodaj parę ze wspólną klasą lub królestwem albo połącz nakładanie efektu z premią za ten efekt.':'Pełne zgranie.'):'',
   competitiveMode(mode)?'Balans HP i ATK uwzględnia zgranie. Zależy też od składu i wydanych Xevików. Starcia dwóch jednolitych frakcji mają dodatkową korektę.':'',
+  practice?'Przeciwnik AI · '+document.getElementById('practiceEnemy').selectedOptions[0].textContent:'',
   mode==='solo'?'Bohater solo. Warunki drużynowe sprawdzisz przy wyborze składu.':'',
   mode==='campaign'?'Kampania daje +8% HP i ATK. Ten etap wykorzystuje pierwsze '+friends.length+' postaci.':'',
   mode==='arena'?'Podgląd własnego składu. Ulepszenia rywala pozostają ukryte.':'',
@@ -87,8 +102,8 @@ function paintForecast(){
  const lines=note.map(t=>'<p>'+escapeHtml(t)+'</p>').join('');
  const rows=friends.map((h,i)=>{
   const unit=start.units[i],points=cleanPoints(upgrades[h.name]);
-  const gear=Object.keys(saveData.equipment||{}).filter(k=>saveData.equipment[k]===h.name);
-  const equipped=gear.length?{...h,...getEffectiveHeroStats(h,upgrades,saveData.equipment)}:null;
+  const gear=Object.keys(test.equipment||{}).filter(k=>test.equipment[k]===h.name);
+  const equipped=gear.length?{...h,...getEffectiveHeroStats(h,upgrades,test.equipment)}:null;
   const stats=previewRows(h,{...h,...getEffectiveHeroStats(h,upgrades)},baseline.units[i],unit,start.mod,equipped);
   const status=ALL_STORIES.filter(c=>c.hero===h.name).map(card=>{
   const included=unit.stories.includes(card?.id);

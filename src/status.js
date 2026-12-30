@@ -43,6 +43,10 @@ function recipients(b,u,s,random=false){
   const others=friends.filter(a=>a!==u);
   const first=(group,compare)=>group.sort(compare).slice(0,1);
   switch(s.scope){
+    case 'chieftain':{
+      const eligible=others.filter(t=>member(t,'Ziemie Zakazane'));
+      return [u,...(random?b.sample(eligible,1):eligible.slice(0,1))];
+    }
     case 'forbiddenTrait': {
       const group=friends.filter(a=>a.trait==='Ziemie Zakazane');
       if(u.name==='Vax Rurr'&&group.length===1)return [...group,...others.filter(a=>a.trait!=='Pentamag').sort((a,b)=>b.atk-a.atk).slice(0,2)];
@@ -66,6 +70,12 @@ function recipients(b,u,s,random=false){
 }
 function afflictions(t){return debuffs.filter(k=>t[k]).length+t.dots.length;}
 function support(b,u,s){
+  if(s.purifyNames)for(const friend of b.living(u.side))if(s.purifyNames.includes(friend.name))cleanse(friend,Infinity);
+  if(s.brother){
+    const brother=b.living(u.side).find(t=>t.name==='Ra Wurix');
+    if(brother)b.heal(u,brother,10*(1-ratio(brother)));
+  }
+  if(s.stackInit&&(u.initStacks||0)<5){u.init+=10;u.initStacks=(u.initStacks||0)+1;b.event(u,'+10 INIT','story');}
   if(s.purify)cleanse(u,Infinity);
   if(s.oath&&u.ultsUsed<=3)u.atk+=20;
   if(s.fortress&&u.ultsUsed<=3)u.atk+=30;
@@ -98,7 +108,7 @@ function support(b,u,s){
   }
 }
 function addDot(u,t,kind,stacks=1,turns=2){
-  if(!t.alive||t.immunities?.includes('dot'))return;
+  if(!t.alive||t.immunities?.includes('dot')||t.immunities?.includes(kind))return;
   const power=kind==='poison'?u.atk*.11+Math.min(t.maxHp*.022,t.trait==='Boss'?65:Infinity):
     kind==='burn'?Math.min(t.maxHp*.032,t.trait==='Boss'?86:Infinity):u.atk*ENG.dotMult;
   for(let i=0;i<stacks;i++) t.dots.push({kind,source:u.id,power,turns});

@@ -19,7 +19,8 @@ const CAMPAIGN_SCALE_OVERRIDES={
 function treeScale(trait,stage){
  const base=.68+campaignPressure(stage)+(stage-1)*(.22/19);
  const boost=trait==='Mag'||stage<5?0:Math.min(1,(stage-4)/8)*(['Łowca','Ziemie Zakazane'].includes(trait)?.064:.032);
- return CAMPAIGN_SCALE_OVERRIDES[trait]?.[stage]??Number((base+boost).toFixed(3));
+ const scale=CAMPAIGN_SCALE_OVERRIDES[trait]?.[stage]??Number((base+boost).toFixed(3));
+ return stage<18?scale:Number((scale+.014).toFixed(3));
 }
 
 STARTERS.forEach(stName => {
@@ -148,6 +149,7 @@ const FIRE_ARENA_MODS = [
   { id: "iron_bastion", name: "🛡️ Żelazny Bastion", desc: "Żelazny Bastion: wszyscy startują z Tarczą równą 10% maks. HP." }
 ];
 
+const FIRE_VANGUARD=['Asasyn','Strażnik','Mroczny najemnik','Łowca','Mag','Tancerz ostrzy','Paladyn','Ziemie Zakazane'];
 function getFireStages() {
   const stages = [];
   const rand = seededRand(7771999);
@@ -165,11 +167,13 @@ function getFireStages() {
       const idx = Math.max(0, 14 - Math.floor((s - 25) * 0.9));
       enemies = [...TEAMS[idx].cards];
     }
-    // Skalowanie od 72% (poz. 1) do 94% (poz. 40)
-    const enemyScale = Number((0.72 + campaignPressure(s)*.6 + (s - 1) * (0.22 / 39)).toFixed(3));
+    const required=s%5===0?FIRE_VANGUARD[s/5-1]:null;
+    const enemyScale=Math.min(1,.9+s*.003+(required?.02:0));
+    const level=Math.min(7,2+Math.floor((s-1)/7)+(required?1:0));
+    const opponent=Object.fromEntries(enemies.map(n=>[n,{atk:level,hp:level,init:Math.max(1,level-1)}]));
     const unlockHero = FIRE_UNLOCKS[s] || null;
     const arenaMod = (s % 5 === 0) ? FIRE_ARENA_MODS[((s / 5) - 1) % FIRE_ARENA_MODS.length] : null;
-    stages.push({ num: s, enemies, enemyScale, unlockHero, arenaMod });
+    stages.push({ num: s, enemies, enemyScale, unlockHero, arenaMod,required,opponent });
   }
   return stages;
 }
