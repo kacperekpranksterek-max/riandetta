@@ -92,7 +92,11 @@ shopPanel.addEventListener('click',e=>{
 },true);
 
 if(hostedUrl){
- resumeSession();
+ resumeSession().finally(checkGameVersion);
+ document.addEventListener('visibilitychange',()=>{
+   if(!document.hidden&&Date.now()-versionCheckedAt>60000)checkGameVersion();
+ });
+ window.addEventListener('pageshow',e=>{if(e.persisted)checkGameVersion();});
  // Older mobile webviews may ignore overscroll-behavior. Keep native pinch zoom and inner scrolling.
  let touchY=0;
  document.addEventListener('touchstart',e=>{touchY=e.touches[0]?.clientY||0;},{passive:true});

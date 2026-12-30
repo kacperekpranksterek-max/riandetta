@@ -28,7 +28,15 @@ async function api(cmd,params={},session=onlineSession){
     body:JSON.stringify({...params,cmd,rules:COMBAT_VERSION}),signal:AbortSignal.timeout(15000)});
   const data=await response.json();
   if(session!==onlineSession)throw Error('Zakończono sesję');
-  if(!response.ok)throw Object.assign(Error(data.error||'Błąd serwera'),{status:response.status});
+  if(!response.ok){
+    const stale=response.status===409&&data.error==='Odśwież grę.';
+    if(hostedUrl&&(stale||(cmd==='registerNick'&&response.status===401))){
+      // Authentication succeeded before the rules check. Retain the tab's session, never the password.
+      if(stale&&cmd==='signin')rememberSession();
+      if(await checkGameVersion())throw Object.assign(Error('Pobierz aktualizację gry.'),{update:true});
+    }
+    throw Object.assign(Error(data.error||'Błąd serwera'),{status:response.status});
+  }
   return data;
 }
 function acceptProfile(a){
@@ -149,6 +157,6 @@ async function resumeSession(){
   await startSession(value.token,value.refresh,value.expires);
  }catch(e){
   if(e.status===401)rememberSession();
-  msg.textContent=e.status===401?'Sesja wygasła. Zaloguj się ponownie.':'Nie udało się wznowić gry. Odśwież stronę lub zaloguj się.';
+  msg.textContent=e.update?e.message:e.status===401?'Sesja wygasła. Zaloguj się ponownie.':'Nie udało się wznowić gry. Odśwież stronę lub zaloguj się.';
  }finally{button.disabled=false;}
 }

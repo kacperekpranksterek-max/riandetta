@@ -6,7 +6,7 @@
  const installed=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
  let prompt=null;
  link.hidden=installed();
- if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(()=>{hint.textContent='Otwórz tę stronę w przeglądarce telefonu.';});
+ if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}).catch(()=>{hint.textContent='Otwórz tę stronę w przeglądarce telefonu.';});
  window.addEventListener('beforeinstallprompt',event=>{
   event.preventDefault();prompt=event;button.hidden=false;
  });

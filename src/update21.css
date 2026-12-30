@@ -43,3 +43,9 @@ html,body{overscroll-behavior-y:none}
 .admin-goods,#adminSpeed:not([hidden]){display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}
 #adminSpeed{border:1px solid #816644;border-radius:8px;padding:12px}
 #adminSpeed legend{color:#f5cf90;padding:0 6px}
+
+#gameUpdate{
+  position:fixed;z-index:100000;left:50%;transform:translateX(-50%);
+  top:calc(env(safe-area-inset-top,0px) + 10px);width:max-content;max-width:94vw;
+  padding:12px 18px;font-size:14px;box-shadow:0 6px 24px #000b;white-space:normal;
+}

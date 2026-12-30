@@ -6,6 +6,14 @@ self.addEventListener('activate',event=>event.waitUntil((async()=>{
 })()));
 self.addEventListener('fetch',event=>{
  const req=event.request;
+ if(req.mode==='navigate'&&req.method==='GET'){
+  const url=new URL(req.url),scope=new URL(self.registration.scope);
+  if(url.origin===scope.origin&&(url.pathname===scope.pathname||url.pathname===scope.pathname+'index.html')){
+   // The launch page selects the script versions. Never satisfy it from the browser's HTTP cache.
+   event.respondWith(fetch(req,{cache:'no-store'}));
+  }
+  return;
+ }
  if(req.method!=='GET'||!req.url.startsWith(self.registration.scope+'img/')||req.destination!=='image')return;
  event.respondWith((async()=>{
   const cached=await caches.match(req,{cacheName:art});
