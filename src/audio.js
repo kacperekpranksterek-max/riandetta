@@ -23,7 +23,7 @@ const mageLines={
   [HEROES[59].name]:{ult:['ult-59','Za mną!']},
   [HEROES[58].name]:{ult:['ult-58','Przebudź się!']},
   [HEROES[24].name]:{ult:['ult-24','Ziemia pamięta.']},
-  [HEROES[67].name]:{ult:['ult-67','Nie muszę Cię widzieć!',26]},
+  [HEROES[67].name]:{ult:['ult-67','Nie muszę Cię widzieć!',27]},
   [HEROES[8].name]:{ult:['ult-8','Twój czas dobiegł końca.']},
   [HEROES[83].name]:{ult:['ult-83','Dobrze widzi się tylko sercem.']},
   [HEROES[75].name]:{ult:['ult-75','Już po was!']},
