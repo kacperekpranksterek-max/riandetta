@@ -16,14 +16,18 @@ const gemArt=`<svg viewBox="0 0 100 74" aria-hidden="true"><path fill="#206a85" 
 function collectionTabReset(){
  document.getElementById('shopMessage').textContent='';
  document.getElementById('itemsPane').hidden=true;
+ document.getElementById('treasuryPane').hidden=true;
 }
 function collectionTab(items){
+ const treasury=items==='treasury';
+ document.getElementById('treasuryTab').setAttribute('aria-pressed',treasury);
+ document.getElementById('treasuryPane').hidden=!treasury;
  document.getElementById('heroesTab').setAttribute('aria-pressed',!items);
- document.getElementById('itemsTab').setAttribute('aria-pressed',items);
- document.getElementById('itemsPane').hidden=!items;
+ document.getElementById('itemsTab').setAttribute('aria-pressed',items===true);
+ document.getElementById('itemsPane').hidden=items!==true;
  document.getElementById('heroesPane').hidden=items;
  document.getElementById('collectionCount').hidden=items;
- if(items)renderBag();else renderCollection();
+ if(treasury)refreshTreasury();else if(items)renderBag();else renderCollection();
 }
 function openBag(){showScreen('collectionScreen');collectionTab(true);}
 function chestOdds(){
@@ -34,7 +38,7 @@ function chestOffer(){
  const price=chestPrice(saveData,getTodayKey());
  return `<article class="shop-special-card chest-offer ${price===1?"daily-chest":""}">
  <div class="loot-art">${treasureArt}</div><strong>Skrzynia Aktywnych</strong>
- <small>Pierwsza za 1 złoto każdego dnia, kolejne po 10. Odnowienie o 23:59 w Warszawie.</small>
+ <small>Pierwsza za 1 złoto każdego dnia, kolejne po 10. Odnowienie o 00:00 w Warszawie.</small>
  ${chestOdds()}
  <button class="btn-gold" id="buyChest" data-price="${price}" onclick="chestAction(${price})" ${chestBusy||saveData.gold<price?'disabled':''}>Kup za ${price} 🪙</button>
  <button class="btn-sm" onclick="openBag()">W ekwipunku · ${saveData.items.chests}</button></article>`;
@@ -124,3 +128,56 @@ async function refreshChestPrice(){
 }
 setInterval(refreshChestPrice,30000);
 document.addEventListener('visibilitychange',refreshChestPrice);
+
+let treasuryBusy=false;
+function rewardAmount(r){
+ return [r.gold?r.gold+' złota':'',r.xevik?r.xevik+' × Xevik':'',r.extra].filter(Boolean).join(' · ');
+}
+function drawTreasury(){
+ if(!saveData)return;
+ const list=availableRewards(saveData,Date.now());
+ document.getElementById('treasuryBadge').textContent=list.length||'';
+ document.getElementById('navCollection').classList.toggle('has-prizes',!!list.length);
+ if(document.getElementById('treasuryPane').hidden)return;
+ const totals=list.reduce((t,r)=>({gold:t.gold+r.gold,xevik:t.xevik+r.xevik}),{gold:0,xevik:0});
+ document.getElementById('treasurySum').textContent=rewardAmount(totals)||'Wszystkie dostępne nagrody zostały odebrane.';
+ document.getElementById('takeAll').disabled=treasuryBusy||!list.length;
+ document.getElementById('treasuryRows').replaceChildren(...list.map(r=>{
+  const row=document.createElement('article'),label=document.createElement('div'),title=document.createElement('strong');
+  title.textContent=r.title+(r.count>1?' × '+r.count:'');
+  label.append(title,document.createTextNode(rewardAmount(r)));
+  const btn=document.createElement('button');
+  btn.className='btn-sm';btn.textContent='Odbierz';btn.disabled=treasuryBusy;
+  btn.setAttribute('aria-label','Odbierz · '+r.title);btn.onclick=()=>takePrize(r.key);
+  row.append(label,btn);return row;
+ }));
+ document.getElementById('treasuryWeek').textContent='Na najbliższy poniedziałek · Arena '+(saveData.arenaAccrued||0)+' złota z zakończonych dni · Radi '+Math.floor((saveData.season?.best||0)/500)+' złota według aktualnego rekordu.';
+}
+async function treasuryAction(key){
+ if(treasuryBusy||!currentUser)return;
+ treasuryBusy=true;
+ const user=currentUser,session=onlineSession,status=document.getElementById('treasuryStatus');
+ status.textContent=key?'Odbieranie…':'Sprawdzanie nagród…';drawTreasury();
+ try{
+  if(session){
+   if(key){
+    const res=await syncPreferences('collect',{key,order:crypto.randomUUID()});
+    if(!res){status.textContent='Sprawdź stan Skarbca po odświeżeniu.';return;}
+   }else{
+    await pending;
+    const profile=await api('treasury',{},session);
+    if(onlineSession===session)acceptProfile(profile);
+   }
+  }else localSeasons((players,a,dirty)=>{
+    if(!key&&guildIncome(players,a,Date.now()))dirty.add(a);
+    if(key){claimTreasury(a.save,key,Date.now());dirty.add(a);}
+  });
+  if(currentUser===user&&session===onlineSession){
+   status.textContent=key?'Odebrano nagrody.':'';
+   if(key)SFX.click(true);
+  }
+ }catch(e){status.textContent=e.message;}
+ finally{treasuryBusy=false;drawTreasury();}
+}
+function refreshTreasury(){return treasuryAction(null);}
+function takePrize(key){return treasuryAction(key);}

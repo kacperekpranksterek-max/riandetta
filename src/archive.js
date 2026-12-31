@@ -68,7 +68,7 @@ function switchArchive(key){
     [h.n,pct(h.n/sum),pct(h.w/h.n),h.d,...['damage','heal','shield'].map(k=>Math.round(h[k]/h.n))].map(x=>'<td>'+escapeHtml(x)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
  }else{
   hint.textContent='Ostatnie 84 rozliczenia. ELO i miejsce pochodzą z końca danego dnia. Złoto za Radiego jest naliczane przy zamknięciu tygodnia.';
-  body.innerHTML=rows.map(x=>'<article class="match-line"><strong>'+escapeHtml(x.day)+(x.reset?' · Koniec sezonu':'')+'</strong><span>Arena · '+(x.rank?'#'+Number(x.rank):'poza rankingiem')+' · '+Number(x.elo)+' ELO<br>Radi · '+Number(x.best||0)+' obrażeń</span><b>+'+Number(x.arena)+' złota z Areny'+(x.reset?'<br>+'+Number(x.radi)+' za Radiego':'')+'</b></article>').join('');
+  body.innerHTML=rows.map(x=>'<article class="match-line"><strong>'+escapeHtml(x.day)+(x.reset?' · Koniec sezonu':'')+'</strong><span>Arena · '+(x.rank?'#'+Number(x.rank):'poza rankingiem')+' · '+Number(x.elo)+' ELO<br>Radi · '+Number(x.best||0)+' obrażeń</span><b>+'+Number(x.arena)+' złota do sumy tygodnia'+(x.reset?'<br>+'+Number(x.radi)+' za Radiego':'')+'</b></article>').join('');
  }
  if(!rows.length)body.textContent='Brak zapisanych wyników.';
 }

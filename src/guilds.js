@@ -65,7 +65,7 @@ function guildCredit(s,task,day=s.season.day){
 }
 function toroTicket(s){
  guildCheck(s.guild,'Dołącz do gildii, aby walczyć z Hordą Toro.');
- guildCheck(!guildToday(s).includes('toro'),'Dzisiejsza nagroda została już odebrana.');
+ guildCheck(!guildToday(s).includes('toro'),'Dzisiejsza wyprawa została już ukończona.');
  return {day:s.season.day,guild:s.guild.id,member:s.guild.member};
 }
 function finishToro(s,ticket,result){
@@ -74,7 +74,7 @@ function finishToro(s,ticket,result){
  if(result!=='ally')return 0;
  const points=guildCredit(s,'toro');
  s.stats.toroWins=(s.stats.toroWins||0)+1;
- s.gold+=5;return points;
+ bankReward(s,'toro',5);return points;
 }
 function golemTicket(players,s,now=Date.now()){
  guildCheck(s.guild,'Dołącz do gildii, aby wyzwać Golema.');
@@ -86,7 +86,7 @@ function golemTicket(players,s,now=Date.now()){
 function finishGolem(s,ticket,result,now=Date.now()){
  guildCheck(s.guild&&ticket.guild===s.guild.id&&ticket.member===s.guild.member&&!(s.golemUntil>now),'Wyprawa wygasła.');
  if(result!=='ally')return;
- s.gold+=2;s.guild.score+=2;
+ bankReward(s,'golem',2);s.guild.score+=2;
  s.stats.golemWins=(s.stats.golemWins||0)+1;
  s.golemUntil=now+86400000;
 }
@@ -117,7 +117,7 @@ function guildIncome(players,a,now){
  if(!s.guild||now<(s.guildPayoutAt||0))return false;
  const {income,xevik}=hallInfo(guildList(players,s.guild.id));
  if(!income)return false;
- s.gold+=income;s.items.xevik+=xevik;
+ bankReward(s,'guild',income,xevik);
  s.guildPayoutAt=now+86400000;
  return true;
 }

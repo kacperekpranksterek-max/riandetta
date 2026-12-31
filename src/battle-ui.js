@@ -217,11 +217,10 @@ function checkEnd() {
       const firstClear = !progress.cleared[trait].includes(num);
       if (firstClear) {
         progress.cleared[trait].push(num);
-        progress.gold += campaignGold(num);
-        if(num===20)progress.items.xevik++;
-        rewHtml += `<div>+${campaignGold(num)} 🪙 złota ${num===20?"i 1 Xevik ":""}(pierwsze przejście)</div>`;
+        bankReward(progress,'campaign',campaignGold(num),+(num===20));
+        rewHtml += `<div>+${campaignGold(num)} 🪙 złota ${num===20?"i 1 Xevik ":""}· odbierz w Skarbcu</div>`;
       } else {
-        rewHtml += `<div style="color:var(--muted); font-size:0.78rem;">Poziom już wcześniej ukończony (Złoto odebrane).</div>`;
+        rewHtml += `<div style="color:var(--muted); font-size:0.78rem;">Poziom już wcześniej ukończony.</div>`;
       }
       if (stageObj.unlockHero && !progress.owned.includes(stageObj.unlockHero)) {
         progress.owned.push(stageObj.unlockHero);
@@ -235,10 +234,10 @@ function checkEnd() {
       const firstClear = !progress.fireCleared.includes(num);
       if (firstClear) {
         progress.fireCleared.push(num);
-        progress.gold += 2;
-        rewHtml += `<div>+2 🪙 złota (pierwsze przejście)</div>`;
+        bankReward(progress,'fire',2);
+        rewHtml += `<div>+2 🪙 złota · odbierz w Skarbcu</div>`;
       } else {
-        rewHtml += `<div style="color:var(--muted); font-size:0.78rem;">Poziom już wcześniej ukończony (Złoto odebrane).</div>`;
+        rewHtml += `<div style="color:var(--muted); font-size:0.78rem;">Poziom już wcześniej ukończony.</div>`;
       }
       if (stageObj.unlockHero && !progress.owned.includes(stageObj.unlockHero)) {
         progress.owned.push(stageObj.unlockHero);
@@ -258,10 +257,10 @@ function checkEnd() {
       rewHtml=fresh?'Scorpio dołącza do kolekcji. Osiągnięcie Pentamag 1 czeka na odbiór.':'Próba ukończona.';
     } else if (currentBattleMode === "golem" && progress) {
       if(!onlineSession){finishGolem(saveData,battle.ticket,battle.result);writeSave();}
-      rewHtml=won?'Golem pokonany · +2 złota i +2 punkty rozwoju gildii.':'Możesz od razu spróbować ponownie.';
+      rewHtml=won?'Golem pokonany · 2 złota w Skarbcu i +2 punkty rozwoju gildii.':'Możesz od razu spróbować ponownie.';
     } else if (currentBattleMode === "toro" && progress) {
       if(!onlineSession&&!late){finishToro(saveData,battle.ticket,battle.result);writeSave();}
-      rewHtml=won?'Horda rozbita · +5 złota i wykonane zadanie gildii.':'Możesz ponownie wyzwać Hordę Toro.';
+      rewHtml=won?'Horda rozbita · 5 złota w Skarbcu i wykonane zadanie gildii.':'Możesz ponownie wyzwać Hordę Toro.';
     } else if (currentBattleMode === "boss" && progress) {
       const totalDmg = battle.bossDamage;
       if(late||trial)rewHtml=late?"Okres rozliczenia zakończony.":"Próba testowa bez zapisu.";

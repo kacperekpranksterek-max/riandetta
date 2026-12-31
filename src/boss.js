@@ -76,14 +76,14 @@ function renderBossStatus() {
   if (!saveData) return;
   if(!onlineSession)localSeasons();
   const season=saveData.season;
-  document.getElementById('radiInfo').textContent='Najlepsza próba tygodnia · '+season.best+' DMG · '+Math.floor(season.best/500)+' złota. Co pełne 500 DMG otrzymasz 1 złoto w poniedziałek o 23:59 w Warszawie.';
+  document.getElementById('radiInfo').textContent='Najlepsza próba tygodnia · '+season.best+' DMG · '+Math.floor(season.best/500)+' złota. Co pełne 500 DMG w Skarbcu pojawi się 1 złoto w poniedziałek o 00:00 w Warszawie.';
   ensureAchievementsData();
   const best = (saveData.stats && saveData.stats.bestBossDmg) || 0;
   document.getElementById("bossRecordBadge").textContent = `Rekord: ${best} DMG`;
   const avail = canPlayBossToday();
   document.getElementById("bossStatusText").textContent = saveData.bossUnlimitedByTest
     ? "🔑 Tryb Testowy: nielimitowane podejścia aktywne!"
-    : 'Pozostałe próby dzisiaj · '+radiLeft(saveData,getTodayKey())+' / 2 · odnowienie o 23:59';
+    : 'Pozostałe próby dzisiaj · '+radiLeft(saveData,getTodayKey())+' / 2 · odnowienie o 00:00';
   document.getElementById("btnStartBoss").disabled = !avail || bossTeamPick.length === 0;
 
 }

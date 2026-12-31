@@ -185,7 +185,7 @@ function openAchievementsModal() {
   if (!saveData) return;
   ensureAchievementsData();
   const doneCount = saveData.claimedAch.length;
-  document.getElementById("achSummaryText").textContent = `Odebrane ${doneCount} / ${ACHIEVEMENTS.length} · Seria logowań ${saveData.stats.loginStreak||0} dni · Rekord ${saveData.stats.bestLoginStreak||0} dni · Nowy dzień o 23:59 (Warszawa)`;
+  document.getElementById("achSummaryText").textContent = `Odebrane ${doneCount} / ${ACHIEVEMENTS.length} · Seria logowań ${saveData.stats.loginStreak||0} dni · Rekord ${saveData.stats.bestLoginStreak||0} dni · Nowy dzień o 00:00 (Warszawa)`;
 
   const claimable=a=>!saveData.claimedAch.includes(a.id)&&a.getVal()>=a.target;
   const ordered=[...ACHIEVEMENTS].sort((a,b)=>Number(claimable(b))-Number(claimable(a)));

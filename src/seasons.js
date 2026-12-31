@@ -1,9 +1,9 @@
-// The interval labelled Tuesday begins at 23:59 on Monday in Warsaw.
+// Warsaw calendar days, including 23- and 25-hour days. The week starts Monday.
 const warsawDate=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Warsaw',year:'numeric',month:'2-digit',day:'2-digit'});
 function periods(now=Date.now()){
- const day=warsawDate.format(new Date(now+60000));
+ const day=warsawDate.format(new Date(now));
  const d=new Date(day+'T00:00:00Z');
- d.setUTCDate(d.getUTCDate()-(d.getUTCDay()+5)%7);
+ d.setUTCDate(d.getUTCDate()-(d.getUTCDay()+6)%7);
  return {day,week:d.toISOString().slice(0,10)};
 }
 function dailyPrize(rank){
@@ -27,13 +27,19 @@ function resetPeriods(players,now){
   if(old?.day>=next.day)continue;
   const rank=ranked.indexOf(a)+1;
   const arena=old?.completed?dailyPrize(rank):0;
-  const reset=!!old&&old.week!==next.week;
+  // Earlier saves used Tuesday week labels. Derive the old Monday from the last active day.
+  const reset=!!old&&periods(Date.parse(old.day+'T12:00:00Z')).week!==next.week;
   const radi=reset?Math.floor(old.best/500):0;
   if(old){
    if(rank===1&&a.elo>=1111)s.stats.champion1111=1;
    s.lastArena={day:old.day,rank,elo:a.elo,gold:arena};
    if(reset)s.lastRadi={week:old.week,best:old.best,gold:radi};
-   s.gold+=arena+radi;
+   s.arenaAccrued=(s.arenaAccrued||0)+arena;
+   if(reset){
+    bankReward(s,'arena',s.arenaAccrued);
+    bankReward(s,'radi',radi);
+    s.arenaAccrued=0;
+   }
    if(reset)a.elo=1000;
   }
   s.season={...next,hits:{},used:0,completed:0,best:reset?0:old?.best||0};
@@ -81,7 +87,7 @@ function recordRadi(s,damage){
 }
 function seasonText(s){
  const x=s.season;
- return 'Ataki '+(10-x.used)+'/10 · rozliczenie '+x.day+' o 23:59 (Warszawa). Co najmniej 1 zakończony atak. Miejsca 1 / 2 / 3 / 4–10 / 11–20 dają 20 / 15 / 12 / 10 / 8 złota. W poniedziałek po nagrodach ELO wraca do 1000.';
+ return 'Ataki '+(10-x.used)+'/10 · punkty i próby odnawiają się o 00:00 (Warszawa). Co najmniej 1 zakończony atak. Miejsca 1 / 2 / 3 / 4–10 / 11–20 dają 20 / 15 / 12 / 10 / 8 złota. Dzienne nagrody trafiają do Skarbca w poniedziałek o 00:00. ELO wraca wtedy do 1000.';
 }
 function localSeasons(action){
  const accounts=getAccounts(),players=Object.entries(accounts).map(([id,e])=>localPlayer(id,e));
@@ -158,4 +164,37 @@ function openChest(s,roll){
  s.lastPrize=index;
  if(prize.kind==='gold')s.gold+=prize.qty;
  else s.items[prize.kind]+=prize.qty;
+}
+
+// Accumulate rather than expiring unpaid rewards. The caller never specifies a payout.
+const TREASURY_SOURCES={arena:'Arena',radi:'Troll Radi',guild:'Dochód gildii',toro:'Horda Toro',golem:'Golem',campaign:'Drzewka kampanii',fire:'Riandetta w ogniu'};
+function bankReward(s,key,gold,xevik=0){
+ if(!gold&&!xevik)return;
+ const row=((s.treasury??={})[key]??={gold:0,xevik:0,count:0});
+ row.gold+=gold;row.xevik+=xevik;row.count++;
+}
+function availableRewards(s,now){
+ const list=Object.entries(TREASURY_SOURCES).flatMap(([key,title])=>s.treasury?.[key]?[{key,title,...s.treasury[key]}]:[]);
+ function add(key,title,r){
+  list.push({key,title,gold:r.type==='gold'?r.amt:0,xevik:r.type==='gold'?(r.xevik||0):r.amt,extra:key.startsWith('ach:frame_')?'Ramka':''});
+ }
+ if(now-s.calendar.lastClaimTs>=DAY_MS){
+  const i=s.calendar.claimedCount%7;
+  add('daily','Kalendarz · dzień '+(i+1),CAL_REWARDS[i]);
+ }
+ for(const a of ACHIEVEMENTS)if(!s.claimedAch.includes(a.id)&&a.getVal(s)>=a.target)add('ach:'+a.id,a.title,a.reward);
+ return list;
+}
+function claimTreasury(s,key,now){
+ const list=availableRewards(s,now).filter(r=>key==='all'||r.key===key);
+ if(!list.length)throw Error('Brak nagrody do odebrania.');
+ for(const row of list){
+  if(row.key==='daily'){
+   s.calendar.lastClaimTs=now;
+   s.calendar.claimedCount=s.calendar.claimedCount%7+1;
+  }else if(row.key.startsWith('ach:'))s.claimedAch.push(row.key.slice(4));
+  else delete s.treasury[row.key];
+  s.gold+=row.gold;s.items.xevik+=row.xevik;
+ }
+ return list;
 }

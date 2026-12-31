@@ -4,6 +4,7 @@ let onlineSession=null, pending=Promise.resolve();
 // The browser timer only requests data. The server decides the current period.
 function refreshSeasonScreen(){
   if(!currentUser||document.hidden||(onlineSession&&!navigator.onLine))return;
+  if(document.getElementById('collectionScreen').classList.contains('active')&&!document.getElementById('treasuryPane').hidden)refreshTreasury();
   if(document.getElementById('arenaScreen').classList.contains('active'))loadArenaData();
   if(document.getElementById('bossScreen').classList.contains('active'))renderBossScreen();
 }
@@ -29,8 +30,8 @@ async function refreshAccess(session){
   session.token=next.access_token;session.refresh=next.refresh_token;
   session.expires=Date.now()+next.expires_in*1000;rememberSession();
 }
-const retryReads=new Set(['signin','me','receipt','arena','boss','guildView','archive','replay','arenaInsights']);
-const confirmedOrders=new Set(['history','supply','rename','chestBuy','chestOpen','guild','forge']);
+const retryReads=new Set(['signin','me','receipt','arena','boss','guildView','archive','replay','arenaInsights','treasury']);
+const confirmedOrders=new Set(['history','supply','rename','chestBuy','chestOpen','guild','forge','collect']);
 function connectionFailure(error){
   return error.network===true||error.name==='TimeoutError'||(error.status>=500&&error.status<=504);
 }

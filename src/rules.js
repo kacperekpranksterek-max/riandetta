@@ -65,6 +65,9 @@ function normalizeSave(input) {
   const trees=Object.keys(TREE_HEROES);
   const byTree=fn=>Object.fromEntries(trees.map(t=>[t,fn(t)]));
   s.gold=count(s.gold);
+  s.arenaAccrued=count(s.arenaAccrued);
+  s.treasury=Object.fromEntries(Object.entries(obj(s.treasury)).flatMap(([k,r])=>
+    Object.hasOwn(TREASURY_SOURCES,k)&&(count(r?.gold)||count(r?.xevik))?[[k,{gold:count(r.gold),xevik:count(r.xevik),count:count(r.count)||1}]]:[]));
   if(!s.createdDay&&s.season?.day)s.createdDay=[s.lastLoginDay,s.lastArena?.day,s.season.day].filter(Boolean).sort()[0];
   if(s.lastArena?.rank===1&&s.lastArena.elo>=1111||s.claimedAch?.includes?.('frame_champion'))s.stats={...s.stats,champion1111:1};
   if(s.guild||s.guildDay)s.stats={...s.stats,guildJoined:1};

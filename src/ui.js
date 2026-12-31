@@ -58,6 +58,7 @@ function updateTopBar() {
   document.getElementById('navShop').classList.toggle('daily-ready',chestPrice(saveData,getTodayKey())===1);
   updateCalendarDot();
   updateAchDot();
+  drawTreasury();
 }
 // === NAWIGACJA ===
 let currentBattleMode = "campaign";
@@ -117,7 +118,7 @@ function showScreen(id) {
   if (id === "bossScreen") renderBossScreen();
   if (id === "arenaScreen") renderArenaScreen();
   if (id === "pvpLiveScreen") renderPvpLiveScreen();
-  if (id === "collectionScreen") collectionTab(!document.getElementById('itemsPane').hidden);
+  if (id === "collectionScreen") collectionTab(!document.getElementById('treasuryPane').hidden?'treasury':!document.getElementById('itemsPane').hidden);
   if (id === "shopScreen"){renderShop();refreshChestPrice();}
   if (id === "setupScreen") { renderSetup(); renderAdminUsers(); updateTestBossBtn(); renderTestXevikPanel(); }
 }

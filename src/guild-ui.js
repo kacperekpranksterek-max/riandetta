@@ -89,10 +89,10 @@ function drawGuild(panel,v){
  }).join('')||'<p>Załóż pierwszą gildię.</p>'}</div></article>`;
  const levels=`<details class="guild-help"><summary aria-label="Poziomy i bonusy gildii">?</summary><div>
  <strong>Poziomy gildii</strong><p>I · ${GUILD_THRESHOLDS[0]} pkt · dostęp do Hordy Toro</p><p>II · ${GUILD_THRESHOLDS[1]} pkt · 1 złoto</p><p>III · ${GUILD_THRESHOLDS[2]} pkt · 2 złota i dostęp do Golema</p><p>IV · ${GUILD_THRESHOLDS[3]} pkt · 2 złota i 1 Xevik</p>
- <small>Progi są łączne. Wypłata dla każdego członka co 24 godziny po wejściu do gry lub gildii.</small></div></details>`;
+ <small>Progi są łączne. Nagroda trafia do Skarbca co 24 godziny po wejściu do gry, gildii lub Skarbca.</small></div></details>`;
  const header=`<div class="hall-head">${crest(h?.style)}<div><small>${h?'GILDIA · POZIOM '+h.level:'BRACTWA RIANDETTY'}</small><h2>${h?esc(h.name):'Gildie'}</h2>
  ${h?`${h.next?`<progress value="${h.score-h.floor}" max="${h.next-h.floor}"></progress>`:'<b>Maksymalny poziom</b>'}<p>${h.score}${h.next?' / '+h.next:''} pkt · ${h.size}/20 graczy</p>
- ${h.income&&v.payoutAt?'<p>Następna wypłata · '+new Date(v.payoutAt).toLocaleString('pl-PL',{dateStyle:'short',timeStyle:'short'})+'</p>':''}
+ ${h.income&&v.payoutAt?'<p>Następna nagroda w Skarbcu · '+new Date(v.payoutAt).toLocaleString('pl-PL',{dateStyle:'short',timeStyle:'short'})+'</p>':''}
  <p>${esc(h.description)}</p>${v.mine?`<textarea maxlength="300" id="guildDescription" aria-label="Opis gildii" placeholder="Opis gildii">${esc(h.description)}</textarea>${button('description','Zapisz opis')}`:''}`:'<p>Wspólny herb, technologia i pięć punktów dziennie z zadań. Od III poziomu każdy gracz może zdobyć 2 dodatkowe punkty za Golema.</p>'}
  </div><button class="btn-sm" onclick="refreshGuild()">Odśwież</button>${levels}</div>`;
  const info=onlineSession?'Zapraszaj graczy z tego serwera.':'Tryb lokalny łączy konta z tej samej przeglądarki.';
@@ -110,7 +110,7 @@ function drawGuild(panel,v){
  ${['Rozegraj bitwę na Arenie','Wesprzyj skarbiec','Zaatakuj Radiego','Pokonaj Hordę Toro','Premia za komplet zadań'].map((label,i)=>{
    const ok=i===4?full:done(GUILD_TASKS[i]);
    return '<div class="hall-row"><span>'+(ok?'✓':'◇')+' '+label+'</span>'+(ok?'<b>+1</b>':i===1?button('tribute','Wpłać 1 🪙',null,saveData.gold<1):(i===0||i===2)?'<button class="btn-sm" onclick="showScreen(\''+(i?'bossScreen':'arenaScreen')+'\')">Idź</button>':'')+'</div>';
- }).join('')}<small>Odnowienie o 23:59 czasu polskiego</small></article>
+ }).join('')}<small>Odnowienie o 00:00 czasu polskiego</small></article>
  ${crestControls(h,v.mine)}</div>
  <article class="table-tech"><small>TECHNOLOGIE · ${h.available} pkt do wydania</small><h3>Okrągły Stół</h3>
  <p>Wszyscy członkowie zadają o 1% więcej obrażeń na Arenie w ataku i obronie. Odblokowuje godło Krąg przysięgi. Zakup nie zmienia poziomu gildii.</p>
