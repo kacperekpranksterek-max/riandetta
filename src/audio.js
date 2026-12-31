@@ -23,7 +23,7 @@ const mageLines={
   [HEROES[59].name]:{ult:['ult-59','Za mną!']},
   [HEROES[58].name]:{ult:['ult-58','Przebudź się!']},
   [HEROES[24].name]:{ult:['ult-24','Ziemia pamięta.']},
-  [HEROES[67].name]:{ult:['ult-67','Nie ma was!']},
+  [HEROES[67].name]:{ult:['ult-67','Nie muszę Cię widzieć!',25]},
   [HEROES[8].name]:{ult:['ult-8','Twój czas dobiegł końca.']},
   [HEROES[83].name]:{ult:['ult-83','Dobrze widzi się tylko sercem.']},
   [HEROES[75].name]:{ult:['ult-75','Już po was!']},
@@ -33,7 +33,7 @@ const mageLines={
   [HEROES[50].name]:{ult:['ult-50','Za Wami!']},
   [HEROES[91].name]:{ult:['ult-91','Światło was ocali.']},
   Hector:{entry:['wejscie','Spokojnie. Jestem z wami.'],special:['tarcza','Za moją tarczą!'],ult:['pieczec','Oto Pięć Pieczęci!']},
-  Scorpio:{entry:['wejscie','Strach już tu jest!'],special:['cien','Niech pochłonie was cień!'],ult:['smok','Smoku, przybądź natychmiast!']}
+  Scorpio:{entry:['wejscie','Strach już tu jest!'],special:['cien','Niech pochłonie was cień!',22],ult:['smok','Smoku, przybądź natychmiast!']}
 };
 function stopMageVoice(){
   if(!mageVoice)return;
@@ -45,14 +45,14 @@ function playMageVoice(hero,type,speed=1,host=document.body){
   const priority={entry:1,special:2,ult:3}[type];
   if(mageVoice&&(priority<mageVoice.priority||priority===mageVoice.priority&&type!=='ult'))return;
   stopMageVoice();
-  const clip=new Audio('sfx/'+(line[0].startsWith('ult-')?line[0]:hero.name.toLowerCase()+'-'+line[0])+'.wav'+(line[0]==='cien'?'?v=22':''));
+  const clip=new Audio('sfx/'+(line[0].startsWith('ult-')?line[0]:hero.name.toLowerCase()+'-'+line[0])+'.wav'+(line[2]?'?v='+line[2]:''));
   const caption=document.createElement('span');
   caption.className='mage-line '+hero.name;
   caption.textContent=hero.name+'  ·  '+line[1];
   host.append(caption);
   mageVoice={clip,priority,caption};
   clip.volume=mix.master*mix.combat/10000;
-  clip.preservesPitch=true;clip.playbackRate=1+(speed-1)*.07;
+  clip.preservesPitch=true;clip.playbackRate=line[0]==='ult-67'?1:1+(speed-1)*.07;
   const finish=()=>{if(mageVoice?.clip===clip)stopMageVoice();};
   clip.onended=clip.onerror=finish;
   clip.play().catch(finish);
