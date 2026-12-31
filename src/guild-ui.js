@@ -61,7 +61,7 @@ async function guildDo(action,i){
    if(action==='role')p.role=+document.getElementById('role-'+i).value;
    if(action==='kick'&&!confirm('Usunąć gracza '+m.name+' z gildii?'))return;
  }
- if(action==='table'&&!confirm('Wydać 50 punktów rozwoju na Okrągły Stół? Poziom gildii pozostanie bez zmian.'))return;
+ if(action==='table'&&!confirm('Wydać '+TABLE_PRICE+' punktów rozwoju na Okrągły Stół? Poziom gildii pozostanie bez zmian.'))return;
  if(action==='crystal'&&!confirm('Odblokować godło Serce Godbergu za 1 własny Klejnot z Godbergu?'))return;
  if(action==='color'){
   p.color=i;
@@ -93,7 +93,7 @@ function drawGuild(panel,v){
  const header=`<div class="hall-head">${crest(h?.style)}<div><small>${h?'GILDIA · POZIOM '+h.level:'BRACTWA RIANDETTY'}</small><h2>${h?esc(h.name):'Gildie'}</h2>
  ${h?`${h.next?`<progress value="${h.score-h.floor}" max="${h.next-h.floor}"></progress>`:'<b>Maksymalny poziom</b>'}<p>${h.score}${h.next?' / '+h.next:''} pkt · ${h.size}/20 graczy</p>
  ${h.income&&v.payoutAt?'<p>Następna wypłata · '+new Date(v.payoutAt).toLocaleString('pl-PL',{dateStyle:'short',timeStyle:'short'})+'</p>':''}
- <p>${esc(h.description)}</p>${v.mine?`<textarea maxlength="300" id="guildDescription" aria-label="Opis gildii" placeholder="Opis gildii">${esc(h.description)}</textarea>${button('description','Zapisz opis')}`:''}`:'<p>Wspólny herb, technologia i pięć punktów dziennie z zadań. Od III poziomu każdy gracz może zdobyć dodatkowy punkt za Golema.</p>'}
+ <p>${esc(h.description)}</p>${v.mine?`<textarea maxlength="300" id="guildDescription" aria-label="Opis gildii" placeholder="Opis gildii">${esc(h.description)}</textarea>${button('description','Zapisz opis')}`:''}`:'<p>Wspólny herb, technologia i pięć punktów dziennie z zadań. Od III poziomu każdy gracz może zdobyć 2 dodatkowe punkty za Golema.</p>'}
  </div><button class="btn-sm" onclick="refreshGuild()">Odśwież</button>${levels}</div>`;
  const info=onlineSession?'Zapraszaj graczy z tego serwera.':'Tryb lokalny łączy konta z tej samej przeglądarki.';
  if(!h){
@@ -114,11 +114,11 @@ function drawGuild(panel,v){
  ${crestControls(h,v.mine)}</div>
  <article class="table-tech"><small>TECHNOLOGIE · ${h.available} pkt do wydania</small><h3>Okrągły Stół</h3>
  <p>Wszyscy członkowie zadają o 1% więcej obrażeń na Arenie w ataku i obronie. Odblokowuje godło Krąg przysięgi. Zakup nie zmienia poziomu gildii.</p>
- ${h.roundTable?'<strong>✦ Technologia aktywna</strong>':v.rank>=3?button('table','Opracuj · 50 pkt',null,h.available<50):'<small>Koszt 50 pkt · decyduje lider lub zastępca</small>'}</article>
+ ${h.roundTable?'<strong>✦ Technologia aktywna</strong>':v.rank>=3?button('table','Opracuj · '+TABLE_PRICE+' pkt',null,h.available<TABLE_PRICE):'<small>Koszt ${TABLE_PRICE} pkt · decyduje lider lub zastępca</small>'}</article>
  <article class="toro"><img src="img/horda-toro.png" alt="Horda Toro"><div><small>CODZIENNA WYPRAWA · 5 ZŁOTA</small>
  <h2>Horda Toro</h2><b>10 000 HP &nbsp; 222 ATK &nbsp; 300 INIT</b><p>Atak podstawowy wywołuje krwawienie. Specjalny zadaje 200 nieuchronnych obrażeń każdemu bohaterowi. Horda odzyskuje 5% zadanych obrażeń. Walczysz bez limitu ruchów na bohatera. Po porażce możesz spróbować ponownie.</p>
  ${done('toro')?'<strong>Wyprawa zakończona · nagroda odebrana</strong>':''}</div></article>
- <article class="toro golem"><img src="img/golem.jpg" alt="Golem wśród mokradeł"><div><small>WYPRAWA III · 2 ZŁOTA · +1 PKT ROZWOJU</small>
+ <article class="toro golem"><img src="img/golem.jpg" alt="Golem wśród mokradeł"><div><small>WYPRAWA III · 2 ZŁOTA · +2 PKT ROZWOJU</small>
  <h2>Golem</h2><b>15 000 HP · ${GOLEM.atk} ATK · ${GOLEM.init} INIT</b>
  <p>Kamienny młot ogłusza na 1 turę. Połowa siły ciosu ignoruje DEF. Ziemie Zakazane, Łowcy i Paladyni zadają Golemowi o 20% więcej obrażeń.</p>
  <strong>${h.level<3?'Wymagany poziom III · 50 pkt':golemReady?'Odnowienie 24 h od zwycięstwa. Po porażce możesz spróbować od razu.':'Powrót · '+new Date(saveData.golemUntil).toLocaleString('pl-PL')}</strong></div></article>

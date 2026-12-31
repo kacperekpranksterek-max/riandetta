@@ -322,8 +322,8 @@ class Battle {
     const violet=u.passive==='violet'&&t.curse;
     if(violet)dmg*=1.12;
     if(u.passive==='silentArrow'&&u.stealth){
-      dmg*=1.15;
-      if(!u.silentUsed){u.silentUsed=true;this.shiftMeter(u,20);}
+      dmg*=1+u.arrowBonus/100;
+      if(!u.silentUsed){u.silentUsed=true;this.shiftMeter(u,u.arrowTempo);}
     }
     if(u.passive==='trap'&&t.slow&&t.trapTurn!==this.turn){this.shiftMeter(t,-8);t.trapTurn=this.turn;}
     if(u.passive==='axeWall'&&bleed&&u.axeTurn!==this.turn){

@@ -45,6 +45,7 @@ function guildSuccession(players,now,dirty){
    dirty.add(leader);dirty.add(next);
  }
 }
+const TABLE_PRICE=200;
 const GUILD_TASKS=['arena','tribute','radi','toro'];
 function guildCheck(value,message){
  if(!value)throw Error(message||'Nie można wykonać tej czynności gildii.');
@@ -85,7 +86,7 @@ function golemTicket(players,s,now=Date.now()){
 function finishGolem(s,ticket,result,now=Date.now()){
  guildCheck(s.guild&&ticket.guild===s.guild.id&&ticket.member===s.guild.member&&!(s.golemUntil>now),'Wyprawa wygasła.');
  if(result!=='ally')return;
- s.gold+=2;s.guild.score++;
+ s.gold+=2;s.guild.score+=2;
  s.stats.golemWins=(s.stats.golemWins||0)+1;
  s.golemUntil=now+86400000;
 }
@@ -106,7 +107,7 @@ function hallInfo(members){
  let level=1;
  while(level<GUILD_THRESHOLDS.length&&score>=GUILD_THRESHOLDS[level])level++;
  return {id,name:hall.name,style:hall.style,leader:visibleNick(leader),size:members.length,score,level,
-  roundTable:!!hall.roundTable,available:Math.max(0,score-(hall.roundTable?50:0)),crystal:!!hall.crystal,
+  roundTable:!!hall.roundTable,available:Math.max(0,score-(hall.roundTable?(hall.tablePaid??50):0)),crystal:!!hall.crystal,
   roster:members.map(p=>({name:visibleNick(p),role:GUILD_ROLES[guildRank(p.save.guild)],web:webScore(p.save)})).sort((a,b)=>b.web-a.web),
   description:hall.description||'',colors:hall.colors||[],web:members.reduce((n,a)=>n+webScore(a.save),0),
   floor:GUILD_THRESHOLDS[level-1],next:GUILD_THRESHOLDS[level]??null,income:Math.min(2,level-1),xevik:level===4?1:0};
@@ -220,8 +221,8 @@ function guildAction(players,a,p,dirty,uuid,now=Date.now()){
    guildCheck(rank>=2,'Wymagana ranga Marszałka lub wyższa.');
    if(p.action==='table'){
     guildCheck(rank>=3,'Technologie rozwija lider albo zastępca.');
-    guildCheck(!hall.roundTable&&hallInfo(members).available>=50,'Wymagane 50 niewydanych punktów.');
-    hall.roundTable=true;
+    guildCheck(!hall.roundTable&&hallInfo(members).available>=TABLE_PRICE,'Wymagane '+TABLE_PRICE+' niewydanych punktów.');
+    hall.roundTable=true;hall.tablePaid=TABLE_PRICE;
    }else if(p.action==='approve'||p.action==='reject'){
     const other=account(p.target);
     guildCheck(other&&!other.save.guild&&other.save.guildApplications?.includes(g.id),'Podanie jest już nieaktualne.');

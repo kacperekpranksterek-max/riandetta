@@ -47,7 +47,7 @@ async function submitAuth(){
     if(hostedUrl||el('onlineMode').checked) return await onlineLogin(user,pass,register);
     const old=getAccounts()[key];
     if(register && old)return fail('Ten login jest już zajęty.');
-    if(register && (!/^[\p{L}\p{N}_. -]{3,32}$/u.test(user) || Object.hasOwn(Object.prototype,key)))return fail('Użyj liter, cyfr, spacji, kropki, _ lub - (3–32 znaki).');
+    if(register && (!/^[\p{L}\p{N}_. -]{3,12}$/u.test(user) || Object.hasOwn(Object.prototype,key)))return fail('Użyj liter, cyfr, spacji, kropki, _ lub - (3–12 znaków).');
     if(!register && !old)return fail('Nieprawidłowy login lub hasło.');
     const salt=old?.salt || Array.from(crypto.getRandomValues(new Uint8Array(16)));
     const verifier=await localVerifier(pass,salt);

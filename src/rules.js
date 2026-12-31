@@ -82,6 +82,7 @@ function normalizeSave(input) {
   s.conclaveCleared=levels(s.conclaveCleared,10);
   s.circleCleared=levels(s.circleCleared,10);
   s.fireCleared=levels(s.fireCleared,40);
+  s.teamNames=Array.from({length:5},(_,i)=>cleanTeamName(s.teamNames?.[i]));
   s.savedTeams=Array.from({length:5},(_,i)=>names(s.savedTeams?.[i]));
   s.teamSlotsUnlocked=Math.min(5,Math.max(3,count(s.teamSlotsUnlocked)));
   s.xevikUpgrades=Object.fromEntries(names(Object.keys(obj(s.xevikUpgrades))).map(n=>[n,cleanPoints(s.xevikUpgrades[n])]));
@@ -101,4 +102,10 @@ function normalizeSave(input) {
   s.frame=canFrame(s,s.frame)?s.frame:"";
   s.uses=Object.fromEntries(names(Object.keys(obj(s.uses))).map(n=>[n,count(s.uses[n])]));
   return s;
+}
+
+function cleanTeamName(value){
+ if(typeof value!=='string')return '';
+ const name=value.normalize('NFKC').trim().replace(/\s+/gu,' ');
+ return /^[\p{L}\p{M}\p{N} _.'’+-]{1,20}$/u.test(name)?name:'';
 }

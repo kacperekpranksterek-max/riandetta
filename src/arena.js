@@ -124,7 +124,7 @@ async function loadArenaData(){
       </div>`).join("") : `<div style="font-size:0.8rem; color:var(--muted);">Brak dostępnych celów. Sprawdź limit prób i zapisz obronę.</div>`;
 
     lbEl.innerHTML = list.length ? `
-      <table class="boss-lb-table">
+      <table class="boss-lb-table arena-lb">
         <thead><tr><th>#</th><th>Gracz</th><th>ELO</th></tr></thead>
         <tbody>
           ${list.map((r, i) => `

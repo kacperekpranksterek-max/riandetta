@@ -3066,7 +3066,7 @@ const HORDA_TORO=Object.freeze({
 });
 
 const GOLEM=Object.freeze({
- ...TROLL_RADI,id:997,name:'Golem',hp:15000,atk:406,init:263,def:110,prc:0,crt:0,
+ ...TROLL_RADI,id:997,name:'Golem',hp:15000,atk:416,init:263,def:110,prc:0,crt:0,
  basic:Object.freeze({name:'Kamienny młot',mult:1,stun:100,trueShare:.5,
   desc:'100% ATK w jeden cel. Połowa siły ciosu ignoruje DEF. Trafienie ogłusza na 1 turę.'}),
  special:null,ult:null

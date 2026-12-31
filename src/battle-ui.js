@@ -258,7 +258,7 @@ function checkEnd() {
       rewHtml=fresh?'Scorpio dołącza do kolekcji. Osiągnięcie Pentamag 1 czeka na odbiór.':'Próba ukończona.';
     } else if (currentBattleMode === "golem" && progress) {
       if(!onlineSession){finishGolem(saveData,battle.ticket,battle.result);writeSave();}
-      rewHtml=won?'Golem pokonany · +2 złota i +1 punkt rozwoju gildii.':'Możesz od razu spróbować ponownie.';
+      rewHtml=won?'Golem pokonany · +2 złota i +2 punkty rozwoju gildii.':'Możesz od razu spróbować ponownie.';
     } else if (currentBattleMode === "toro" && progress) {
       if(!onlineSession&&!late){finishToro(saveData,battle.ticket,battle.result);writeSave();}
       rewHtml=won?'Horda rozbita · +5 złota i wykonane zadanie gildii.':'Możesz ponownie wyzwać Hordę Toro.';

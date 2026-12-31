@@ -122,8 +122,13 @@ function scheduleRoom(epoch,immediate=false){
     try{
       const data=await api("poll",{code:pvpRoomCode,version:roomVersion});
       if(epoch!==roomEpoch)return;
-      pollErrors=0;receiveRoom(data);
-      updatePvpLobbyUi();
+      const recovered=pollErrors>0;
+      pollErrors=0;
+      if(recovered&&data.version===roomVersion){
+        if(battle?.active)render();
+        else updatePvpLobbyUi();
+      }
+      receiveRoom(data);
     }catch(e){
       if(epoch!==roomEpoch)return;
       if(e.status===401||e.message==="Pokój niedostępny"){
@@ -146,7 +151,7 @@ window.addEventListener('online',reconnectRoom);
 document.addEventListener('visibilitychange',reconnectRoom);
 function receiveRoom(data){
   if(data.version>=roomVersion&&Number.isFinite(data.remaining))liveTurnEnd=performance.now()+data.remaining;
-  if(data.version<=roomVersion){if(battle?.active)render();return;}
+  if(data.version<=roomVersion)return;
   roomVersion=data.version;pvpRole=data.role;pvpRoomCode=data.code;
   pvpMyReady=data.ready;pvpPeerReady=data.peerReady;pvpPeerName=data.peer||"";
   updatePvpLobbyUi();

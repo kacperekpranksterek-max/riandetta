@@ -160,7 +160,7 @@ function buySupply(s,kind){
 function renameValue(input,names){
  if(typeof input!=='string')throw Error('Podaj prawidłowy nick.');
  const name=input.trim().normalize('NFKC');
- if(!/^[\p{L}\p{N}][\p{L}\p{N}_. -]{2,23}$/u.test(name)||name.includes('  '))throw Error('Nick musi zaczynać się literą lub cyfrą i mieć od 3 do 24 znaków.');
+ if(!/^[\p{L}\p{N}][\p{L}\p{N}_. -]{2,11}$/u.test(name)||name.includes('  '))throw Error('Nick musi zaczynać się literą lub cyfrą i mieć od 3 do 12 znaków.');
  if(names.some(n=>n.normalize('NFKC').toLowerCase()===name.toLowerCase()))throw Error('Nazwa jest już zajęta.');
  return name;
 }

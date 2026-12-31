@@ -9,9 +9,9 @@ second(26,'Po wygnaniu Scorpio zamieszkał z Rusticusem wśród orków i zgłęb
 second(16,'Pogodny młodzieniec, najlepszy przyjaciel Oxygena… Takim pamiętają go ci, którzy znali go, zanim znienawidził magów.','Mag lub Król po stronie wroga.',{enemy:['Mag','Król']},{stats:{hp:50}});
 second(59,'Najlepszy strateg orków niemal doskonale włada ludzką mową. Niejeden dowódca zdradził przy nim plany, biorąc go za bezmyślnego osiłka.','Vax Rurr, Vax Nembro lub Gigon w drużynie.',{allies:['Vax Rurr','Vax Nembro','Gigon']},{stats:{ls:.05}});
 second(58,'Dosiadając wielkiego orkowego ogara, patroluje Ziemie Zakazane w poszukiwaniu ziół wzmacniających jego moc.','Przeciw celowi już dotkniętemu Klątwą.',{},{gift:'hound',text:'+40% obrażeń trafienia i Trucizna na 1 rundę.'});
-second(24,'Kiedy Adamant kłóci się z Queborem, a zdarza się to często, drży cała stolica Godbergu.','Terra lub Quebor w drużynie.',{allies:['Terra','Quebor']},{stats:{def:40}});
+second(24,'Kiedy Adamant kłóci się z Queborem, a zdarza się to często, drży cała stolica Godbergu.','Terra lub Quebor w drużynie.',{allies:['Terra','Quebor']},{stats:{def:20}});
 second(67,'Pod lekkością kroków Avogarda kryje się ciało tak silne, że zniesie niejeden cios.','Azanellox, Matayas lub Hector w drużynie.',{allies:['Azanellox','Matayas','Hector']},{stats:{hp:100}});
-second(91,'Na progu świątyni Doriusu Celestin poprzysiągł, że jego miecz zerwie każdą więź z fałszywym bóstwem.','Elchanon lub Fineomir w drużynie.',{allies:['Elchanon','Fineomir']},rewrite('special','Miecz trafia losowego wroga za 200% ATK. Blokada uniemożliwia otrzymywanie wzmocnień i tarcz na 2 tury. Odnowienie 3 tury.',{name:'Cięcie przysięgi',mult:2,randomSingle:true,buffBlock:2,cd:3}));
+second(91,'Na progu świątyni Doriusu Celestin poprzysiągł, że jego miecz zerwie każdą więź z fałszywym bóstwem.','Elchanon lub Fineomir w drużynie.',{allies:['Elchanon','Fineomir']},rewrite('special','Miecz trafia losowego wroga za 150% ATK. Blokada uniemożliwia otrzymywanie wzmocnień i tarcz na 2 tury. Odnowienie 3 tury.',{name:'Cięcie przysięgi',mult:1.5,randomSingle:true,buffBlock:2,cd:3}));
 second(8,'Co świt na dziedzińcu swego dworku Gapison ćwiczy cięcia, aż każda spadająca z lipy kropla rozdzieli się na dwoje.','Zawsze.',{},rewrite('special','Flanka 160% ATK i Oznaczenie na 2 tury. Wcześniej oznaczony cel traci 15% paska tury.',{mult:1.6,flank:true,mark:100,drainMeter:15,tempoCondition:'mark'},{stats:{hp:20}}));
 second(83,'Kaladir uczy Dianę, że najwięcej istnień ocala się, zanim przeciwnik dobędzie broni.','Diana lub Atomus w drużynie.',{allies:['Diana','Atomus']},{gift:'wisdom',text:'Na początku pierwszej tury blokuje Ultimate na 1 turę wrogowi z największą liczbą aktualnych HP.'});
 second(75,'Gdy Olaf rąbie drewno po przegranym pojedynku, kuźnie Godbergu mają opał na całą zimę.','Krytyk 7/7.',{points:{crt:7}},rewrite('ult','250% ATK, kradzież życia 10%. Krwawiący cel daje +20% ATK i +15% INIT na 2 tury. Przy krytyku 20% obrażeń jest nieuchronne. Odnowienie 5 tur.',{mult:2.5,ls:.10,bleedBuff:true,critTrue:true,cd:5}));
@@ -101,8 +101,9 @@ for(const row of `
 90 def Goszel szkoli strażników Nobliusu w walce na wąskich schodach.
 `.trim().split('\n')){
   const [id,key,...lore]=row.split(' ');
-  const value=+id===68?50:+id===0?12:{atk:12,hp:60,init:8,def:18,evd:.035,crt:.05,prc:.065}[key];
-  second(+id,lore.join(' '),'Zawsze.',{},value?{stats:{[key]:value}}:{opening:{target:key==='ward'?'self':'weakest',flat:[30,52].includes(+id)?85:65}});
+  const value=({0:12,4:.12,5:55,10:30,29:90,46:15,51:80,68:100,71:32,88:16})[id]??{atk:12,hp:60,init:8,def:18,evd:.035,crt:.05,prc:.065}[key];
+  const extraStats=+id===5?{init:-8}:+id===71?{hp:35}:+id===68?{init:22}:{};
+  second(+id,lore.join(' '),'Zawsze.',{},value?{stats:{[key]:value,...extraStats}}:{opening:{target:key==='ward'?'self':'weakest',flat:+id===70?135:[30,52,86].includes(+id)?85:65}});
 }
 // Upgrade the full move, preserving its original cooldown, targeting and description.
 function improve(id,slot,patch,benefit){

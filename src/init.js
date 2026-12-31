@@ -41,7 +41,7 @@ function onlineHint(){
  user.placeholder='Nick lub e-mail';
  document.getElementById('authPass').autocomplete=reg?'new-password':'current-password';
  document.getElementById('accountHint').textContent=!reg?'Użyj nicku z rejestracji lub adresu e-mail.':user.value.includes('@')?
-  'Potwierdź adres e-mail przed pierwszym logowaniem.':'Nick jest publiczny. Zapisz hasło (min. 8 znaków). Konta na nick nie odzyskasz e-mailem.';
+  'Potwierdź adres e-mail przed pierwszym logowaniem.':'Nick ma 3–12 znaków i jest publiczny. Zapisz hasło (min. 8 znaków). Konta na nick nie odzyskasz e-mailem.';
  if(reg)document.getElementById('accountHint').textContent+=' Limit 4 kont gry na adres IP.';
 }
 function switchAccountMode(){

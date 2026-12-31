@@ -29,7 +29,7 @@ async function refreshAccess(session){
   session.token=next.access_token;session.refresh=next.refresh_token;
   session.expires=Date.now()+next.expires_in*1000;rememberSession();
 }
-const retryReads=new Set(['signin','me','receipt','arena','boss','guildView','archive','replay']);
+const retryReads=new Set(['signin','me','receipt','arena','boss','guildView','archive','replay','arenaInsights']);
 const confirmedOrders=new Set(['history','supply','rename','chestBuy','chestOpen','guild','forge']);
 function connectionFailure(error){
   return error.network===true||error.name==='TimeoutError'||(error.status>=500&&error.status<=504);
@@ -86,7 +86,7 @@ async function onlineLogin(email,password,register){
   if(hostedUrl){
     const byNick=!email.includes('@');
     if(byNick){
-     const nick=loginNick(email);
+     const nick=loginNick(email,!register);
      email=await nickAddress(nick);
      if(register)await api('registerNick',{nick,password},null);
     }else if(email.toLowerCase().endsWith('.invalid'))throw Error('Podaj nick albo prawidłowy e-mail.');
@@ -121,8 +121,8 @@ function disconnectOnline(){
 function syncPreferences(cmd='prefs',params={}){
   const session=onlineSession;
   if(cmd==='prefs'){
-    const {activeTree,favorites,frame,avatarHero,avatarPos,activeTitle,campaignTeams,treeOrder,savedTeams,notifiedAch}=saveData;
-    params={prefs:structuredClone({activeTree,favorites,frame,avatarHero,avatarPos,activeTitle,campaignTeams,treeOrder,savedTeams,notifiedAch})};
+    const {activeTree,favorites,frame,avatarHero,avatarPos,activeTitle,campaignTeams,treeOrder,savedTeams,teamNames,notifiedAch}=saveData;
+    params={prefs:structuredClone({activeTree,favorites,frame,avatarHero,avatarPos,activeTitle,campaignTeams,treeOrder,savedTeams,teamNames,notifiedAch})};
   }
   updateTopBar();
   const task=pending.then(async()=>{
@@ -142,6 +142,13 @@ function syncPreferences(cmd='prefs',params={}){
 async function renderAdminUsers(){
   const sel=document.getElementById('adminUserSelect');
   const panel=sel.closest('.box');
+  const metrics=document.getElementById('arenaInsightPanel');
+  metrics.hidden=!onlineSession?.admin;
+  if(arenaDataForAdmin?.session!==onlineSession){
+    arenaDataForAdmin=null;metrics.open=false;
+    document.getElementById('insightList').replaceChildren();
+    document.getElementById('insightInfo').textContent='';
+  }
   panel.hidden=!!onlineSession&&!onlineSession.admin;
   if(panel.hidden)return;
   try{
@@ -223,3 +230,42 @@ window.addEventListener('online',()=>{
  if(onlineSession)refreshSeasonScreen();
 });
 showConnectionState();
+
+let arenaDataForAdmin=null;
+async function loadArenaInsights(){
+  const session=onlineSession;
+  if(!session?.admin)return;
+  const info=document.getElementById('insightInfo'),btn=document.querySelector('#arenaInsightPanel button');
+  if(btn.disabled)return;
+  btn.disabled=true;
+  info.textContent='Pobieranie wyników…';
+  try{
+    const metrics=await api('arenaInsights');
+    if(session!==onlineSession)return;
+    arenaDataForAdmin={session,metrics};
+    paintArenaInsights();
+  }catch(e){if(session===onlineSession)info.textContent=e.message;}
+  finally{btn.disabled=false;}
+}
+function paintArenaInsights(){
+  if(!onlineSession?.admin||arenaDataForAdmin?.session!==onlineSession)return;
+  const data=arenaDataForAdmin.metrics,kind=document.getElementById('insightKind');
+  const box=document.getElementById('insightList'),rows=data[kind.value];
+  document.getElementById('insightInfo').textContent='Wersja '+data.version+' · '+data.from+' – '+data.until+' · Ataki '+data.total;
+  box.replaceChildren();
+  if(!rows.length){
+    box.textContent=kind.value==='alerts'?'Brak wyników do sprawdzenia.':'Brak danych w tej kategorii.';
+    return;
+  }
+  const table=document.createElement('table');
+  for(const [i,t] of [null,...rows].entries()){
+    const row=table.insertRow();
+    const values=i?[t.name,t.n,t.w+' / '+t.d+' / '+t.l,t.rate.toLocaleString('pl-PL')+'%']:[kind.selectedOptions[0].textContent,'Walki','W / R / P','Wygrane'];
+    for(const value of values){
+      const cell=document.createElement(i?'td':'th');
+      cell.textContent=value;
+      row.append(cell);
+    }
+  }
+  box.append(table);
+}

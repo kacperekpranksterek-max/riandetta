@@ -9,6 +9,7 @@ function ensureSavedTeamsData() {
   if (!Array.isArray(saveData.savedTeams)) {
     saveData.savedTeams = [null, null, null, null, null];
   }
+  saveData.teamNames??=Array(5).fill('');
   while (saveData.savedTeams.length < 5) saveData.savedTeams.push(null);
 }
 
@@ -19,21 +20,20 @@ function renderSavedTeamsBar(mode) {
   const maxSlots = saveData.teamSlotsUnlocked;
   if (activeSavedSlot >= maxSlots) activeSavedSlot = 0;
 
-  let html = `<span style="color:var(--muted); font-weight:700;">Sloty:</span>`;
-  for (let i = 0; i < 5; i++) {
-    const unlocked = i < maxSlots;
-    const hasTeam = Array.isArray(saveData.savedTeams[i]) && saveData.savedTeams[i].length > 0;
-    const isAct = i === activeSavedSlot;
-    if (unlocked) {
-      html += `<button class="st-slot-btn ${hasTeam ? 'has-team' : ''} ${isAct ? 'active' : ''}" onclick="selectSavedSlot('${mode}', ${i})" title="${hasTeam ? saveData.savedTeams[i].join(', ') : 'Pusty slot'}">${i + 1}${hasTeam ? '•' : ''}</button>`;
-    } else {
-      const price = i === 3 ? 40 : 50;
-      html += `<button class="st-slot-btn locked" onclick="alert('Slot #${i + 1} możesz odblokować w Sklepie za ${price} 🪙 Złota.')" title="Odblokuj w Sklepie (${price} 🪙)">🔒${i + 1}</button>`;
-    }
+  let html='<div class="team-shelf">';
+  for(let i=0;i<5;i++){
+    const team=saveData.savedTeams[i]||[],unlocked=i<maxSlots,active=i===activeSavedSlot;
+    if(!unlocked)continue;
+    const label=escapeHtml(saveData.teamNames[i]||('Skład '+(i+1)));
+    html+=`<button class="st-slot-btn ${team.length?'has-team':''} ${active?'active':''}" aria-pressed="${active}" onclick="selectSavedSlot('${mode}',${i})" title="${team.join(', ')||'Pusty skład'}">
+      <b>${label}</b><span>${team.length?team.map(n=>thumbImgTag(n)).join(''):'Pusty'}</span></button>`;
   }
-  html += `<button class="st-save-btn" onclick="saveCurrentTeamToSlot('${mode}')">💾 Zapisz #${activeSavedSlot + 1}</button>`;
+  html+='</div>';
+  if(maxSlots<5)html+=`<button class="st-slot-btn locked" onclick="showScreen('shopScreen')">🔒 +1 miejsce · ${maxSlots===3?40:50} złota</button>`;
+  html+=`<button class="st-save-btn" onclick="saveCurrentTeamToSlot('${mode}')">Zapisz w #${activeSavedSlot+1}</button>
+    <button class="btn-sm team-rename" onclick="editTeamName('${mode}')">Zmień nazwę</button>`;
   if(mode==='pvp')html+='<small>Wczytaj zapisany skład przed zgłoszeniem gotowości.</small>';
-  if(mode==='arena')html+='<small>Wybierz numer, aby wczytać skład. Obrona jest zapisywana osobno.</small>';
+  if(mode==='arena')html+='<small>Kliknij skład, by go wczytać. Obrona jest zapisywana osobno.</small>';
   el.innerHTML = html;
 }
 
@@ -156,4 +156,39 @@ function renderCollection() {
   }).join("");
   const grid = document.getElementById("collectionGrid");
   if (grid.rendered !== markup) { grid.innerHTML = markup; grid.rendered = markup; }
+}
+
+function editTeamName(mode){
+ if(mode==='pvp'&&pvpMyReady)return;
+ const slot=activeSavedSlot,owner=currentUser;
+ if(slot<0||slot>=saveData.teamSlotsUnlocked)return;
+ const dialog=document.createElement('dialog');
+ dialog.className='team-editor';
+ dialog.innerHTML=`<form><h3>Nazwa składu #${slot+1}</h3>
+   <label>Do 20 znaków<input type="text" maxlength="20" placeholder="Skład ${slot+1}" autocomplete="off"></label>
+   <p role="status">Pozostaw puste pole, aby przywrócić domyślną nazwę.</p>
+   <button type="button" class="btn-sm">Anuluj</button> <button type="submit" class="btn-gold">Zapisz nazwę</button></form>`;
+ const field=dialog.querySelector('input'),note=dialog.querySelector('p');
+ field.value=saveData.teamNames[slot];
+ dialog.querySelector('button').onclick=()=>dialog.close();
+ dialog.onclose=()=>dialog.remove();
+ dialog.querySelector('form').onsubmit=async e=>{
+  e.preventDefault();
+  if(owner!==currentUser||!saveData||slot>=saveData.teamSlotsUnlocked)return dialog.close();
+  const value=cleanTeamName(field.value);
+  if(!value&&field.value.trim()){note.textContent='Użyj liter, cyfr, spacji lub znaków _ . + -';return;}
+  const button=dialog.querySelector('[type=submit]');
+  if(button.disabled)return;
+  button.disabled=true;
+  const before=saveData.teamNames[slot];
+  if(onlineSession){
+   const session=onlineSession;
+   saveData.teamNames[slot]=value;
+   const ok=await writeSave();
+   if(session!==onlineSession)return dialog.close();
+   if(!ok){saveData.teamNames[slot]=before;button.disabled=false;note.textContent='Nie zapisano nazwy. Spróbuj ponownie.';return;}
+  }else if(!commitLocalPurchase(next=>{next.teamNames[slot]=value;})){button.disabled=false;return;}
+  dialog.close();renderSavedTeamsBar(mode);
+ };
+ document.body.append(dialog);dialog.showModal();field.select();
 }

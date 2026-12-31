@@ -53,3 +53,43 @@ html,body{overscroll-behavior-y:none}
  font-size:13px;font-weight:650;color:#ffdea2;background:#18141afa;
  border:1px solid #a87a45;border-radius:8px;box-shadow:0 3px 12px #0007
 }
+
+.team-shelf{width:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(126px,100%),1fr));gap:6px}
+.team-shelf .st-slot-btn{min-width:0;padding:7px;display:grid;gap:6px;justify-items:center;align-content:center;min-height:60px}
+.team-shelf .st-slot-btn b{display:block;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.team-shelf .st-slot-btn span{display:flex;justify-content:center;align-items:center;color:#acb7c8}
+.team-shelf img{height:25px;width:23px;border:1px solid #8e744d;object-fit:cover;object-position:top;border-radius:4px}
+.team-shelf img+img{margin-left:-3px}
+.saved-teams-bar .team-rename,.saved-teams-bar .st-save-btn{min-height:38px;flex:auto}
+.team-editor{max-width:min(360px,92vw);padding:20px;background:#101c29;border:1px solid #bc934d;color:#e9dfcd;border-radius:12px}
+.team-editor::backdrop{background:#050a14bb}
+.team-editor input{display:block;width:100%;margin-top:7px}
+.team-editor p{color:#c8bdad;font-size:.82rem}
+.rank-name .user-av-mini{flex:none}
+.rank-label,.rival .st-top>span:first-child{min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.35}
+@media(max-width:600px){
+ .boss-lb-table.arena-lb th:nth-child(2),.boss-lb-table.radi-lb th:nth-child(2){width:auto}
+ .boss-lb-table.arena-lb th:last-child{width:54px}
+ .boss-lb-table.radi-lb th:last-child{width:30%}
+ .boss-lb-table .rank-name{display:flex;flex-flow:row nowrap;gap:6px;padding:4px 0;width:100%;min-height:42px}
+ .boss-lb-table .rank-name .user-av-mini{width:32px;height:32px}
+ .boss-lb-table .rank-label{font-size:clamp(.72rem,3.2vw,.85rem);letter-spacing:0}
+ .hall .guild-detail summary{display:grid;grid-template-columns:max-content 34px minmax(0,1fr);gap:3px 8px;align-items:center}
+ .hall .guild-detail summary>svg{grid-column:2;grid-row:1/3;width:34px}
+ .hall .guild-detail summary>span,.hall .guild-detail summary>b:last-child{grid-column:3;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+ .hall .hall-head h2,.hall .hall-row span,.hall .hall-row b{min-width:0;overflow-wrap:anywhere}
+}
+
+.saved-teams-bar .st-slot-btn.locked{cursor:pointer;opacity:.8}
+
+#arenaInsightPanel{width:100%;max-width:100%;margin-top:12px;text-align:left;overflow-wrap:anywhere}
+#arenaInsightPanel summary{color:#f5d399;font-weight:bold;cursor:pointer;padding:9px 0}
+#arenaInsightPanel .insightControls{display:flex;flex-wrap:wrap;gap:6px}
+#arenaInsightPanel select{flex:1;min-width:120px}
+#arenaInsightPanel small,#insightInfo{display:block;color:#b9c9de;font-size:.8rem;margin:10px 0}
+#insightList{max-height:42dvh;overflow:auto;overscroll-behavior:contain}
+#insightList table{width:100%;border-collapse:collapse;font-size:.8rem;text-align:right;font-variant-numeric:tabular-nums}
+#insightList th{background:#152437;color:#f5d399;position:sticky;top:0}
+#insightList :is(th,td){padding:7px 4px;border-bottom:1px solid #253448}
+#insightList :is(th,td):first-child{text-align:left}
+#insightList td:last-child{color:#88e2bd}

@@ -22,7 +22,7 @@ function noteBattle(s,b,side){
 }
 function visibleNick(a){
  const name=typeof a.display_name==='string'?a.display_name.trim():'';
- return !name||name.includes('@')||a.publicId&&name===a.username?'Gracz '+(a.publicId?.slice(0,8)||'lokalny'):name;
+ return !name||name.includes('@')||a.publicId&&name===a.username?'Gracz '+(a.publicId?.slice(0,6)||'gość'):name;
 }
 function toggleWebHelp(button){
  const info=button.closest('.profile-stats').nextElementSibling;
@@ -67,7 +67,7 @@ function localPlayer(key,entry){
 }
 function rankName(p,index,source){
  return '<button class="rank-name" onclick="showPublicProfile(\''+source+'\','+index+')"><span class="user-av-mini ring-'+p.frame+'">'+
- framedPortrait(p.frame,p.avatar?avatarImgHtml(p.avatar,p.avatarPos):'♟')+'</span>'+escapeHtml(p.name)+'</button>';
+ framedPortrait(p.frame,p.avatar?avatarImgHtml(p.avatar,p.avatarPos):'♟')+'</span><span class="rank-label">'+escapeHtml(p.name)+'</span></button>';
 }
 let bossRows=[],arenaRows=[];
 function profileStats(p){
