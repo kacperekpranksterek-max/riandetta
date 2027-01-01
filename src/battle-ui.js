@@ -239,6 +239,9 @@ function checkEnd() {
       if (firstClear) {
         progress.fireCleared.push(num);
         bankReward(progress,'fire',2);
+        if(num===FIRE_FORGE_STAGE&&!progress.fire16Reward){
+          rewHtml+='<div class="fire-prize">'+fireForgeReward(progress).extra+' · odbierz w Skarbcu</div>';
+        }
         rewHtml += `<div>+2 <i class=gold-coin role=img aria-label=złoto></i> złota · odbierz w Skarbcu</div>`;
       } else {
         rewHtml += `<div style="color:var(--muted); font-size:0.78rem;">Poziom już wcześniej ukończony.</div>`;

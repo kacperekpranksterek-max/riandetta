@@ -360,7 +360,7 @@ function renderFireCampaign() {
     return;
   }
 
-  lockMsg.innerHTML = `🔥 Wybierz dowolne <strong>5 posiadanych postaci</strong> (limit 25 pkt) i zmierz się z 40 elitarnymi poziomami. Za każde pierwsze przejście dostajesz <strong>+2 <i class=gold-coin role=img aria-label=złoto></i> Złota</strong>, a co 4 walki odblokowujesz potężnego bohatera!`;
+  lockMsg.innerHTML = `🔥 Wybierz dowolne <strong>5 posiadanych postaci</strong> (limit 25 pkt) i zmierz się z 40 elitarnymi poziomami. Za każde pierwsze przejście dostajesz <strong>+2 <i class=gold-coin role=img aria-label=złoto></i> Złota</strong>. Co 4 poziomy odblokowujesz bohatera, z wyjątkiem poziomu 16. Za ten etap w Skarbcu czeka Amulet z Beledoru lub 5 Klejnotów z Godbergu, jeśli masz już amulet.`;
   content.style.display = "flex";
 
   // Keep only owned heroes in fireTeamPick
@@ -392,7 +392,11 @@ function renderFireCampaign() {
     const isCurrent = isUnlocked && !isCleared && (st.num === maxCleared + 1);
     const cls = "fire-stage " + (isCleared ? "cleared" : (isCurrent ? "current" : (isUnlocked ? "" : "locked")));
 
-    let rew = isCleared ? "✅ Złoto odebrane" : "+2 <i class=gold-coin role=img aria-label=złoto></i>";
+    let rew = isCleared ? "✅ Ukończono" : "+2 <i class=gold-coin role=img aria-label=złoto></i>";
+    if(st.num===FIRE_FORGE_STAGE){
+      const label=fireForgeReward(saveData).extra;
+      rew+=' · '+label+(saveData.fire16Reward?' (odebrano)':isCleared?' · Odbierz w Skarbcu':'');
+    }
     if (st.unlockHero) {
       const hasH = saveData.owned.includes(st.unlockHero);
       rew += ` • ${hasH ? '✅' : '🎁'} ${st.unlockHero}`;

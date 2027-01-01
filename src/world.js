@@ -133,7 +133,6 @@ const FIRE_UNLOCKS = {
   4: "Katharina",
   8: "Goszel",
   12: "Gonzales",
-  16: "Reredrum",
   20: "Layla",
   24: "Penwreth",
   28: "Garneksil",
@@ -141,6 +140,14 @@ const FIRE_UNLOCKS = {
   36: "Matayas",
   40: "Garmagorn"
 };
+
+// The cleared level also entitles older saves to the prize, once.
+const FIRE_FORGE_STAGE=16;
+function fireForgeReward(s){
+  const kind=s.fire16Reward||(s.forged.includes('amulet')?'gems':'amulet');
+  return {key:'fire16',title:'Riandetta w ogniu · poziom '+FIRE_FORGE_STAGE,
+    gold:0,xevik:0,kind,extra:kind==='amulet'?FORGE_ITEMS.amulet.name:'5 × Klejnot z Godbergu'};
+}
 
 const FIRE_ARENA_MODS = [
   { id: "sandobis", name: "🏜️ Piaski Sandobis", desc: "Burza piaskowa: wszyscy bohaterowie mają +5% Uniku." },

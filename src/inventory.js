@@ -140,6 +140,7 @@ function drawTreasury(){
  document.getElementById('navCollection').classList.toggle('has-prizes',!!list.length);
  if(document.getElementById('treasuryPane').hidden)return;
  const totals=list.reduce((t,r)=>({gold:t.gold+r.gold,xevik:t.xevik+r.xevik}),{gold:0,xevik:0});
+ totals.extra=list.find(r=>r.key==='fire16')?.extra;
  document.getElementById('treasurySum').textContent=rewardAmount(totals)||'Wszystkie dostępne nagrody zostały odebrane.';
  document.getElementById('takeAll').disabled=treasuryBusy||!list.length;
  document.getElementById('treasuryRows').replaceChildren(...list.map(r=>{

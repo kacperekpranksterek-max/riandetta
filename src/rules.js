@@ -89,6 +89,7 @@ function normalizeSave(input) {
   s.conclaveCleared=levels(s.conclaveCleared,10);
   s.circleCleared=levels(s.circleCleared,10);
   s.fireCleared=levels(s.fireCleared,40);
+  if(!['amulet','gems'].includes(s.fire16Reward))delete s.fire16Reward;
   s.teamNames=Array.from({length:5},(_,i)=>cleanTeamName(s.teamNames?.[i]));
   s.savedTeams=Array.from({length:5},(_,i)=>names(s.savedTeams?.[i]));
   s.teamSlotsUnlocked=Math.min(5,Math.max(3,count(s.teamSlotsUnlocked)));

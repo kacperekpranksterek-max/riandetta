@@ -189,6 +189,7 @@ function bankReward(s,key,gold,xevik=0){
 }
 function availableRewards(s,now){
  const list=Object.entries(TREASURY_SOURCES).flatMap(([key,title])=>s.treasury?.[key]?[{key,title,...s.treasury[key]}]:[]);
+ if(s.fireCleared.includes(FIRE_FORGE_STAGE)&&!s.fire16Reward)list.push(fireForgeReward(s));
  function add(key,title,r){
   list.push({key,title,gold:r.type==='gold'?r.amt:0,xevik:r.type==='gold'?(r.xevik||0):r.amt,extra:key.startsWith('ach:frame_')?'Ramka':''});
  }
@@ -203,7 +204,11 @@ function claimTreasury(s,key,now){
  const list=availableRewards(s,now).filter(r=>key==='all'||r.key===key);
  if(!list.length)throw Error('Brak nagrody do odebrania.');
  for(const row of list){
-  if(row.key==='daily'){
+  if(row.key==='fire16'){
+   if(row.kind==='amulet')s.forged.push('amulet');
+   else s.items.gems+=5;
+   s.fire16Reward=row.kind;
+  }else if(row.key==='daily'){
    s.calendar.lastClaimTs=now;
    s.calendar.claimedCount=s.calendar.claimedCount%7+1;
   }else if(row.key.startsWith('ach:'))s.claimedAch.push(row.key.slice(4));
