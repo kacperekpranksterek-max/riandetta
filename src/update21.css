@@ -108,7 +108,7 @@ html,body{overscroll-behavior-y:none}
 #treasuryPane small{color:#acbac8}
 #treasuryBadge:not(:empty){border-radius:1em;background:#d7ad61;color:#171c29;padding:1px 6px}
 #navCollection.has-prizes:after{content:'';display:inline-block;width:6px;height:6px;background:#ffcd62;box-shadow:0 0 5px #ffbd51;border-radius:50%;vertical-align:super}
-:is(.user-av-mini,.prof-av-preview):is(.ring-black,.ring-white,.ring-guild,.ring-stripe){
+:is(.user-av-mini,.prof-av-preview):is(.ring-black,.ring-white,.ring-guild,.ring-stripe,.ring-fawn){
  position:relative;isolation:isolate;border:2px solid transparent!important;border-image:none!important;
  border-radius:17%;overflow:hidden;outline:1px solid #080b10;box-shadow:0 1px 5px #0009,0 0 9px var(--aura)!important;
  background:linear-gradient(#121820,#121820) padding-box,conic-gradient(from 25deg,var(--lo),var(--hi),var(--mid),var(--lo),var(--hi),var(--mid),var(--lo)) border-box
@@ -118,11 +118,11 @@ html,body{overscroll-behavior-y:none}
 .ring-guild{--lo:#3a1363;--mid:#b371e4;--hi:#fae3ff;--aura:#c96bff65}
 .ring-stripe{--lo:#7f152d;--mid:#3363bc;--hi:#ffb6ac;--aura:#f85e5740}
 :is(.user-av-mini,.prof-av-preview).ring-stripe{background:linear-gradient(#121820,#121820) padding-box,repeating-linear-gradient(130deg,#a52939 0 8px,#ecaa80 9px,#23497d 10px 18px,#88c5f6 19px) border-box}
-:is(.user-av-mini,.prof-av-preview):is(.ring-black,.ring-white,.ring-guild,.ring-stripe)::after{
+:is(.user-av-mini,.prof-av-preview):is(.ring-black,.ring-white,.ring-guild,.ring-stripe,.ring-fawn)::after{
  content:'';position:absolute;inset:0;border-radius:12%;pointer-events:none;box-shadow:inset 0 0 0 1px #080810bd,inset 0 0 4px #0008;
  background:linear-gradient(135deg,var(--hi),transparent 9%,transparent 91%,var(--hi)),linear-gradient(45deg,var(--mid),transparent 9%,transparent 91%,var(--mid))
 }
-.frames .user-av-mini:is(.ring-black,.ring-white,.ring-guild,.ring-stripe){width:54px;height:54px;margin:4px;border-width:4px!important}
+.frames .user-av-mini:is(.ring-black,.ring-white,.ring-guild,.ring-stripe,.ring-fawn){width:54px;height:54px;margin:4px;border-width:4px!important}
 
 :is(.frames .user-av-mini,.prof-av-preview):is(.ring-black,.ring-white,.ring-stripe,.ring-guild)::before{
  content:'';position:absolute;z-index:2;pointer-events:none;bottom:0;left:34%;width:32%;height:11%;
@@ -131,3 +131,36 @@ html,body{overscroll-behavior-y:none}
 :is(.frames .user-av-mini,.prof-av-preview).ring-white::before{clip-path:polygon(0 100%,10% 12%,38% 70%,50% 0,62% 70%,90% 12%,100% 100%)}
 :is(.frames .user-av-mini,.prof-av-preview).ring-guild::before{height:16%;clip-path:polygon(0 100%,34% 72%,50% 0,66% 72%,100% 100%);background:radial-gradient(ellipse at 50% 75%,#fff5ff,#db86ff 14%,#7534a1 26%,#f0c6ff 31%,#943fc6)}
 :is(.frames .user-av-mini,.prof-av-preview).ring-stripe::before{clip-path:polygon(0 100%,23% 10%,18% 100%,48% 0,42% 100%,78% 10%,67% 100%);background:#ffd9bc}
+
+.ring-fawn{--lo:#46200f;--hi:#fff2cf;--mid:#c48249;--aura:#cc804c60}
+:is(.user-av-mini,.prof-av-preview).ring-fawn{
+ border-width:4px!important;
+ background:linear-gradient(#170f0b,#170f0b) padding-box,
+ radial-gradient(ellipse 1.5px 1.8px at 3px 2px,#fffef2 85%,transparent) 0 0/10px 4px repeat-x border-box,
+ radial-gradient(ellipse 1.8px 1.4px at 7px 2px,#fffef2 85%,transparent) left bottom/10px 4px repeat-x border-box,
+ radial-gradient(ellipse 1.6px 2px at 2px 6px,#fffef2 85%,transparent) left top/4px 11px repeat-y border-box,
+ radial-gradient(ellipse 1.5px 2px at 2px 3px,#fffef2 85%,transparent) right top/4px 11px repeat-y border-box,
+ conic-gradient(from 25deg,#46200f,#d18b4c,#6c3318,#ad6538,#46200f) border-box
+}
+#arenaLedger summary{cursor:pointer;color:#f0d195;font-weight:bold;padding:10px 0}
+#arenaLedger article{display:grid;grid-template-columns:1fr auto;align-items:center;gap:5px 12px;padding:9px 4px;border-top:1px solid #364153}
+#arenaLedger small{display:block;color:#a8bcd0}
+
+#training{width:min(590px,94vw);max-height:91dvh;overflow:auto;box-sizing:border-box;padding:clamp(15px,3vw,26px);border:1px solid #ac8652;border-radius:14px;color:#e3eaf3;background:radial-gradient(ellipse at 10% 12%,#253b49,#111e2c 60%,#0a111c);box-shadow:0 24px 80px #000b;line-height:1.55}
+#training::backdrop{background:#050a14ce}
+#training header,#training section{display:flex;align-items:center;justify-content:space-between;gap:16px}
+#training small,#training h2,.mentor strong{color:#f9d59b}
+#training progress{width:100%;height:6px;accent-color:#e3af5b;margin:14px 0}
+#training h2{margin:0;font:700 1.4rem Georgia}
+#training h3{margin:16px 0 8px;font:600 1rem/1.45 system-ui;color:#fff4db}
+#training p{margin:6px 0;font:400 .93rem/1.55 system-ui}
+#training .mentor{flex:0 0 25%;text-align:center;font-size:.81rem}
+#training .mentor img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:9px;border:1px solid #ac8652;margin-bottom:4px}
+#training .lessonChoice{display:block;width:100%;text-align:left;white-space:normal;background:#1a2e42;border:1px solid #4b6176;border-radius:7px;padding:12px;margin:6px 0;color:#ebf4ff;font-size:.92rem;cursor:pointer}
+#training .lessonChoice:hover{border-color:#ffd180}
+#training .correct:disabled{opacity:1;background:#174e43;border-color:#76dfac}
+#training #lessonHint{color:#b4d8cf;margin:14px 0}
+#training [hidden],#adminGifts[hidden]{display:none}
+#adminGifts{display:grid;gap:8px;min-width:0;padding:12px;border:1px solid #665338}
+#adminGifts :is(input,select){max-width:100%}
+.training-start{margin:6px 0 12px}

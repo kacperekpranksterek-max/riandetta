@@ -104,6 +104,7 @@ function claimDailyReward() {
 // === OSIĄGNIĘCIA (NAGRODY: ZŁOTO I XEVIKI) ===
 function currentSave(){return saveData;}
 const ACHIEVEMENTS = [
+  {id:'frame_fawn',title:'Więcej, więcej',desc:'Rozdaj po 21 Xevików co najmniej pięciu różnym bohaterom.',target:5,getVal:(s=currentSave())=>Object.values(s.xevikUpgrades||{}).filter(p=>Object.values(cleanPoints(p)).reduce((a,b)=>a+b,0)===21).length,reward:{type:'gold',amt:0,label:'Ramka „Leśne cętki”'}},
   {id:'frame_champion',title:'Champion Areny',desc:'Zajmij 1. miejsce na Arenie z co najmniej 1111 ELO.',target:1,getVal:(s=currentSave())=>s.stats.champion1111||0,reward:{type:'gold',amt:20,label:'Pozłacana ramka i 20 złota'}},
   {id:'guild_join',title:'Pod wspólnym sztandarem',desc:'Po raz pierwszy dołącz do gildii lub załóż własną.',target:1,getVal:(s=currentSave())=>s.stats.guildJoined||0,reward:{type:'gold',amt:5,xevik:1,label:'+5 złota i 1 Xevik'}},
   {id:'frame_guild',title:'W grupie siła!',desc:'Zdobądź 5/5 punktów gildii w jednym dniu.',target:1,getVal:(s=currentSave())=>s.stats.guildFull||0,reward:{type:'xevik',amt:5,label:'Ametystowa ramka i 5 Xevików'}},

@@ -75,16 +75,23 @@ function eloDelta(elo,other,outcome,repeat,k=28){
  const rating=arenaRating(elo);
  return Math.max(800-rating,eloTransfer(rating,arenaRating(other),outcome,repeat,k));
 }
-function finishAttack(a,other,ticket,result){
+function finishAttack(a,other,ticket,result,now=Date.now()){
  const s=a.save;
  if(ticket.day!==s.season.day)throw Error('Dzienny okres tej walki już się zakończył.');
  const win=result==='ally',loss=result==='enemy';
  // A defense may have changed either current rating since the attack started.
  const exchange=eloTransfer(arenaRating(ticket.elo),arenaRating(ticket.other),win?1:loss?0:.5,ticket.repeat);
- const previous=arenaRating(a.elo);
+ const previous=arenaRating(a.elo),priorDefense=arenaRating(other.elo);
  a.elo=arenaRating(previous+exchange);
  other.elo=arenaRating(arenaRating(other.elo)-exchange);
  const delta=a.elo-previous;
+ function log(owner,rival,attack,before,victory,defeat){
+  if(!owner.save)return;
+  const entry={at:now,opponent:visibleNick(rival),attack,result:victory?'win':defeat?'loss':'draw',delta:owner.elo-before,elo:owner.elo};
+  owner.save.arenaLog=[entry,...(owner.save.arenaLog||[])].slice(0,20);
+ }
+ log(a,other,true,previous,win,loss);
+ log(other,a,false,priorDefense,loss,win);
  const key=win?'wins':loss?'losses':'draws';
  a[key]=(a[key]||0)+1;
  s.season.completed++;
@@ -181,7 +188,7 @@ function openChest(s,roll){
 }
 
 // Accumulate rather than expiring unpaid rewards. The caller never specifies a payout.
-const TREASURY_SOURCES={arena:'Arena',radi:'Troll Radi',guild:'Dochód gildii',toro:'Horda Toro',golem:'Golem',campaign:'Drzewka kampanii',fire:'Riandetta w ogniu'};
+const TREASURY_SOURCES={training:'Samouczek',arena:'Arena',radi:'Troll Radi',guild:'Dochód gildii',toro:'Horda Toro',golem:'Golem',campaign:'Drzewka kampanii',fire:'Riandetta w ogniu'};
 function bankReward(s,key,gold,xevik=0){
  if(!gold&&!xevik)return;
  const row=((s.treasury??={})[key]??={gold:0,xevik:0,count:0});
@@ -191,7 +198,7 @@ function availableRewards(s,now){
  const list=Object.entries(TREASURY_SOURCES).flatMap(([key,title])=>s.treasury?.[key]?[{key,title,...s.treasury[key]}]:[]);
  if(s.fireCleared.includes(FIRE_FORGE_STAGE)&&!s.fire16Reward)list.push(fireForgeReward(s));
  function add(key,title,r){
-  list.push({key,title,gold:r.type==='gold'?r.amt:0,xevik:r.type==='gold'?(r.xevik||0):r.amt,extra:key.startsWith('ach:frame_')?'Ramka':''});
+  list.push({key,title,gold:r.type==='gold'?r.amt:0,xevik:r.type==='gold'?(r.xevik||0):r.amt,extra:key==='ach:frame_fawn'?r.label:key.startsWith('ach:frame_')?'Ramka':''});
  }
  if(now-s.calendar.lastClaimTs>=DAY_MS){
   const i=s.calendar.claimedCount%7;

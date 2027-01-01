@@ -31,7 +31,7 @@ async function refreshAccess(session){
   session.expires=Date.now()+next.expires_in*1000;rememberSession();
 }
 const retryReads=new Set(['signin','me','receipt','arena','boss','guildView','archive','replay','arenaInsights','treasury']);
-const confirmedOrders=new Set(['history','supply','rename','chestBuy','chestOpen','guild','forge','collect']);
+const confirmedOrders=new Set(['history','supply','rename','chestBuy','chestOpen','guild','forge','collect','lesson','giveStory','giveGuild']);
 function connectionFailure(error){
   return error.network===true||error.name==='TimeoutError'||(error.status>=500&&error.status<=504);
 }
@@ -158,6 +158,14 @@ async function renderAdminUsers(){
     sel.replaceChildren(...rows.map(([key,label,access])=>new Option(label+(access?.limit===4?' · ×4':access?.limit===2?access.remaining?' · ×2 do '+new Date(Date.now()+access.remaining).toLocaleString('pl-PL'):' · ×2 stale':''),key)));
     if(rows.some(r=>r[0]===previous))sel.value=previous;
     document.getElementById('adminSpeed').hidden=!onlineSession;
+    document.getElementById('adminGifts').hidden=!onlineSession?.admin;
+    const giftSelect=(id,options)=>{
+      const el=document.getElementById(id),old=el.value;
+      el.replaceChildren(...options.sort((a,b)=>a[0].localeCompare(b[0],'pl')).map(([name,value])=>new Option(name,value)));
+      if(options.some(o=>o[1]===old))el.value=old;
+    };
+    giftSelect('giftHero',HEROES.map(h=>[h.name,h.name]));
+    giftSelect('giftGuild',rows.filter(r=>r[3]).map(r=>[r[3].name,r[3].id]));
   }catch(e){document.getElementById('adminGrantMsg').textContent=e.message;}
 }
 async function adminGrantResource(kind){
@@ -269,4 +277,22 @@ function paintArenaInsights(){
     }
   }
   box.append(table);
+}
+
+async function giveGift(guild){
+ if(!onlineSession?.admin)return;
+ const el=id=>document.getElementById(id),panel=el('adminGifts'),msg=el('adminGrantMsg');
+ if(panel.disabled)return;
+ const amount=el('giftPoints').valueAsNumber,hero=el('giftHero').value,number=+el('giftVolume').value;
+ const choice=el(guild?'giftGuild':'adminUserSelect');
+ if(!choice.value){msg.textContent='Wybierz odbiorcę.';return;}
+ if(guild&&(!Number.isInteger(amount)||amount<1||amount>100000)){msg.textContent='Podaj od 1 do 100 000 punktów.';return;}
+ const label=(guild?amount+' pkt rozwoju':hero+' · '+['','I','II','III'][number])+' → '+choice.selectedOptions[0].text;
+ if(!confirm('Przyznać '+label+'?'))return;
+ panel.disabled=true;msg.textContent='Zapisywanie…';
+ try{
+  const args=guild?{guild:choice.value,amount}:{uid:choice.value,hero,number};
+  const ok=await syncPreferences(guild?'giveGuild':'giveStory',{...args,order:crypto.randomUUID()});
+  msg.textContent=ok?'Przyznano '+label:'Sprawdź stan odbiorcy przed ponowną próbą.';
+ }finally{panel.disabled=false;}
 }

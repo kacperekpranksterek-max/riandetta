@@ -4,6 +4,7 @@ const FRAMES=[
  {id:'white',name:'Kość słoniowa',hint:'Wychodzę na prostą · 5 zwycięstw z rzędu na Arenie'},
  {id:'guild',name:'Ametyst gildii',hint:'W grupie siła! · 5/5 punktów w jeden dzień'},
  {id:'champion',name:'Złoto Areny',hint:'Champion Areny · zajmij 1. miejsce z co najmniej 1111 ELO'},
+ {id:'fawn',name:'Leśne cętki',hint:'Więcej, więcej · 5 bohaterów z 21/21 Xevików'},
  {id:'stripe',name:'Pręgi Radiego',hint:'Tu i teraz · 10 000 obrażeń w jednej próbie'}
 ];
 function framedPortrait(frame,html){

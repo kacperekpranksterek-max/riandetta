@@ -20,9 +20,9 @@ function crest(style=0){
  'M28 20H72Q72 50 54 54V66H70V73H30V66H46V54Q28 50 28 20Z',
  'M19 18 40 30 50 25 60 30 81 18 72 48 78 55 50 80 22 55 28 48Z M31 41 45 47 43 52Z M69 41 55 47 57 52Z',
  'M50 10 76 27 81 49 50 85 19 49 24 27Z M50 18 42 39 58 39Z M29 29 24 41 37 39 45 19Z M55 19 63 39 76 41 71 29Z M25 46 45 73 37 45Z M75 46 63 45 55 73Z M43 45 50 75 57 45Z',
- 'M50 10 58 18 71 17 74 28 85 35 81 46 85 57 74 64 71 75 58 74 50 82 42 74 29 75 26 64 15 57 19 46 15 35 26 28 29 17 42 18Z M50 22a24 24 0 1 0 .1 0Z M50 25 55 41 70 46 55 51 50 67 45 51 30 46 45 41Z'];
+ 'M50 10 58 18 71 17 74 28 85 35 81 46 85 57 74 64 71 75 58 74 50 82 42 74 29 75 26 64 15 57 19 46 15 35 26 28 29 17 42 18Z M50 22A24 24 0 1 0 50 70A24 24 0 1 0 50 22Z M50 26 56 40 70 46 56 52 50 66 44 52 30 46 44 40Z'];
  const patternPath=['','M11 45 62 12 88 19 16 66Z M38 89 87 49Q84 73 50 97Z','M12 19H31V38H12ZM31 38H50V57H31ZM50 19H69V38H50ZM69 38H88V57H69ZM17 57H31V76Q21 69 17 57ZM50 57H69V76H50ZM31 76H50V96Z','M50 52 15 20 33 15ZM50 52 68 15 86 21ZM50 52 80 71 65 86ZM50 52 34 86 20 71Z','M38 15H62V88L50 95 38 88Z','M15 41 50 18 85 41V54L50 31 15 54ZM22 65 50 46 78 65 72 76 50 60 28 76Z','M42 13H58V38H88V54H58V91L50 96 42 91V54H12V38H42Z'][pattern];
- return `<svg class="guild-crest" viewBox="0 0 100 110" aria-hidden="true">${foil}<path fill="${field}" stroke="${ink}" stroke-width="3" d="M5 13 50 3 95 13V46Q95 80 50 105Q5 80 5 46Z"/><path fill="none" stroke="${ink}" d="M11 18 50 9 89 18V46Q89 76 50 98Q11 76 11 46Z"/><path fill="${ink}" opacity=".21" d="${patternPath}"/><path fill-rule="evenodd" stroke="${field}" stroke-width="1.5" fill="${ink}" d="${sigils[symbol]}"/></svg>`;
+ return `<svg class="guild-crest" viewBox="0 0 100 110" aria-hidden="true">${foil}<path fill="${field}" stroke="${ink}" stroke-width="3" d="M5 13 50 3 95 13V46Q95 80 50 105Q5 80 5 46Z"/><path fill="none" stroke="${ink}" d="M11 18 50 9 89 18V46Q89 76 50 98Q11 76 11 46Z"/><path fill="${ink}" opacity=".21" d="${patternPath}"/><path transform="${symbol===18?'translate(11 10) scale(.78)':symbol===19?'translate(5 6) scale(.9)':''}" fill-rule="evenodd" stroke="${field}" stroke-width="1.5" fill="${ink}" d="${sigils[symbol]}"/></svg>`;
 }
 async function refreshGuild(query=guildQuery){
  const token=++guildViewId,panel=document.getElementById('guildPanel');
@@ -61,6 +61,7 @@ async function guildDo(action,i){
    if(action==='role')p.role=+document.getElementById('role-'+i).value;
    if(action==='kick'&&!confirm('Usunąć gracza '+m.name+' z gildii?'))return;
  }
+ if(action==='council'&&!confirm('Wydać '+COUNCIL_PRICE+' punktów rozwoju na Najwyższą Radę?'))return;
  if(action==='table'&&!confirm('Wydać '+TABLE_PRICE+' punktów rozwoju na Okrągły Stół? Poziom gildii pozostanie bez zmian.'))return;
  if(action==='crystal'&&!confirm('Odblokować godło Serce Godbergu za 1 własny Klejnot z Godbergu?'))return;
  if(action==='color'){
@@ -115,7 +116,10 @@ function drawGuild(panel,v){
  ${crestControls(h,v.mine)}</div>
  <article class="table-tech"><small>TECHNOLOGIE · ${h.available} pkt do wydania</small><h3>Okrągły Stół</h3>
  <p>Wszyscy członkowie zadają o 1% więcej obrażeń na Arenie w ataku i obronie. Odblokowuje godło Krąg przysięgi. Zakup nie zmienia poziomu gildii.</p>
- ${h.roundTable?'<strong>✦ Technologia aktywna</strong>':v.rank>=3?button('table','Opracuj · '+TABLE_PRICE+' pkt',null,h.available<TABLE_PRICE):'<small>Koszt ${TABLE_PRICE} pkt · decyduje lider lub zastępca</small>'}</article>
+ ${h.roundTable?'<strong>✦ Technologia aktywna</strong>':v.rank>=3?button('table','Opracuj · '+TABLE_PRICE+' pkt',null,h.available<TABLE_PRICE):'<small>Koszt '+TABLE_PRICE+' pkt · decyduje lider lub zastępca</small>'}</article>
+ <article class="table-tech"><small>TECHNOLOGIE · ${h.available} pkt do wydania</small><h3>Najwyższa Rada</h3>
+ <p>Każdy członek gildii zadaje o 2% więcej obrażeń Trollowi Radiemu, Hordzie Toro i Golemowi.</p>
+ ${h.council?'<strong>✦ Technologia aktywna</strong>':v.rank>=3?button('council','Opracuj · '+COUNCIL_PRICE+' pkt',null,h.available<COUNCIL_PRICE):'<small>Koszt '+COUNCIL_PRICE+' pkt · decyduje lider lub zastępca</small>'}</article>
  <article class="toro"><img src="img/horda-toro.png" alt="Horda Toro"><div><small>CODZIENNA WYPRAWA · 5 ZŁOTA</small>
  <h2>Horda Toro</h2><b>10 000 HP &nbsp; 222 ATK &nbsp; 300 INIT</b><p>Atak podstawowy wywołuje krwawienie. Specjalny zadaje 200 nieuchronnych obrażeń każdemu bohaterowi. Horda odzyskuje 5% zadanych obrażeń. Walczysz bez limitu ruchów na bohatera. Po porażce możesz spróbować ponownie.</p>
  ${done('toro')?'<strong>Wyprawa zakończona · nagroda odebrana</strong>':''}</div></article>
@@ -184,5 +188,5 @@ function crestControls(h,leader){
    }).join('')+'</div>';
  }
  return `<article><h3>Herb gildii</h3><p>${current.name}</p>
- ${leader?'<small>Zmieniaj bez opłat. Wybór zapisuje się od razu.</small><h4>Godło</h4>'+choices('symbol',GUILD_SIGILS)+(h.crystal?'':`<button class="btn-sm" onclick="guildDo('crystal')" ${saveData.items.gems?'':'disabled'}>${crest(2016)} Serce Godbergu · 1 klejnot</button>`)+(h.roundTable?'':'<small>Krąg przysięgi · odblokuj Okrągły Stół</small>')+'<h4>Kolory</h4>'+choices('color',GUILD_COLORS.map(c=>c[0]))+GUILD_COLORS.map(([label,ink,field,price],j)=>price&&!h.colors.includes(j)?`<button class="btn-sm" style="color:${ink};background:${field}" onclick="guildDo('color',${j})" ${saveData.gold<price?'disabled':''}>✦ ${label} · ${price} złota</button>`:'').join('')+'<h4>Tło tarczy</h4>'+choices('pattern',GUILD_FIELDS):crest(h.style)+'<p>Herb wybiera lider.</p>'}</article>`;
+ ${leader?'<small>Zmieniaj bez opłat. Wybór zapisuje się od razu.</small><h4>Godło</h4>'+choices('symbol',GUILD_SIGILS)+(h.crystal?'':`<button class="btn-sm crest-offer" onclick="guildDo('crystal')" ${saveData.items.gems?'':'disabled'}>${crest(GUILD_STYLES.findIndex(s=>s.symbol===18))} Serce Godbergu · 1 klejnot</button>`)+(h.roundTable?'':`<div class="crest-offer">${crest(GUILD_STYLES.findIndex(s=>s.symbol===19))} Krąg przysięgi · odblokuj Okrągły Stół</div>`)+'<h4>Kolory</h4>'+choices('color',GUILD_COLORS.map(c=>c[0]))+GUILD_COLORS.map(([label,ink,field,price],j)=>price&&!h.colors.includes(j)?`<button class="btn-sm" style="color:${ink};background:${field}" onclick="guildDo('color',${j})" ${saveData.gold<price?'disabled':''}>✦ ${label} · ${price} złota</button>`:'').join('')+'<h4>Tło tarczy</h4>'+choices('pattern',GUILD_FIELDS):crest(h.style)+'<p>Herb wybiera lider.</p>'}</article>`;
 }

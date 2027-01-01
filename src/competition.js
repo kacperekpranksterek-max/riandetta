@@ -119,7 +119,16 @@ function arenaBonus(team,syn,upgrades={},cohesion=formationCohesion(team)){
     const slots=escortSlots(team);
     if(slots)escort=slots.reduce((s,h)=>s+interpolate(ESCORT_TERMS[h.name],stage),interpolate(ESCORT_TERMS.base,stage));
   }
-  const total=sum+Math.max(-10,Math.min(10,adjustment))+Math.max(-8,Math.min(8,mixed))+Math.max(-14,Math.min(4,escort));
+  // Shift the advantage gradually as the team invests its 21 points per hero.
+  const stage=roster.reduce((s,h)=>s+h.progress,0)/roster.length;
+  const mono=team.every(h=>h.trait===team[0].trait);
+  const escorts=team.filter(h=>h.trait!=='Król');
+  const king=escorts.length===team.length-1&&escorts.every(h=>h.trait===escorts[0].trait);
+  const guards=team.filter(h=>h.trait==='Strażnik').length;
+  const opening=guards>=4?1.65:guards===3 ? .65 : 0;
+  const late=team.some(h=>h.trait==='Pentamag')?1.45:mono||king?1.3:0;
+  const phase=team.length>=4?opening*(1-stage)+late*stage:0;
+  const total=phase+sum+Math.max(-10,Math.min(10,adjustment))+Math.max(-8,Math.min(8,mixed))+Math.max(-14,Math.min(4,escort));
   return Math.max(-22,Math.min(21,Math.round((total-(cohesion?.penalty||0))*Math.min(1,(cost-19)/5)*10+1e-8)/10));
 }
 // Frozen calibration from reports/dawn/scale-h.json plus two verified role interactions.

@@ -27,13 +27,13 @@ const mageLines={
   [HEROES[8].name]:{ult:['ult-8','Twój czas dobiegł końca.']},
   [HEROES[83].name]:{ult:['ult-83','Dobrze widzi się tylko sercem.']},
   [HEROES[75].name]:{ult:['ult-75','Już po was!']},
-  [HEROES[23].name]:{ult:['ult-23','Spokojnie. Mam czas.']},
+  [HEROES[23].name]:{ult:['ult-23','Spokojnie. Mam czas.',27]},
   [HEROES[34].name]:{ult:['ult-34','Jestem z wami.']},
   [HEROES[42].name]:{ult:['ult-42','Noc jest młoda.']},
   [HEROES[50].name]:{ult:['ult-50','Za Wami!']},
   [HEROES[91].name]:{ult:['ult-91','Światło was ocali.']},
   Hector:{entry:['wejscie','Spokojnie. Jestem z wami.'],special:['tarcza','Za moją tarczą!'],ult:['pieczec','Oto Pięć Pieczęci!']},
-  Scorpio:{entry:['wejscie','Strach już tu jest!'],special:['cien','Niech pochłonie was cień!',22],ult:['smok','Smoku, przybądź natychmiast!']}
+  Scorpio:{entry:['wejscie','Strach już tu jest!',27],special:['cien','Niech pochłonie was cień!',27],ult:['smok','Smoku, przybądź natychmiast!',27]}
 };
 function stopMageVoice(){
   if(!mageVoice)return;
@@ -52,7 +52,7 @@ function playMageVoice(hero,type,speed=1,host=document.body){
   host.append(caption);
   mageVoice={clip,priority,caption};
   clip.volume=mix.master*mix.combat/10000;
-  clip.preservesPitch=true;clip.playbackRate=line[0]==='ult-67'?1:1+(speed-1)*.07;
+  clip.preservesPitch=true;clip.playbackRate=(line[0]==='ult-67'||hero.name==='Scorpio')?1:1+(speed-1)*.07;
   const finish=()=>{if(mageVoice?.clip===clip)stopMageVoice();};
   clip.onended=clip.onerror=finish;
   clip.play().catch(finish);

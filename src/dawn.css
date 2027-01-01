@@ -41,7 +41,7 @@
 @keyframes anticipate{20%,60%{transform:rotate(-4deg)}40%,80%{transform:rotate(4deg)}}
 @keyframes shine{0%{scale:.1;opacity:0}27%{opacity:.9}100%{scale:1.55;rotate:122deg;opacity:0}}
 @keyframes shower{0%{opacity:0;translate:0 0}20%{opacity:1}to{opacity:0;transform:translateY(calc(-14 * var(--reach))) scale(.12)}}
-@keyframes findPrize{0%,100%{opacity:0;transform:translateY(50%) scale(.1)}28%{opacity:1;transform:translateY(-53%) scale(1.13)}42%,86%{opacity:1;transform:translateY(-32%) scale(1)}}
+@keyframes findPrize{0%,100%{opacity:0;transform:translateY(50%) scale(.1)}28%{opacity:1;transform:translateY(-30%) scale(1.08)}42%,86%{opacity:1;transform:translateY(-19%) scale(1)}}
 @keyframes rewardText{from{transform:translateY(8px);opacity:0}65%{color:#fff3b1;text-shadow:0 0 10px #ffc153}to{opacity:1}}
 .reduced .revealed *,.reduced .reward-burst:before{animation:none}
 .reduced .reward-burst{display:none}
@@ -105,3 +105,17 @@
 #battleArena[data-land]::after,.chapter-sky::after{background:radial-gradient(ellipse at 68% 46%,var(--fog),transparent 39%),radial-gradient(circle at 21% 15%,var(--gem) 0 .8px,transparent 1.6px) 0 0/169px 119px,radial-gradient(circle at 76% 18%,var(--gem) 0 .5px,transparent 1.6px) 0 0/123px 181px;opacity:.5;animation:nightWind 13s linear infinite}
 #battleArena[data-land]::after,.reduced #battleArena[data-land]::after,.reduced .chapter-sky::after{animation:none}
 @keyframes nightWind{0%{background-position:center,0 0,0 0}50%{opacity:.74}to{background-position:center,169px -119px,-123px -181px}}
+
+/* The lid, light, orbit, reward and falling motes share one local timeline. */
+.revealed .loot-art{z-index:1}
+.revealed .reward-burst .relic{z-index:3;inset:11% 29% auto;filter:drop-shadow(0 2px 6px #050618) drop-shadow(0 0 11px var(--glint))}
+.loot-seal{position:absolute;inset:-14% 2% auto;aspect-ratio:1;border:2px solid var(--glint);outline:1px dashed #fff8cc;outline-offset:5px;border-radius:50%;box-shadow:0 0 15px var(--glint),inset 0 0 16px var(--glint);animation:loot-ring 1.65s .34s both}
+.loot-seal::before,.loot-seal::after{content:'';position:absolute;inset:15%;border:1px solid var(--glint);rotate:45deg}
+.loot-seal::after{rotate:90deg}
+.reward-burst b{position:absolute;top:44%;left:50%;width:7px;height:12px;background:linear-gradient(120deg,#fff,var(--glint) 60%,#906431);clip-path:polygon(50% 0,65% 35%,100% 50%,65% 65%,50% 100%,35% 65%,0 50%,35% 35%);animation:loot-spark 1.38s var(--delay) both}
+.reward-burst.gold b:nth-of-type(even){clip-path:none;border-radius:50%;height:9px}
+.reward-burst.steel b{clip-path:polygon(20% 0,100% 0,80% 100%,0 100%)}
+.reward-burst .loot-count{position:absolute;left:50%;top:48%;z-index:4;translate:-50%;box-shadow:0 0 12px #000b;border:1px solid var(--glint);color:white;background:#101521ed;padding:4px 10px;border-radius:16px;font:bold 1rem Georgia;white-space:nowrap;animation:loot-count 1.65s .67s both}
+@keyframes loot-ring{0%{opacity:0;transform:scale(.18) rotate(-30deg)}24%{opacity:.9}100%{opacity:0;transform:scale(1.35) rotate(112deg)}}
+@keyframes loot-spark{0%{opacity:0;transform:scale(.2)}16%{opacity:1}55%{transform:translate(var(--dx),var(--dy)) rotate(190deg)}100%{opacity:0;transform:translate(var(--dx),calc(var(--dy) + 60px)) rotate(355deg) scale(.3)}}
+@keyframes loot-count{0%{opacity:0;scale:.3}22%,72%{opacity:1;scale:1}100%{opacity:0;transform:translateY(-9px)}}

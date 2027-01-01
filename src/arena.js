@@ -89,11 +89,11 @@ function updateArenaAfterMatch(won){
 async function loadArenaData(){
   const version=++arenaVersion;
   const oppEl=document.getElementById("arenaOpponentsList"),lbEl=document.getElementById("arenaLeaderboard");
-  let list,season;
+  let list,season,history;
   try{
     if(onlineSession){
       const response=await api('arena');
-      list=response.ranking;season=response.season;
+      list=response.ranking;season=response.season;history=response.history;
       if(version===arenaVersion&&season.day!==saveData.season.day)acceptProfile(await api('me'));
     }else{
       localSeasons();
@@ -106,6 +106,11 @@ async function loadArenaData(){
   }catch(e){if(version===arenaVersion)oppEl.textContent=e.message;return;}
   if(version!==arenaVersion||!currentUser)return;
   arenaRows=list;
+  document.getElementById('arenaLog').innerHTML=(history||saveData.arenaLog||[]).map(r=>{
+    const verdict={win:'Wygrana',loss:'Porażka',draw:'Remis'}[r.result];
+    const stamp=new Date(r.at).toLocaleString('pl-PL',{dateStyle:'short',timeStyle:'short'});
+    return '<article><div><b>'+escapeHtml(r.opponent)+'</b><small>'+stamp+' · '+(r.attack?'Atak':'Obrona')+'</small></div><div style="text-align:right;color:'+(r.result==='win'?'#86e1af':r.result==='loss'?'#ff9b86':'#e9cd9b')+'">'+verdict+'<small>'+(r.delta>0?'+':'')+r.delta+' → '+r.elo+' ELO</small></div></article>';
+  }).join('')||'<p>Tu zobaczysz swoje ataki i obrony od tej aktualizacji.</p>';
   const me=list.find(a=>onlineSession?a.self:a.username===currentUser);
   document.getElementById("arenaEloBadge").textContent="ELO "+(me?.elo??1000)+(onlineSession?"":" · lokalnie");
   const others=arenaOpponents=list.filter(a=>a.attack);

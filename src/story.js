@@ -1,4 +1,4 @@
-const COMBAT_VERSION=26;
+const COMBAT_VERSION=27;
 const STORY_CARDS=[...Object.entries(officialStories),...Object.entries(originalStories)].map(
   ([hero,[lore,unlock,condition,effect]])=>{
     const h=HERO_BY_NAME[hero];
@@ -131,7 +131,7 @@ const THIRD_CARDS=[
   third('Gigon','Podobno Gigon sam pokonał Trolla. Gubal zawsze się uśmiecha, gdy ktoś pyta, skąd o tym wie.','Gubal w drużynie.',{allies:['Gubal']},{twin:true,text:'Na początku walki Gigon otrzymuje Tarczę 15% swojego maks. HP, a Gubal 5% swojego.'}),
   third('Kaladir','Dobry łucznik zna odległość do celu. Kaladir oblicza jeszcze, gdzie cel postawi stopę, gdy usłyszy świst strzały.','Diana lub Atomus w drużynie.',{allies:['Diana','Atomus']},thirdSkill('ult','O krok przed celem','270% ATK z łuku w jeden cel. Omija Prowokację, +10 p.p. przebicia. Na Oznaczeniu +30% obrażeń i +15% INIT drużyny na 1 turę.',{mult:2.7,flank:true,pierce:10,bonus:'mark',extra:30,markTeamHaste:15})),
   third('Getro III','Getro III kazał ustawić na dziedzińcu siedem coraz węższych tarcz. Ostatnią trafia nawet w deszczu.','7/7 Xevików w ATK.',{points:{atk:7}},{stats:{crt:.10}}),
-  third('Olaf','Olaf kocha pojedynki z topornikami. Na dźwięk drugiego topora śmieje się i od razu proponuje rewanż.','Pyłek z Silvareth.',{pollen:true},{stats:{init:25}}),
+  third('Olaf','Olaf kocha pojedynki z topornikami. Na dźwięk drugiego topora śmieje się i od razu proponuje rewanż.','Pyłek z Silvareth.',{pollen:true},{stats:{init:20}}),
   third('Arnvald','Arnvald rozpoznaje druhów po odgłosie ostrzy. Każdy kolejny topór wybija mu szybszy rytm marszu.','Pyłek z Silvareth i inny Topornik.',{pollen:true,group:'Topornik'},{axeSpeed:true,text:'+8 INIT za każdego innego Topornika w drużynie.'})
 ].map(card=>({...card,number:3,id:'hero-'+HERO_BY_NAME[card.hero].id+'-3'}));
 const STORY_VOLUMES=[STORY_CARDS,SECOND_CARDS,THIRD_CARDS];

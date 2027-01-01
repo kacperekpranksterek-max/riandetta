@@ -45,7 +45,7 @@ function guildSuccession(players,now,dirty){
    dirty.add(leader);dirty.add(next);
  }
 }
-const TABLE_PRICE=200;
+const TABLE_PRICE=200,COUNCIL_PRICE=200;
 const GUILD_TASKS=['arena','tribute','radi','toro'];
 function guildCheck(value,message){
  if(!value)throw Error(message||'Nie można wykonać tej czynności gildii.');
@@ -90,6 +90,9 @@ function finishGolem(s,ticket,result,now=Date.now()){
  s.stats.golemWins=(s.stats.golemWins||0)+1;
  s.golemUntil=now+86400000;
 }
+function hasCouncil(players,s){
+ return !!s.guild&&players.some(p=>p.save.guild?.id===s.guild.id&&p.save.guild.hall?.council);
+}
 function hasTable(players,s){
  return !!s.guild&&players.some(p=>p.save.guild?.id===s.guild.id&&p.save.guild.hall?.roundTable);
 }
@@ -107,7 +110,7 @@ function hallInfo(members){
  let level=1;
  while(level<GUILD_THRESHOLDS.length&&score>=GUILD_THRESHOLDS[level])level++;
  return {id,name:hall.name,style:hall.style,leader:visibleNick(leader),size:members.length,score,level,
-  roundTable:!!hall.roundTable,available:Math.max(0,score-(hall.roundTable?(hall.tablePaid??50):0)),crystal:!!hall.crystal,
+  roundTable:!!hall.roundTable,council:!!hall.council,available:Math.max(0,score-(hall.council?COUNCIL_PRICE:0)-(hall.roundTable?(hall.tablePaid??50):0)),crystal:!!hall.crystal,
   roster:members.map(p=>({name:visibleNick(p),role:GUILD_ROLES[guildRank(p.save.guild)],web:webScore(p.save)})).sort((a,b)=>b.web-a.web),
   description:hall.description||'',colors:hall.colors||[],web:members.reduce((n,a)=>n+webScore(a.save),0),
   floor:GUILD_THRESHOLDS[level-1],next:GUILD_THRESHOLDS[level]??null,income:Math.min(2,level-1),xevik:level===4?1:0};
@@ -220,7 +223,11 @@ function guildAction(players,a,p,dirty,uuid,now=Date.now()){
   }else{
    const rank=guildRank(g),leader=members.find(m=>m.save.guild.hall),hall=leader.save.guild.hall;
    guildCheck(rank>=2,'Wymagana ranga Marszałka lub wyższa.');
-   if(p.action==='table'){
+   if(p.action==='council'){
+    guildCheck(rank>=3,'Technologie rozwija lider albo zastępca.');
+    guildCheck(!hall.council&&hallInfo(members).available>=COUNCIL_PRICE,'Wymagane '+COUNCIL_PRICE+' niewydanych punktów.');
+    hall.council=true;
+   }else if(p.action==='table'){
     guildCheck(rank>=3,'Technologie rozwija lider albo zastępca.');
     guildCheck(!hall.roundTable&&hallInfo(members).available>=TABLE_PRICE,'Wymagane '+TABLE_PRICE+' niewydanych punktów.');
     hall.roundTable=true;hall.tablePaid=TABLE_PRICE;

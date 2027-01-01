@@ -1,7 +1,7 @@
 // The only clock here is the sequence of accepted turns. No DOM, network or audio.
 const RADI_AIO_LIMIT=29500;
 class Battle {
-  constructor(allies,enemies,{mode='sandbox',seed=1,scale=1,mod=null,upgrades={},opponent={},histories={},opponentHistories={},equipment={},opponentEquipment={},pollen=[],opponentPollen=[],gilded=[],opponentGilded=[],preview=false,table=[]}={}){
+  constructor(allies,enemies,{mode='sandbox',seed=1,scale=1,mod=null,upgrades={},opponent={},histories={},opponentHistories={},equipment={},opponentEquipment={},pollen=[],opponentPollen=[],gilded=[],opponentGilded=[],preview=false,table=[],council=false}={}){
     const boss=['boss','toro','golem'].includes(mode);
     if(!validTeam(allies,null,25,true) || !(boss ? enemies.length===1&&enemies[0]===(mode==='golem'?GOLEM:mode==='toro'?HORDA_TORO:TROLL_RADI) : (preview&&Array.isArray(enemies)&&!enemies.length)||validTeam(enemies,null,25,true)) ||
       !Number.isSafeInteger(seed)||!Number.isFinite(scale)||scale<=0||scale>(mode==='campaign'?1.014:1))throw Error('Nieprawidłowe dane walki');
@@ -37,6 +37,7 @@ class Battle {
           shield:0,barriers:[],guardAbsorbed:0,taunt:+h.startTaunt,stealth:+h.startStealth,
           dots:[],timers:{},fresh:new Set(),rhythm:0,received:0,tm:0,stunned:false,stunImm:false,
           table:mode==='arena'&&!!table[side==='ally'?0:1],holyGuard,stories:[],storyUsed:[],immunities:[],
+          council:boss&&side==='ally'&&!!council,ring:(side==='ally'?equipment:opponentEquipment).ring===h.name,
           amulet:(side==='ally'?equipment:opponentEquipment).amulet===h.name,
           movesLeft:mode==='boss'&&side==='ally'?10:999,dmgDealt:0,healDone:0,shieldAbsorbed:0,ultsUsed:0,crits:0,maxHit:0});
       });
@@ -73,6 +74,7 @@ class Battle {
     if(!Number.isFinite(amount))throw Error('Nieprawidłowe obrażenia');
     if(kind!=='hit'&&kind!=='crit'&&kind!=='redirected'){
       if(u.table)amount*=1.01;
+      if(u.council&&t.side==='enemy')amount*=1.02;
       if(t.name==='Golem'&&['Ziemie Zakazane','Łowca','Paladyn'].includes(u.trait))amount*=1.2;
       if(t.passive==='shadowWard'&&t.shield)amount*=.8;
     }
@@ -316,6 +318,7 @@ class Battle {
       curseOrBurn:t.curse||burn,hiddenOrMark:u.stealth||t.mark,bigger:t.maxHp>u.maxHp,taunting:u.taunt,first:this.first===u.id};
     if(s.bonus&&(conditions[s.bonus]||t[s.bonus]))dmg*=1+s.extra/100;
     if(u.table)dmg*=1.01;
+    if(u.council&&t.side==='enemy')dmg*=1.02;
     if(t.name==='Golem'&&['Ziemie Zakazane','Łowca','Paladyn'].includes(u.trait))dmg*=1.2;
     if(quarry)dmg*=1.18;
     if(u.passive==='bloodTrail'&&bleed)dmg*=1.1;
@@ -348,7 +351,7 @@ class Battle {
     if(u.gift==='hound'&&t.curse){dmg*=1.4;addDot(u,t,'poison',1,1);}
     if(t.passive==='shadowWard'&&t.shield)dmg*=.8;
     const split=s.trueShare|| (u.passive==='spikes'&&!reaction?.2:crit&&u.passive==='raven'?.5:((u.gift==='riposte'&&u.counter)||(crit&&s.critTrue))?.2:0);
-    const pure=Math.round(u.maxHp*(s.trueHp||0)/100)+(split?Math.round(split*dmg*(1+def*(t.trait==='Boss'?.16:.35)/100)):0);
+    const pure=Math.round(u.maxHp*(s.trueHp||0)/100*(u.council?1.02:1))+(split?Math.round(split*dmg*(1+def*(t.trait==='Boss'?.16:.35)/100)):0);
     if(split)dmg*=1-split;
     if(area){
       if(t.areaCover){dmg*=.86;this.event(t,'Osłona salwy','guard',{index});}
@@ -385,7 +388,8 @@ class Battle {
     if(t.reflect&&t.special?.fullReflect&&actual)this.damageHp(t,u,actual*t.reflect/100,'reflect');
     t.received++;
     if(violet&&actual)this.heal(u,u,actual*8/u.maxHp);
-    if((s.ls??u.ls)&&actual)this.heal(u,u,actual/u.maxHp*100*(s.ls??u.ls));
+    const drain=s.ls==null?u.ls:s.ls+(u.ring ? .05 : 0);
+    if(drain&&actual)this.heal(u,u,actual/u.maxHp*100*drain);
     if(!reaction){
       const condition=s.tempoCondition;
       const tempo=!condition||(condition==='mark'&&t.mark)||(condition==='burn'&&burn)||(condition==='low'&&targetHpRatio<.5);
@@ -454,7 +458,7 @@ class Battle {
     let landed=false,critical=false;
     if(mult>0)for(const t of victims){
       if(s.trueDamage){
-        const dealt=this.damageHp(u,t,u.atk*mult,'hit',{trueDamage:true,index:0});
+        const dealt=this.damageHp(u,t,u.atk*mult*(u.council?1.02:1),'hit',{trueDamage:true,index:0});
         if(u.ls&&dealt)this.heal(u,u,dealt/u.maxHp*100*u.ls);
         continue;
       }

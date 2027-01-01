@@ -53,7 +53,15 @@ function showTreasure(prize){
  burst.setAttribute('aria-hidden','true');
  burst.innerHTML='<span class="relic">'+icons[prize.kind]+'</span>'+Array.from({length:14},(_,i)=>
   '<i style="--spin:'+Math.round(360*i/14)+'deg;--reach:'+(36+i%4*7)+'%"></i>').join('');
+ const fans=Array.from({length:22},(_,i)=>{
+   const a=(i*137.5-90)*Math.PI/180,r=35+((i*37)%57);
+   return '<b style="--dx:'+Math.round(Math.cos(a)*r)+'px;--dy:'+Math.round(Math.sin(a)*r*.68-18)+'px;--delay:'+(370+i%6*70)+'ms"></b>';
+ }).join('');
+ burst.insertAdjacentHTML('beforeend','<span class="loot-seal"></span>'+fans+'<strong class="loot-count">× '+prize.qty+'</strong>');
  scene.append(burst);
+ const open=chest.querySelector('#openChest');
+ open.disabled=true;
+ setTimeout(()=>{if(open.isConnected&&!chestBusy)open.disabled=!saveData?.items.chests;},1850);
  if(scene.getBoundingClientRect().top<104)chest.scrollIntoView({block:'center',behavior:'instant'});
  chest.classList.add('revealed');
 }

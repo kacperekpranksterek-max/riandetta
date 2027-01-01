@@ -25,6 +25,7 @@ function loginUser(key, dispName = null, loadedSave = null) {
   currentDisplayName = dispName || (entry && entry.displayName) || key;
   revision=entry?.revision||0;
   saveData=normalizeSave(loadedSave || entry.save);
+  trainingLabel();
   document.getElementById("authPass").value="";
   document.getElementById("authErr").textContent="";
   if(!onlineSession&&entry)localSeasons((players,self,changed)=>{
@@ -42,6 +43,7 @@ function loginUser(key, dispName = null, loadedSave = null) {
   }
 }
 function logout() {
+  document.getElementById('training').close();
   guildViewId++;guildState=null;toroTeam=[];guildQuery='';
   document.getElementById('forecast').close();document.getElementById('skillDemo').close();closeArchive();flushAvatar();dragController?.abort();
   clearTimeout(achBannerTimer);document.getElementById("achBanner").classList.remove("show");hideStatusInfo();

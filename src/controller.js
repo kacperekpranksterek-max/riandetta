@@ -45,6 +45,7 @@ async function prepareBattleStart(aList,eList,aLabel,eLabel,scale=1,mod=null){
     opponentHistories:mode==='arena'?activeArenaOpponent?.history_cards:practice?stories:{}};
   if(practice)applyPractice(options,aList,eList);
   let localTicket;
+  if(!onlineSession&&['boss','toro','golem'].includes(mode))options.council=localSeasons((players,a)=>hasCouncil(players,a.save));
   if(!onlineSession&&mode==='arena'){
     try{
       const data=localSeasons((players,a,changed)=>{
@@ -85,7 +86,7 @@ async function prepareBattleStart(aList,eList,aLabel,eLabel,scale=1,mod=null){
       if(ticket!==generation)return;
       if(data.profile)acceptProfile(data.profile);
       updateSpeedGrant(data.speed);seed=data.seed;matchId=data.id;
-      Object.assign(options,{table:data.table,equipment:data.equipment,pollen:data.pollen,gilded:data.gilded,opponentGilded:data.opponentGilded,opponentEquipment:data.opponentEquipment,opponentPollen:data.opponentPollen,upgrades:data.upgrades,opponent:data.opponent,histories:data.histories,
+      Object.assign(options,{council:data.council,table:data.table,equipment:data.equipment,pollen:data.pollen,gilded:data.gilded,opponentGilded:data.opponentGilded,opponentEquipment:data.opponentEquipment,opponentPollen:data.opponentPollen,upgrades:data.upgrades,opponent:data.opponent,histories:data.histories,
         opponentHistories:data.opponentHistories,scale:data.scale,mod:data.mod});
       eList=data.enemies.map(n=>n===GOLEM.name?GOLEM:n===TROLL_RADI.name?TROLL_RADI:n===HORDA_TORO.name?HORDA_TORO:HERO_BY_NAME[n]);
     }catch(error){if(ticket===generation){alert(error.message);try{acceptProfile(await api('me'));}catch{}if(mode==='arena')loadArenaData();}return;}

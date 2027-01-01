@@ -1,4 +1,4 @@
-function singleGear(gear={},allowed=['sword','mail','amulet','tunic'],owners=null){
+function singleGear(gear={},allowed=['sword','mail','amulet','tunic','ring'],owners=null){
  const result={},used=new Set();
  for(const kind of allowed){
   const hero=gear?.[kind];
@@ -7,6 +7,7 @@ function singleGear(gear={},allowed=['sword','mail','amulet','tunic'],owners=nul
  return result;
 }
 const FORGE_ITEMS={
+ ring:{name:'Pierścień Krwi',desc:'+5 p.p. kradzieży życia',art:'<ellipse cx="50" cy="58" rx="33" ry="32" fill="none" stroke="#895029" stroke-width="14"/><ellipse cx="50" cy="57" rx="33" ry="32" fill="none" stroke="#ecbc73" stroke-width="8"/><path d="M12 47 28 24 50 12 72 24 88 47 67 40 50 56 33 40Z" fill="#723517" stroke="#ffe1a0" stroke-width="3"/><path d="M50 4 69 26 50 50 31 26Z" fill="#981736" stroke="#ffc46c" stroke-width="3"/><path fill="#fa3853" d="M50 7 50 27 34 26Z M50 27 66 26 50 46Z"/><path fill="#ffe2d2" d="M49 10 39 25 46 22Z"/>'},
  tunic:{name:'Tunika',desc:'+5 p.p. uniku (do limitu 50%)',art:'<path d="M37 9L22 15 5 41 21 51 31 37 21 89Q50 98 79 89L69 37 79 51 95 41 78 15 63 9Q50 23 37 9Z" fill="#287073" stroke="#ffe0a2" stroke-width="3"/><path d="M37 9 50 31 63 9M28 52H72M27 58H73M24 83Q50 92 76 83" fill="none" stroke="#eac77b" stroke-width="4"/><path d="M50 46 58 55 50 64 42 55Z" fill="#fff1ce"/>'},
  amulet:{name:'Amulet z Beledoru',desc:'Raz na walkę zostawia 1 HP, gdy jeden ruch wroga zabiłby bohatera z pełnym HP. Chroni też przed kolejnymi ciosami tego ruchu.',art:'<path d="M10 4Q50 90 90 4" fill="none" stroke="#d6af60" stroke-width="6" stroke-dasharray="6 2"/><circle cx="50" cy="50" r="9" stroke="#f9da8c" fill="#332542" stroke-width="4"/><path fill="#d8a34e" stroke="#fff1ba" stroke-width="2" d="M50 46 79 65 50 98 21 65Z"/><path fill="#25659a" d="M50 52 72 66 50 90 28 66Z"/><path fill="#64efe7" d="M50 52 56 66 50 90 41 66Z"/><path fill="#fff" d="M50 52 41 66 28 66Z"/>'},
  mail:{name:'Kolczuga',desc:'+5% HP i DEF',art:'<path d="M25 14 38 9Q50 29 62 9L75 14 94 37 78 51 71 42V87H29V42L22 51 6 37Z" fill="#758aa8" stroke="#f5d399" stroke-width="3"/>'+Array.from({length:7},(_,i)=>'<path transform="translate(0 '+(i*8)+')" d="M31 27q5 10 10 0q5 10 10 0q5 10 10 0q5 10 10 0" fill="none" stroke="#d8e6ff" stroke-width="2"/>').join('')},
@@ -23,7 +24,7 @@ function forgeAction(s,{action,kind,hero}){
  }
  if(typeof kind!=='string'||!Object.hasOwn(FORGE_ITEMS,kind))throw Error('Nieznany projekt.');
  if(action==='craft'){
-  const steel=kind==='amulet'?0:kind==='tunic'?5:10,gems=kind==='amulet'?5:1,linen=kind==='tunic'?1:0;
+  const steel=kind==='amulet'?0:kind==='ring'?2:kind==='tunic'?5:10,gems=kind==='amulet'?5:1,linen=kind==='tunic'?1:0;
   if(s.forged.includes(kind)||s.items.steel<steel||s.items.gems<gems||s.items.linen<linen)throw Error('Przedmiot został już wykuty lub brakuje materiałów.');
   s.items.linen-=linen;s.items.steel-=steel;s.items.gems-=gems;s.forged.push(kind);
  }else if(action==='equip'&&s.forged.includes(kind)&&(hero===null||s.owned.includes(hero))){
@@ -41,8 +42,8 @@ function ownerSelect(key,selected,options=saveData.owned){
 function renderForge(){
  const s=saveData;
  document.getElementById('forgePanel').innerHTML=`<div class="hall-head forge-head">${crest(4)}<div><small>GODBERG · WARSZTAT</small><h2>Kuźnia Boemo</h2><p>Astralna Stal × ${s.items.steel} · Klejnoty z Godbergu × ${s.items.gems} · Królewski Len × ${s.items.linen}</p></div><button class="btn-sm" onclick="openBag()">Ekwipunek</button></div>
- <div class="hall-grid">${Object.entries(FORGE_ITEMS).map(([k,item])=>`<article class="forge-design">${forgeArt(k)}<h3>${item.name}</h3><b>${item.desc}</b><p>${k==='tunic'?'1 Królewski Len, 1 klejnot z Godbergu i 5 szt. Astralnej Stali':k==='amulet'?'5 Klejnotów z Godbergu':'10 szt. Astralnej Stali i 1 klejnot z Godbergu'} · 100 WEB</p>
- ${s.forged.includes(k)?gearPicker(k,'forge-'):`<button class="btn-gold" id="craft-${k}" onclick="forgeDo('craft','${k}')" ${(k==='tunic'?s.items.linen&&s.items.gems&&s.items.steel>=5:k==='amulet'?s.items.gems>=5:s.items.steel>=10&&s.items.gems)?'':'disabled'}>Wykuj</button>`}</article>`).join('')}</div>
+ <div class="hall-grid">${Object.entries(FORGE_ITEMS).map(([k,item])=>`<article class="forge-design">${forgeArt(k)}<h3>${item.name}</h3><b>${item.desc}</b><p>${k==='ring'?'2 szt. Astralnej Stali i 1 klejnot z Godbergu':k==='tunic'?'1 Królewski Len, 1 klejnot z Godbergu i 5 szt. Astralnej Stali':k==='amulet'?'5 Klejnotów z Godbergu':'10 szt. Astralnej Stali i 1 klejnot z Godbergu'} · 100 WEB</p>
+ ${s.forged.includes(k)?gearPicker(k,'forge-'):`<button class="btn-gold" id="craft-${k}" onclick="forgeDo('craft','${k}')" ${(k==='ring'?s.items.steel>=2&&s.items.gems:k==='tunic'?s.items.linen&&s.items.gems&&s.items.steel>=5:k==='amulet'?s.items.gems>=5:s.items.steel>=10&&s.items.gems)?'':'disabled'}>Wykuj</button>`}</article>`).join('')}</div>
  <p>Możesz wykuć po jednym egzemplarzu. Bohater nosi jeden przedmiot. Przy wymianie poprzedni wraca do ekwipunku bez opłat.</p>`;
 }
 function gearPicker(k,prefix=''){

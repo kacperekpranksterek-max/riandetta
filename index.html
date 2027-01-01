@@ -13,9 +13,9 @@
 <link rel="stylesheet" href="src/conclave.css?r=2983ab37f6ee">
 <link rel="stylesheet" href="src/archive.css?r=fa1814859b87">
 <link rel="stylesheet" href="src/active.css?r=7903ef631f89">
-<link rel="stylesheet" href="src/dawn.css?r=10d0203ad27d">
-<link rel="stylesheet" href="src/guild.css?r=2d660bd99fd2">
-<link rel="stylesheet" href="src/update21.css?r=4e8e57293f23">
+<link rel="stylesheet" href="src/dawn.css?r=fa758bfad6eb">
+<link rel="stylesheet" href="src/guild.css?r=46e00bae9cce">
+<link rel="stylesheet" href="src/update21.css?r=e7df55922f9d">
 </head>
 <body data-online="https://urtyuyifrngjukfmkegz.supabase.co" data-public-key="sb_publishable_1wg4yZG3Sh8fsKHSAMKQwg_ojHq7wQF">
 <div id="networkStatus" role="status" hidden>Brak połączenia · czekam na sieć</div>
@@ -59,6 +59,7 @@
     <button class="btn-sm" id="navArena" onclick="showScreen('arenaScreen')" style="border-color:rgba(90,178,232,0.55); color:#7dd3fc;">Arena</button>
     <button class="btn-sm" id="navPvpLive" onclick="showScreen('pvpLiveScreen')" style="border-color:rgba(180,124,252,0.55); color:#d8b4fe;">PvP</button>
     <button class="btn-sm" id="navAchievements" onclick="openAchievementsModal()">Osiągnięcia<span class="cal-dot" id="achDot" style="display:none;"></span></button>
+    <button class="btn-sm" id="navTraining" onclick="openTraining()">Samouczek</button>
     <button class="btn-sm" id="navGuide" onclick="openGuideModal()" title="Ściągawka mechanik">Poradnik</button>
     <button class="btn-sm" id="navGuild" onclick="showScreen('guildScreen')">Gildie</button>
     <button class="btn-sm" id="navForge" onclick="showScreen('forgeScreen')">Kuźnia</button>
@@ -110,6 +111,7 @@
       <p style="font-size:0.86rem; color:var(--muted);">
         Wybór postaci odblokowuje drzewko kampanii jej Traitu (20 poziomów). Możesz rozwijać trzy ścieżki jednocześnie.
       </p>
+      <button class="btn-gold training-start" onclick="openTraining()">Samouczek · ok. 5 minut · +5 złota</button>
       <div class="starter-grid" id="starterGrid"></div>
     </div>
   </div>
@@ -364,6 +366,7 @@
         <span>🏟️ ARENA RIANDETTY — WALKI Z INNYMI GRACZAMI</span>
         <span id="arenaEloBadge" style="font-size:0.86rem; color:var(--gold);">ELO: 1000</span>
       </h3>
+      <details id="arenaLedger"><summary>Historia Areny · ostatnie 20 walk</summary><div id="arenaLog"></div></details>
       <p style="font-size:0.82rem; color:var(--ink-dim);">
         Ustaw swoją drużynę (do 5 posiadanych kart, limit 25 pkt) i zapisz ją jako <strong>Obronę</strong>, aby pojawić się na Arenie. Wybierz przeciwnika z listy i walcz o punkty ELO oraz osiągnięcia PvP!
       </p>
@@ -688,6 +691,7 @@
 <div class="overlay" id="guideOverlay" onclick="if(event.target===this) closeGuideModal()">
   <div class="modal" style="max-width:520px; width:95%;">
     <h2>❓ Ściągawka Mechanik</h2>
+    <button class="btn-gold" onclick="closeGuideModal();openTraining()">Samouczek · ok. 5 minut</button>
     <div class="guide-list">
       <div class="guide-row"><strong>TAUNT (Prowokacja):</strong> Wrogowie muszą atakować tę postać (chyba że atak ma Flankę lub cel ma Oznaczenie).</div>
       <div class="guide-row"><strong>UKRYCIE:</strong> Postaci nie można wybrać jako celu pojedynczego ataku, dopóki żyją inni widoczni sojusznicy.</div>
@@ -747,30 +751,32 @@
 <script src="riandetta-vfx-audio.js?r=db552741233b"></script>
 <script src="src/heroes.js?r=4a794aaf6510"></script>
 <script src="src/teams.js?r=a7257ed5134e"></script>
-<script src="src/guilds.js?r=a052acd3f9ee"></script>
-<script src="src/seasons.js?r=d327671ba468"></script>
-<script src="src/profiles.js?r=8ebfc615c986"></script>
-<script src="src/forge.js?r=6ee254a7b4ae"></script>
-<script src="src/rules.js?r=104565b35c7d"></script>
+<script src="src/guilds.js?r=c031bcc7f205"></script>
+<dialog id="training" aria-label="Samouczek"></dialog>
+<script src="src/training.js?r=5f0234843cb8"></script>
+<script src="src/seasons.js?r=f204b8d47ac7"></script>
+<script src="src/profiles.js?r=f84a079d4408"></script>
+<script src="src/forge.js?r=6a255020e9f3"></script>
+<script src="src/rules.js?r=b32172bffc54"></script>
 <script src="src/world.js?r=6ea48ed19c85"></script>
 <script src="src/circle.js?r=14b071baf636"></script>
 <script src="src/conclave.js?r=1c1730d7172c"></script>
 <script src="src/synergies.js?r=c74598f8a4b0"></script>
-<script src="src/xevik.js?r=16cb90cd9a41"></script>
+<script src="src/xevik.js?r=63c002d6ad82"></script>
 <script src="src/status.js?r=ffa4894d3a64"></script>
 <script src="src/barriers.js?r=26abe97d1ec6"></script>
 <script src="src/story-data.js?r=410aad356086"></script>
 <script src="src/story-two.js?r=9011c988ba2d"></script>
-<script src="src/story.js?r=19af36104d30"></script>
-<script src="src/formation.js?r=2708f21694b0"></script>
+<script src="src/story.js?r=05f023a7b2d8"></script>
+<script src="src/formation.js?r=e428ae186090"></script>
 <script src="src/mixed-balance.js?r=53aee3c9042a"></script>
 <script src="src/escort.js?r=4ff0565165d1"></script>
-<script src="src/competition.js?r=a40d139b0721"></script>
+<script src="src/competition.js?r=ea0c58967bea"></script>
 <script src="src/faction-matchups.js?r=4d6c7c72a3da"></script>
-<script src="src/combat.js?r=ebe93599d7b9"></script>
+<script src="src/combat.js?r=c9b94341aeb3"></script>
 <script src="src/ai.js?r=218fcbd8cdc9"></script>
 <script src="src/music.js?r=5e4da74cbfa1"></script>
-<script src="src/audio.js?r=6d39ebee6311"></script>
+<script src="src/audio.js?r=950ebf62f5b3"></script>
 <script src="src/skill-scenes.js?r=9ecf420667ce"></script>
 <script src="src/skill-animation.js?r=ae452564a503"></script>
 <script src="src/mastery.js?r=4c4fca5a9995"></script>
@@ -780,9 +786,9 @@
 <script src="src/effects.js?r=4f474c3c240d"></script>
 <script src="src/skill-demo.js?r=3908483d97ed"></script>
 <script src="src/storage.js?r=b5ba9f32d030"></script>
-<script src="src/auth.js?r=b191ab222a8b"></script>
+<script src="src/auth.js?r=21a67ccab428"></script>
 <script src="src/nick.js?r=f49d8092aaf3"></script>
-<script src="src/network.js?r=335d6dec0f30"></script>
+<script src="src/network.js?r=916c248a7f85"></script>
 <script src="src/client-update.js?r=0def69214394"></script>
 <script src="src/settlement.js?r=643a0af768ec"></script>
 <script src="src/ui.js?r=9fc76aa69706"></script>
@@ -791,10 +797,10 @@
 <script src="src/campaign.js?r=9536571b7524"></script>
 <script src="src/roster.js?r=d7d027c35121"></script>
 <script src="src/boss.js?r=41449c4c33ee"></script>
-<script src="src/rewards.js?r=3b01fdc4ea4d"></script>
+<script src="src/rewards.js?r=c65e92235fa8"></script>
 <script src="src/shop.js?r=e4065e802bd4"></script>
-<script src="src/inventory.js?r=15963ad6bb4d"></script>
-<script src="src/arena.js?r=437ca2737646"></script>
+<script src="src/inventory.js?r=adced1df140a"></script>
+<script src="src/arena.js?r=79dbe19a8c6d"></script>
 <script src="src/pvp.js?r=340a331aa3d7"></script>
 <script src="src/sandbox.js?r=c5ec7291c674"></script>
 <script src="src/forecast.js?r=550e46997306"></script>
@@ -804,8 +810,8 @@
 <script src="src/timeline.js?r=2aacec874dd7"></script>
 <script src="src/archive.js?r=ad1826773680"></script>
 <script src="src/turn-clock.js?r=acd88d8912f8"></script>
-<script src="src/controller.js?r=0893c689e408"></script>
-<script src="src/guild-ui.js?r=0c53d4b7b29f"></script>
+<script src="src/controller.js?r=760f27410469"></script>
+<script src="src/guild-ui.js?r=0af551c8ee91"></script>
 <script src="src/init.js?r=46e4c758cb30"></script>
 </body>
 </html>

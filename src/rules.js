@@ -69,6 +69,8 @@ function normalizeSave(input) {
   const trees=Object.keys(TREE_HEROES);
   const byTree=fn=>Object.fromEntries(trees.map(t=>[t,fn(t)]));
   s.gold=count(s.gold);
+  s.lesson=Math.min(TRAINING.length,count(s.lesson));
+  s.arenaLog=Array.isArray(s.arenaLog)?s.arenaLog.filter(r=>r&&Number.isSafeInteger(r.at)&&Number.isSafeInteger(r.delta)&&Number.isSafeInteger(r.elo)&&typeof r.opponent==='string'&&['win','loss','draw'].includes(r.result)).slice(0,20):[];
   s.arenaAccrued=count(s.arenaAccrued);
   s.treasury=Object.fromEntries(Object.entries(obj(s.treasury)).flatMap(([k,r])=>
     Object.hasOwn(TREASURY_SOURCES,k)&&(count(r?.gold)||count(r?.xevik))?[[k,{gold:count(r.gold),xevik:count(r.xevik),count:count(r.count)||1}]]:[]));
@@ -96,7 +98,7 @@ function normalizeSave(input) {
   s.xevikUpgrades=Object.fromEntries(names(Object.keys(obj(s.xevikUpgrades))).map(n=>[n,cleanPoints(s.xevikUpgrades[n])]));
   const maxCard=Math.max(3,...STORY_CARDS.map(card=>card.number));
   s.historyCards=Object.fromEntries(names(Object.keys(obj(s.historyCards))).map(n=>[n,levels(s.historyCards[n],maxCard)]));
-  s.forged=list(s.forged,k=>['mail','sword','amulet','tunic'].includes(k));
+  s.forged=list(s.forged,k=>['mail','sword','amulet','tunic','ring'].includes(k));
   s.equipment=singleGear(s.equipment,s.forged,s.owned);
   s.gilded=names(s.gilded).filter(name=>s.owned.includes(name));
   s.pollen=names(s.pollen).filter(name=>s.owned.includes(name));
