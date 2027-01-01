@@ -1,10 +1,10 @@
 const CAL_REWARDS = [
-  { day: 1, type: "gold", amt: 2, label: "2 🪙 Złota" },
-  { day: 2, type: "gold", amt: 3, label: "3 🪙 Złota" },
-  { day: 3, type: "gold", amt: 4, label: "4 🪙 Złota" },
-  { day: 4, type: "gold", amt: 5, label: "5 🪙 Złota" },
-  { day: 5, type: "gold", amt: 6, label: "6 🪙 Złota" },
-  { day: 6, type: "gold", amt: 7, label: "7 🪙 Złota" },
+  { day: 1, type: "gold", amt: 2, label: "2 złota" },
+  { day: 2, type: "gold", amt: 3, label: "3 złota" },
+  { day: 3, type: "gold", amt: 4, label: "4 złota" },
+  { day: 4, type: "gold", amt: 5, label: "5 złota" },
+  { day: 5, type: "gold", amt: 6, label: "6 złota" },
+  { day: 6, type: "gold", amt: 7, label: "7 złota" },
   { day: 7, type: "item", item: "xevik", amt: 1, label: "Xevik" }
 ];
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -62,7 +62,7 @@ function openCalendarModal() {
     const isClaimed = i < saveData.calendar.claimedCount;
     const isReady = ready && i === nextIdx;
     const cls = (r.day === 7 ? "day7 " : "") + (isClaimed ? "claimed" : (isReady ? "ready" : ""));
-    const icon = r.type === "item" ? XEVIK_SVG : "🪙";
+    const icon = r.type === "item" ? XEVIK_SVG : "<i class=gold-coin role=img aria-label=złoto></i>";
     const stTxt = isClaimed ? "✅ Odebrano" : (isReady ? "🎁 Odbierz!" : "🔒");
     return `
       <div class="cal-day ${cls}" onclick="${isReady ? 'claimDailyReward()' : ''}">
@@ -114,47 +114,47 @@ const ACHIEVEMENTS = [
   {id:'story_duo',title:'Dwa rozdziały',desc:'Zbierz obie karty historii dla pięciu bohaterów.',target:5,getVal:(s=currentSave())=>Object.values(s.historyCards||{}).filter(c=>c.includes(1)&&c.includes(2)).length,reward:{type:'xevik',amt:2,label:'2 Xeviki'}},
   ...[[7,20,'Tydzień w Riandetcie'],[30,100,'Niezawodny'],[100,200,'Sto wschodów słońca']].map(([target,amt,title])=>({
     id:'login_'+target,title,desc:'Loguj się przez '+target+' dni z rzędu.',target,getVal:(s=currentSave())=>s.stats.bestLoginStreak||0,
-    reward:{type:'gold',amt,label:'+'+amt+' 🪙'}
+    reward:{type:'gold',amt,label:'+'+amt+' złota'}
   })),
   ...[[1,3,'Pierwszy klucz'],[10,15,'Skarbnik']].map(([target,amt,title])=>({
     id:'open_'+target,title,desc:target===1?'Otwórz Skrzynię Aktywnych.':'Otwórz 10 Skrzyń Aktywnych.',target,getVal:(s=currentSave())=>s.stats.chestsOpened||0,
-    reward:{type:'gold',amt,label:'+'+amt+' 🪙'}
+    reward:{type:'gold',amt,label:'+'+amt+' złota'}
   })),
-  {id:'dual_penta',title:'Dwa oblicza magii',desc:'Zdobądź Hectora i Scorpio.',target:2,getVal:(s=currentSave())=>['Hector','Scorpio'].filter(n=>s.owned.includes(n)).length,reward:{type:'gold',amt:40,label:'+40 🪙'}},
-  {id:'radi_15',title:'Pęknięcie w skale',desc:'Zadaj Radiemu 15 000 obrażeń w jednej walce.',target:15000,getVal:(s=currentSave())=>s.stats.bestBossDmg||0,reward:{type:'gold',amt:30,label:'+30 🪙'}},
+  {id:'dual_penta',title:'Dwa oblicza magii',desc:'Zdobądź Hectora i Scorpio.',target:2,getVal:(s=currentSave())=>['Hector','Scorpio'].filter(n=>s.owned.includes(n)).length,reward:{type:'gold',amt:40,label:'+40 złota'}},
+  {id:'radi_15',title:'Pęknięcie w skale',desc:'Zadaj Radiemu 15 000 obrażeń w jednej walce.',target:15000,getVal:(s=currentSave())=>s.stats.bestBossDmg||0,reward:{type:'gold',amt:30,label:'+30 złota'}},
   {id:'frame_black',title:'Czarno to widzę',desc:'Przegraj pięć kolejnych ataków na Arenie.',target:5,getVal:(s=currentSave())=>s.stats.lossRunBest||0,reward:{type:'xevik',amt:2,label:'Obsydian i 2 Xeviki'}},
   {id:'frame_white',title:'Wychodzę na prostą',desc:'Wygraj pięć kolejnych ataków na Arenie.',target:5,getVal:(s=currentSave())=>s.stats.winRunBest||0,reward:{type:'xevik',amt:2,label:'Biała ramka i 2 Xeviki'}},
   {id:'frame_stripe',title:'Tu i teraz',desc:'Zadaj Radiemu 10 000 obrażeń w jednej walce.',target:10000,getVal:(s=currentSave())=>s.stats.bestBossDmg||0,reward:{type:'gold',amt:10,label:'Pręgi Radiego i 10 złota'}},
   {id:'penta_one',title:'Pentamag 1',desc:'Odblokuj Scorpio.',target:1,getVal:(s=currentSave())=>Number(s.owned.includes('Scorpio')),reward:{type:'gold',amt:50,label:'50 złota'}},
   {id:'penta_two',title:'Pentamag 2',desc:'Odblokuj Hectora.',target:1,getVal:(s=currentSave())=>Number(s.owned.includes('Hector')),reward:{type:'gold',amt:50,label:'50 złota'}},
-  { id: "first_win",    title: "Pierwsze Zwycięstwo", desc: "[PvP] Wygraj swoją pierwszą walkę z innym graczem.", target: 1,    getVal: (saveData=currentSave()) => (saveData.stats && saveData.stats.wins) || 0, reward: { type: "gold", amt: 5, label: "+5 🪙" } },
-  { id: "wins_10",      title: "Zaprawiony w Boju",   desc: "[PvP] Wygraj 10 walk z innymi graczami.", target: 10,   getVal: (saveData=currentSave()) => (saveData.stats && saveData.stats.wins) || 0, reward: { type: "gold", amt: 10, label: "+10 🪙" } },
+  { id: "first_win",    title: "Pierwsze Zwycięstwo", desc: "[PvP] Wygraj swoją pierwszą walkę z innym graczem.", target: 1,    getVal: (saveData=currentSave()) => (saveData.stats && saveData.stats.wins) || 0, reward: { type: "gold", amt: 5, label: "+5 złota" } },
+  { id: "wins_10",      title: "Zaprawiony w Boju",   desc: "[PvP] Wygraj 10 walk z innymi graczami.", target: 10,   getVal: (saveData=currentSave()) => (saveData.stats && saveData.stats.wins) || 0, reward: { type: "gold", amt: 10, label: "+10 złota" } },
   { id: "wins_50",      title: "Weteran Riandetty",   desc: "[PvP] Wygraj 50 walk z innymi graczami.", target: 50,   getVal: (saveData=currentSave()) => (saveData.stats && saveData.stats.wins) || 0, reward: { type: "xevik", amt: 2, label: "+2 🍑 Xevik" } },
   { id: "wins_100",     title: "Niepokonany",         desc: "[PvP] Wygraj 100 walk z innymi graczami.", target: 100,  getVal: (saveData=currentSave()) => (saveData.stats && saveData.stats.wins) || 0, reward: { type: "xevik", amt: 3, label: "+3 🍑 Xevik" } },
-  { id: "flawless",     title: "Bez Strat",           desc: "[PvP] Wygraj walkę (min. 3v3) bez utraty bohatera.", target: 1,    getVal: (saveData=currentSave()) => (saveData.stats && saveData.stats.flawlessWins) || 0, reward: { type: "gold", amt: 10, label: "+10 🪙" } },
+  { id: "flawless",     title: "Bez Strat",           desc: "[PvP] Wygraj walkę (min. 3v3) bez utraty bohatera.", target: 1,    getVal: (saveData=currentSave()) => (saveData.stats && saveData.stats.flawlessWins) || 0, reward: { type: "gold", amt: 10, label: "+10 złota" } },
   { id: "flawless_10",  title: "Perfekcyjny Taktyk",  desc: "[PvP] Wygraj 10 walk (min. 3v3) bez utraty bohatera.", target: 10,   getVal: (saveData=currentSave()) => (saveData.stats && saveData.stats.flawlessWins) || 0, reward: { type: "xevik", amt: 2, label: "+2 🍑 Xevik" } },
   { id: "big_hit",      title: "Potężny Cios",        desc: "[PvP] Zadaj min. 800 obrażeń jednym uderzeniem.", target: 800,  getVal: (saveData=currentSave()) => (saveData.stats && saveData.stats.maxHit) || 0, reward: { type: "xevik", amt: 1, label: "+1 🍑 Xevik" } },
   { id: "big_hit_1400", title: "Niszczyciel",         desc: "[PvP] Zadaj min. 1400 obrażeń jednym uderzeniem.", target: 1400, getVal: (saveData=currentSave()) => (saveData.stats && saveData.stats.maxHit) || 0, reward: { type: "xevik", amt: 2, label: "+2 🍑 Xevik" } },
-  { id: "crits_50",     title: "Mistrz Krytyków",     desc: "[PvP] Traf 50 ciosów krytycznych w walkach z graczami.", target: 50,   getVal: (saveData=currentSave()) => (saveData.stats && saveData.stats.crits) || 0, reward: { type: "gold", amt: 12, label: "+12 🪙" } },
-  { id: "ults_50",      title: "Władca Mocy",         desc: "[PvP] Użyj umiejętności Ultimate 50 razy w walkach z graczami.", target: 50,   getVal: (saveData=currentSave()) => (saveData.stats && saveData.stats.ultsUsed) || 0, reward: { type: "gold", amt: 12, label: "+12 🪙" } },
-  { id: "heroes_15",    title: "Rekruter",            desc: "Zbierz 15 bohaterów w kolekcji.", target: 15,   getVal: (saveData=currentSave()) => (saveData.owned || []).length, reward: { type: "gold", amt: 10, label: "+10 🪙" } },
+  { id: "crits_50",     title: "Mistrz Krytyków",     desc: "[PvP] Traf 50 ciosów krytycznych w walkach z graczami.", target: 50,   getVal: (saveData=currentSave()) => (saveData.stats && saveData.stats.crits) || 0, reward: { type: "gold", amt: 12, label: "+12 złota" } },
+  { id: "ults_50",      title: "Władca Mocy",         desc: "[PvP] Użyj umiejętności Ultimate 50 razy w walkach z graczami.", target: 50,   getVal: (saveData=currentSave()) => (saveData.stats && saveData.stats.ultsUsed) || 0, reward: { type: "gold", amt: 12, label: "+12 złota" } },
+  { id: "heroes_15",    title: "Rekruter",            desc: "Zbierz 15 bohaterów w kolekcji.", target: 15,   getVal: (saveData=currentSave()) => (saveData.owned || []).length, reward: { type: "gold", amt: 10, label: "+10 złota" } },
   { id: "heroes_35",    title: "Dowódca Armii",       desc: "Zbierz 35 bohaterów w kolekcji.", target: 35,   getVal: (saveData=currentSave()) => (saveData.owned || []).length, reward: { type: "xevik", amt: 2, label: "+2 🍑 Xevik" } },
   { id: "heroes_60",    title: "Legenda Kontynentu",  desc: "Zbierz 60 bohaterów w kolekcji.", target: 60,   getVal: (saveData=currentSave()) => (saveData.owned || []).length, reward: { type: "xevik", amt: 3, label: "+3 🍑 Xevik" } },
   { id: "heroes_92",    title: "Panteon Riandetty",   desc: "Zbierz wszystkich 92 bohaterów.", target: 92,   getVal: (saveData=currentSave()) => (saveData.owned || []).length, reward: { type: "xevik", amt: 5, label: "+5 🍑 Xevik" } },
   { id: "tree_1",       title: "Mistrz Traitu",       desc: "Ukończ 1 drzewko kampanii (20/20).", target: 1,    getVal: (saveData=currentSave()) => Object.values(saveData.cleared || {}).filter(a => (a || []).length >= 20).length, reward: { type: "xevik", amt: 1, label: "+1 🍑 Xevik" } },
   { id: "trees_3",      title: "Zdobywca Drzewek",    desc: "Ukończ 3 drzewka kampanii (20/20).", target: 3,    getVal: (saveData=currentSave()) => Object.values(saveData.cleared || {}).filter(a => (a || []).length >= 20).length, reward: { type: "xevik", amt: 2, label: "+2 🍑 Xevik" } },
-  { id: "trees_6",      title: "Władca Szlaków",      desc: "Ukończ 6 drzewek kampanii (20/20).", target: 6,    getVal: (saveData=currentSave()) => Object.values(saveData.cleared || {}).filter(a => (a || []).length >= 20).length, reward: { type: "gold", amt: 25, label: "+25 🪙" } },
+  { id: "trees_6",      title: "Władca Szlaków",      desc: "Ukończ 6 drzewek kampanii (20/20).", target: 6,    getVal: (saveData=currentSave()) => Object.values(saveData.cleared || {}).filter(a => (a || []).length >= 20).length, reward: { type: "gold", amt: 25, label: "+25 złota" } },
   { id: "trees_11",     title: "Zjednoczyciel",       desc: "Ukończ wszystkie 11 drzewek kampanii (20/20).", target: 11,   getVal: (saveData=currentSave()) => Object.values(saveData.cleared || {}).filter(a => (a || []).length >= 20).length, reward: { type: "xevik", amt: 5, label: "+5 🍑 Xevik" } },
-  { id: "fire_10",      title: "Chrzest Ognia",       desc: "Ukończ 10 poziomów „Riandetta w ogniu”.", target: 10,   getVal: (saveData=currentSave()) => (saveData.fireCleared || []).length, reward: { type: "gold", amt: 15, label: "+15 🪙" } },
+  { id: "fire_10",      title: "Chrzest Ognia",       desc: "Ukończ 10 poziomów „Riandetta w ogniu”.", target: 10,   getVal: (saveData=currentSave()) => (saveData.fireCleared || []).length, reward: { type: "gold", amt: 15, label: "+15 złota" } },
   { id: "fire_25",      title: "Serce Płomieni",      desc: "Ukończ 25 poziomów „Riandetta w ogniu”.", target: 25,   getVal: (saveData=currentSave()) => (saveData.fireCleared || []).length, reward: { type: "xevik", amt: 3, label: "+3 🍑 Xevik" } },
   { id: "fire_40",      title: "Pogromca Ognia",      desc: "Ukończ wszystkie 40 poziomów „Riandetta w ogniu”.", target: 40,   getVal: (saveData=currentSave()) => (saveData.fireCleared || []).length, reward: { type: "xevik", amt: 5, label: "+5 🍑 Xevik" } },
-  { id: "hist_10",      title: "Kronikarz",           desc: "Zbierz 10 Kart Historii.", target: 10,   getVal: (saveData=currentSave()) => Object.values(saveData.historyCards || {}).reduce((s, a) => s + (a || []).length, 0), reward: { type: "gold", amt: 15, label: "+15 🪙" } },
+  { id: "hist_10",      title: "Kronikarz",           desc: "Zbierz 10 Kart Historii.", target: 10,   getVal: (saveData=currentSave()) => Object.values(saveData.historyCards || {}).reduce((s, a) => s + (a || []).length, 0), reward: { type: "gold", amt: 15, label: "+15 złota" } },
   { id: "xevik_21",     title: "Pełnia Mocy",         desc: "Rozwiń dowolnego bohatera do 21/21 pkt Xevika.", target: 21,   getVal: (saveData=currentSave()) => {
     const upgs = Object.values(saveData.xevikUpgrades || {});
     let mx = 0;
     upgs.forEach(u => { const s = (u.hp||0)+(u.atk||0)+(u.def||0)+(u.init||0)+(u.crt||0)+(u.evd||0)+(u.prc||0); if (s > mx) mx = s; });
     return mx;
-  }, reward: { type: "gold", amt: 20, label: "+20 🪙" } },
+  }, reward: { type: "gold", amt: 20, label: "+20 złota" } },
   { id: "xevik_team",   title: "Elitarna Piątka",     desc: "Rozwiń 5 bohaterów do 21/21 pkt Xevika.", target: 5,    getVal: (saveData=currentSave()) => {
     return Object.values(saveData.xevikUpgrades || {}).filter(u => ((u.hp||0)+(u.atk||0)+(u.def||0)+(u.init||0)+(u.crt||0)+(u.evd||0)+(u.prc||0)) >= 21).length;
   }, reward: { type: "xevik", amt: 4, label: "+4 🍑 Xevik" } }
@@ -202,7 +202,7 @@ function openAchievementsModal() {
           <div class="ach-prog">Postęp: ${val} / ${a.target}</div>
         </div>
         <div class="ach-act">
-          <span class="ach-rew">${a.reward.label}</span>
+          <span class="ach-rew">${a.reward.label.replace(' złota',' <i class=gold-coin role=img aria-label=złoto></i>')}</span>
           ${claimed
             ? `<button class="btn-sm" disabled style="color:var(--green);">Odebrano</button>`
             : (ready

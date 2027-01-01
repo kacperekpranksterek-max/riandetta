@@ -22,7 +22,7 @@ button:active:not(:disabled){filter:brightness(.85)}
 .box h3,.modal h2,dialog h2{color:#f4d89d;letter-spacing:.055em;line-height:1.3}
 .box h3{flex-wrap:wrap;gap:8px}
 .modal,dialog{max-height:90dvh;overflow-y:auto;overscroll-behavior:contain}
-body:has(.overlay.show,#imgZoomOverlay.show,dialog[open]){overflow:hidden}
+body:has(.overlay.show,dialog[open]){overflow:hidden}
 dialog{margin:auto;padding:26px;width:min(380px,92vw);border-radius:8px}
 dialog::backdrop{background:#050a12db}
 dialog form{display:grid;gap:20px}
@@ -134,9 +134,6 @@ header{background:#0d1622f7;gap:8px;padding:8px 2vw;border-bottom-color:#967545}
   .tree-heroes-row{gap:4px}
   .tree-heroes-row>*{overflow-wrap:anywhere}
   .modal{padding:14px;width:96%}
-  #imgZoomOverlay{padding:8px}
-  .zoom-layout{width:100%;max-height:95dvh}
-  .zoom-img-col,.zoom-hist-panel,.zoom-upg-panel{flex:none}
   body:has(#battleScreen.active) .title{display:none}
   #battleControls{width:100%;gap:3px;justify-content:center}
   #battleControls button{font-size:.74rem;min-height:36px;padding:5px}
@@ -187,7 +184,6 @@ body:has(#battleScreen.active,.overlay.show,dialog[open]) .ach-banner{display:no
   .slot .s-meta{font-size:.64rem}
   .slot-row{grid-template-columns:repeat(5,minmax(0,1fr))}
   .box .roster-controls select,.box .roster-controls input{min-width:min(100%,150px)}
-  .zoom-layout{overscroll-behavior:contain}
 }
 @media(max-height:740px) and (max-width:720px){
   .u-portrait-clean{height:9dvh}
@@ -259,7 +255,8 @@ body:has(#battleScreen.active) #resumeRoom{display:none}
 .unit .inspect-art:hover,.unit .inspect-art:focus-visible{background:#654826;border-color:#ffc56b}
 #portraitView{width:fit-content;background:#0b141e;padding:5px;max-width:96vw;border:1px solid #e6bc76;border-radius:10px;color:#ffe5a7}
 #portraitView::backdrop{background:#02060de0}
-#portraitView img{display:block;max-height:82dvh;max-width:90vw;object-fit:contain;cursor:zoom-out;border-radius:6px}
+button.hm-portrait{display:block;padding:0;cursor:zoom-in}
+#portraitView img{display:block;width:auto;max-height:min(82dvh,calc(100dvh - 106px));max-width:90vw;object-fit:contain;cursor:zoom-out;border-radius:6px}
 #portraitView form{display:flex;align-items:center;justify-content:space-between;padding:6px;gap:12px}
 #portraitView strong{font:600 1.2rem Georgia}
 .unit .statuses{position:static;align-content:start;max-height:46px;overflow-y:auto}
@@ -375,3 +372,7 @@ input,textarea,[contenteditable=true]{user-select:text;-webkit-user-select:text;
 .practice-modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
 .practice-modes label{display:grid;gap:6px;color:#ffe1a0}
 .practice-modes select{width:100%;min-width:0}
+
+/* A minted coin, independent of OS emoji fonts. */
+i.gold-coin{font-size:inherit;position:relative;display:inline-block;width:1em;height:1em;min-width:12px;min-height:12px;vertical-align:-.12em;flex:none;border-radius:50%;border:1px solid #855019;background:linear-gradient(140deg,#fff8a0 15%,#f6bb36 48%,#b86a0d 85%);box-shadow:inset 0 0 0 .08em #ffe277,0 1px 0 #703907;pointer-events:none}
+i.gold-coin::before{content:"";position:absolute;inset:23%;background:linear-gradient(135deg,#9a5410 48%,#fff5a8 50%);transform:rotate(45deg);border:1px solid #a36112;border-radius:1px}

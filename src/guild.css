@@ -327,3 +327,6 @@ body:has(#battleScreen.active){overflow-anchor:none}
  .hall .toro h2,.hall .toro p{margin:0}
  .hall .toro p,.hall .toro strong{grid-column:1/-1}
 }
+
+.hall-row .guild-profile{background:transparent;color:#ffe4a0;border:none;padding:.38em .1em;cursor:pointer;font:inherit;font-weight:700;overflow-wrap:anywhere;text-align:left;text-decoration:underline;text-decoration-color:#c89a54aa;text-underline-offset:.2em}
+.hall-row .guild-profile:is(:hover,:focus-visible){color:#fff;text-decoration-color:currentColor}

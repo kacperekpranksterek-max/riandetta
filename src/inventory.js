@@ -40,7 +40,7 @@ function chestOffer(){
  <div class="loot-art">${treasureArt}</div><strong>Skrzynia Aktywnych</strong>
  <small>Pierwsza za 1 złoto każdego dnia, kolejne po 10. Odnowienie o 00:00 w Warszawie.</small>
  ${chestOdds()}
- <button class="btn-gold" id="buyChest" data-price="${price}" onclick="chestAction(${price})" ${chestBusy||saveData.gold<price?'disabled':''}>Kup za ${price} 🪙</button>
+ <button class="btn-gold" id="buyChest" data-price="${price}" onclick="chestAction(${price})" ${chestBusy||saveData.gold<price?'disabled':''}>Kup za ${price} <i class=gold-coin role=img aria-label=złoto></i></button>
  <button class="btn-sm" onclick="openBag()">W ekwipunku · ${saveData.items.chests}</button></article>`;
 }
 const goldMedal='<svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="35" fill="#ad6428" stroke="#fff1a9" stroke-width="4"/><circle cx="40" cy="39" r="28" fill="#ffce55" stroke="#a56a24" stroke-width="2"/><path d="M40 11 47 32 64 40 47 46 40 67 33 46 16 40 33 32Z" fill="#ffe999" stroke="#cd8528" stroke-width="3"/></svg>';
@@ -104,7 +104,7 @@ async function chestAction(price){
   settled=true;
   if(buying){
    SFX.click();
-   document.getElementById('shopMessage').textContent='Dodano do ekwipunku · Skrzynia Aktywnych × 1 za '+price+' 🪙';
+   document.getElementById('shopMessage').textContent='Dodano do ekwipunku · Skrzynia Aktywnych × 1 za '+price+' złota';
   }else{
    document.getElementById('shopMessage').textContent='';
    playBattleSample('treasure',{volume:.46,priority:3,channel:'ui'});

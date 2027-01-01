@@ -44,8 +44,8 @@ function avatarImgHtml(name, pos, idAttr = "") {
 }
 function updateTopBar() {
   if (!saveData) return;
-  document.getElementById("goldBadge").textContent = `🪙 ${saveData.gold} Złota`;
-  document.getElementById("shopGold").textContent = `${saveData.gold} 🪙`;
+  document.getElementById("goldBadge").innerHTML = `<i class=gold-coin role=img aria-label=złoto></i> ${saveData.gold} Złota`;
+  document.getElementById("shopGold").innerHTML = `${saveData.gold} <i class=gold-coin role=img aria-label=złoto></i>`;
   const ub = document.getElementById("userBadge");
   if (ub && currentUser) {
     const disp = escapeHtml(currentDisplayName);
@@ -452,10 +452,7 @@ function refreshHeroSheet(){
     openHeroModal(body.dataset.hero);
     body.parentElement.scrollTop=y;
   }
-  if(document.getElementById("imgZoomOverlay").classList.contains("show")){
-    const key=document.getElementById("imgZoomEl").dataset.hero;
-    if(key)openImgZoom(document.getElementById("imgZoomEl").parentElement,key);
-  }
+
 }
 function openHeroModal(name,inspected=null,newVolume=0) {
   SFX.click();
@@ -489,7 +486,7 @@ function openHeroModal(name,inspected=null,newVolume=0) {
      <button onclick="closeHeroModal()" aria-label="Zamknij kartę bohatera">×</button></nav>`:''}
     ${newVolume?'<div class="story-reveal"><small>NOWA KARTA · TOM '+'I'.repeat(newVolume)+'</small>'+storyVolume(h,ALL_STORIES.find(c=>c.hero===name&&c.number===newVolume))+'</div>':''}
     <div class="hm-top${saveData?.gilded?.includes(h.name)?' gilded':''}">
-      <div class="hm-portrait${saveData?.pollen?.includes(h.name)?' pollen':''}" title="Kliknij, aby powiększyć" onclick="openImgZoom(this, '${h.name.replace(/'/g, "\\'")}')">${portraitImgTag(h.name)}${royalFoil(saveData?.gilded?.includes(h.name))}</div>
+      <button type="button" class="hm-portrait${saveData?.pollen?.includes(h.name)?' pollen':''}" title="Kliknij, aby powiększyć" onclick="openImgZoom(this, '${h.name.replace(/'/g, "\\'")}')">${portraitImgTag(h.name)}${royalFoil(saveData?.gilded?.includes(h.name))}</button>
       <div class="hm-meta">
         <div class="hm-name">
           <span>${h.name}</span>
@@ -550,21 +547,10 @@ function closeHeroModal() {
 
 // === POWIĘKSZANIE PORTRETU W KOLEKCJI + PANEL ULEPSZEŃ (XEVIK) ===
 function openImgZoom(containerEl, heroName) {
-  const img = containerEl.querySelector("img");
-  if (!img || img.style.display === "none") return;
+  const img=containerEl.querySelector('img');
+  if(!img||img.style.display==='none')return;
   SFX.click();
-  const h = HERO_BY_NAME[heroName];
-  document.getElementById("imgZoomEl").src = img.src;
-  document.getElementById("imgZoomCaption").textContent = h ? `${h.name} (${h.trait})` : heroName;
-
-  if(!h){document.getElementById("zoomUpgPanel").replaceChildren();document.getElementById("zoomHistPanel").replaceChildren();}
-  if (h) {
-    ensureCalendarData();
-    document.getElementById("zoomHistPanel").innerHTML=storyMarkup(h);
-    document.getElementById("zoomUpgPanel").innerHTML=battle?'':heroUpgrades(h);
-  }
-  document.getElementById('imgZoomEl').dataset.hero=heroName;
-  document.getElementById('imgZoomOverlay').classList.add('show');
+  showPortrait(heroName,img.currentSrc||img.src);
 }
 function heroUpgrades(h){
     if (!saveData.xevikUpgrades) saveData.xevikUpgrades = {};
@@ -577,9 +563,9 @@ function heroUpgrades(h){
       { key: "atk",  lbl: "⚔️ ATK",       val: stats.atk,  pts: upg.atk,  cap: 7 },
       { key: "def",  lbl: "🛡️ DEF",       val: stats.def,  pts: upg.def,  cap: 7 },
       { key: "init", lbl: "⚡ INIT",      val: stats.init, pts: upg.init, cap: 7 },
-      { key: "crt",  lbl: "💥 Kryt",      val: Math.round(stats.crt * 100) + "%", pts: upg.crt, cap: 7 },
-      { key: "evd",  lbl: "💨 Unik",      val: Math.round(stats.evd * 100) + "%", pts: upg.evd, cap: 7 },
-      { key: "prc",  lbl: "🎯 Przebicie", val: Math.round(stats.prc * 100) + "%", pts: upg.prc, cap: 7 }
+      { key: "crt",  lbl: "💥 Kryt",      val: (stats.crt * 100).toLocaleString('pl-PL',{maximumFractionDigits:2}) + "%", pts: upg.crt, cap: 7 },
+      { key: "evd",  lbl: "💨 Unik",      val: (stats.evd * 100).toLocaleString('pl-PL',{maximumFractionDigits:2}) + "%", pts: upg.evd, cap: 7 },
+      { key: "prc",  lbl: "🎯 Przebicie", val: (stats.prc * 100).toLocaleString('pl-PL',{maximumFractionDigits:2}) + "%", pts: upg.prc, cap: 7 }
     ];
     const safeHero = h.name.replace(/'/g, "\\'");
     return `
@@ -601,14 +587,14 @@ function heroUpgrades(h){
       }).join("")}</div>
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:2px;">
         <span style="font-size:0.7rem; color:var(--muted);">Bonusy działają w kampanii i walkach.</span>
-        <button class="btn-sm" ${spent > 0 && (saveData.gold || 0) >= 20 ? '' : 'disabled'} onclick="refundXevikUpgrades('${safeHero}')" title="Koszt resetu: 20 🪙 Złota">↩️ Reset (20 🪙)</button>
+        <button class="btn-sm" ${spent > 0 && (saveData.gold || 0) >= 20 ? '' : 'disabled'} onclick="refundXevikUpgrades('${safeHero}')" title="Koszt resetu: 20 złota">↩️ Reset (20 <i class=gold-coin role=img aria-label=złoto></i>)</button>
       </div>
     `;
 }
 
 function closeImgZoom() {
   SFX.click();
-  document.getElementById("imgZoomOverlay").classList.remove("show");
+  document.getElementById('portraitView').close();
 }
 
 // === KALENDARZ CODZIENNYCH NAGRÓD (7 DNI, CO 24H + XEVIK) ===

@@ -8,13 +8,13 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#06070b">
-<link rel="stylesheet" href="src/base.css?r=a2bacbd699e3">
-<link rel="stylesheet" href="src/theme.css?r=df76e21e6db1">
+<link rel="stylesheet" href="src/base.css?r=aee720c4e02e">
+<link rel="stylesheet" href="src/theme.css?r=bb8fc97ddef9">
 <link rel="stylesheet" href="src/conclave.css?r=2983ab37f6ee">
 <link rel="stylesheet" href="src/archive.css?r=fa1814859b87">
 <link rel="stylesheet" href="src/active.css?r=7903ef631f89">
 <link rel="stylesheet" href="src/dawn.css?r=10d0203ad27d">
-<link rel="stylesheet" href="src/guild.css?r=d26b09f55946">
+<link rel="stylesheet" href="src/guild.css?r=2d660bd99fd2">
 <link rel="stylesheet" href="src/update21.css?r=4e8e57293f23">
 </head>
 <body data-online="https://urtyuyifrngjukfmkegz.supabase.co" data-public-key="sb_publishable_1wg4yZG3Sh8fsKHSAMKQwg_ojHq7wQF">
@@ -41,7 +41,7 @@
   <div class="title">
     <span class="brand">RIANDETTA</span>
     <span class="pill user" id="userBadge" onclick="openProfileModal()" title="Twój Profil (Awatar i Tytuł)">👤 Gracz</span>
-    <span class="pill" id="goldBadge">🪙 0 Złota</span>
+    <span class="pill" id="goldBadge"><i class=gold-coin role=img aria-label=złoto></i> 0 Złota</span>
     <span class="pill" id="xevikBadge" style="display:none; border-color:#fbbf24; background:rgba(251,191,36,0.18);" title="Xevik — rzadki złoty owoc">🍑 0 Xevik</span>
   </div>
   <button class="btn-sm" id="navToggle" aria-controls="mainNav" aria-expanded="false" onclick="toggleNavigation()">☰ Tryby i menu</button>
@@ -507,7 +507,7 @@
     <div class="box">
       <h3>
         <span>🛒 SKLEP RIANDETTY — PRZEDMIOTY I KARTY HISTORII</span>
-        <span style="font-size:0.9rem; color:var(--gold);">Twoje Złoto: <strong id="shopGold">0 🪙</strong></span>
+        <span style="font-size:0.9rem; color:var(--gold);">Twoje Złoto: <strong id="shopGold">0 <i class=gold-coin role=img aria-label=złoto></i></strong></span>
       </h3>
       <div id="shopMessage" role="status"></div>
       <div class="shop-special-grid" id="shopSpecialGrid"></div>
@@ -663,18 +663,6 @@
 </div>
 
 <!-- LIGHTBOX POWIĘKSZENIA PORTRETU + KARTY HISTORII (LEWO) + ULEPSZENIA XEVIK (PRAWO) -->
-<div id="imgZoomOverlay" onclick="if(event.target===this) closeImgZoom()">
-  <div class="zoom-layout" onclick="event.stopPropagation()">
-    <div class="zoom-hist-panel" id="zoomHistPanel"></div>
-    <div class="zoom-img-col">
-      <img id="imgZoomEl" src="" alt="">
-      <div id="imgZoomCaption"></div>
-      <button class="btn-sm" onclick="closeImgZoom()">← Zamknij podgląd</button>
-    </div>
-    <div class="zoom-upg-panel" id="zoomUpgPanel"></div>
-  </div>
-</div>
-
 <!-- DYMEK OPISU EFEKTU (STATUSU) -->
 <div class="status-toast" id="statusToast" role="tooltip" aria-hidden="true">
   <div class="status-toast-title" id="statusToastTitle"></div>
@@ -726,7 +714,7 @@
       <div class="guide-row"><strong>+BUFF / -INIT / RYTM:</strong> +BUFF oznacza aktywne wzmocnienie opisane w umiejętności; -INIT obniża Inicjatywę o 20%; RYTM (Tancerze Ostrzy) daje +5% Uniku za ładunek (max 3) i wzmacnia Ulta.</div>
       <div class="guide-row"><strong>Zmęczenie Leczeniem:</strong> Od 5. rundy (lub od 3. w Krwawej Mgle) leczenie słabnie o 10% co rundę (minimum 20% mocy).</div>
       <div class="guide-row"><strong>Rozpad</strong> Po użyciu „Braku Tlenu” przez Aio cel traci 10% maksymalnego HP na początku każdej swojej tury. Rozpad trwa do końca bitwy, nie kumuluje się i nie znika po oczyszczeniu. Odporność na DoT zapobiega jego nałożeniu.</div>
-      <div class="guide-row"><strong>Zgranie w Arenie i PvP</strong> Przy koszcie od 20 czwórka potrzebuje dwóch powiązanych par, a piątka trzech. Para liczy się raz. Bohaterowie mogą dzielić klasę lub królestwo albo tworzyć Świętą straż. Mogą też współpracować, gdy jeden nakłada efekt, a drugi go wykorzystuje, np. detonuje krwawienie. Jeden bohater może łączyć się z kilkoma innymi. Złoty Sojusz, Zaćmienie Mroku, Strzały Forestilles i Światło Doriusa od razu zapewniają pełne zgranie. Przy koszcie 24–25 za każdą brakującą parę łączny balans HP i ATK spada o 1 punkt procentowy. Brak jakiejkolwiek pary obniża go o jeszcze jeden punkt. Przy koszcie 20–23 stosujemy kolejno 20%, 40%, 60% i 80% tej korekty. Obowiązuje dolny limit bilansu −22%. Powiązania sprawdzisz w podglądzie statystyk.</div>
+      <div class="guide-row"><strong>Zgranie w Arenie i PvP</strong> Przy koszcie od 20 czwórka potrzebuje dwóch powiązanych par, a piątka trzech. Para liczy się raz. Bohaterowie mogą dzielić klasę lub królestwo albo tworzyć Świętą straż. Mogą też współpracować, gdy jeden nakłada efekt, a drugi go wykorzystuje, np. detonuje krwawienie. Jeden bohater może łączyć się z kilkoma innymi. Złoty Sojusz, Zaćmienie Mroku, Strzały Forestilles i Światło Doriusa od razu zapewniają pełne zgranie. Powiązania sprawdzisz w podglądzie statystyk.</div>
       <div class="guide-row"><strong>Synergie i Limit Drużyny:</strong> Maks. 5 postaci i 25 pkt kosztu. Bonusy za Mono Trait (5/5), Królestwo (2–5 kart) i duety/tria kumulują się w limitach aur.</div>
     </div>
     <div style="display:flex; justify-content:center; margin-top:4px;">
@@ -759,22 +747,22 @@
 <script src="riandetta-vfx-audio.js?r=db552741233b"></script>
 <script src="src/heroes.js?r=4a794aaf6510"></script>
 <script src="src/teams.js?r=a7257ed5134e"></script>
-<script src="src/guilds.js?r=4ae69af8ac9a"></script>
-<script src="src/seasons.js?r=6a99a85344b4"></script>
-<script src="src/profiles.js?r=34d3cb3a714e"></script>
+<script src="src/guilds.js?r=a052acd3f9ee"></script>
+<script src="src/seasons.js?r=980004f13ad1"></script>
+<script src="src/profiles.js?r=8ebfc615c986"></script>
 <script src="src/forge.js?r=6ee254a7b4ae"></script>
-<script src="src/rules.js?r=7129a011f58a"></script>
+<script src="src/rules.js?r=3c2b80d44760"></script>
 <script src="src/world.js?r=efa6d388994e"></script>
 <script src="src/circle.js?r=14b071baf636"></script>
 <script src="src/conclave.js?r=1c1730d7172c"></script>
-<script src="src/synergies.js?r=e186d136e181"></script>
-<script src="src/xevik.js?r=a6db1db3e648"></script>
+<script src="src/synergies.js?r=c74598f8a4b0"></script>
+<script src="src/xevik.js?r=16cb90cd9a41"></script>
 <script src="src/status.js?r=ffa4894d3a64"></script>
 <script src="src/barriers.js?r=26abe97d1ec6"></script>
 <script src="src/story-data.js?r=410aad356086"></script>
 <script src="src/story-two.js?r=9011c988ba2d"></script>
-<script src="src/story.js?r=474e896b0f15"></script>
-<script src="src/formation.js?r=62114eb805c4"></script>
+<script src="src/story.js?r=e664d9c78a18"></script>
+<script src="src/formation.js?r=01a831cfcc14"></script>
 <script src="src/mixed-balance.js?r=8bd1c2d2b01a"></script>
 <script src="src/escort.js?r=e74d7f0296ab"></script>
 <script src="src/competition.js?r=a40d139b0721"></script>
@@ -797,27 +785,27 @@
 <script src="src/network.js?r=335d6dec0f30"></script>
 <script src="src/client-update.js?r=0def69214394"></script>
 <script src="src/settlement.js?r=643a0af768ec"></script>
-<script src="src/ui.js?r=9aced6ef0961"></script>
+<script src="src/ui.js?r=9fc76aa69706"></script>
 <script src="src/circle-ui.js?r=0f4ea9294592"></script>
 <script src="src/conclave-ui.js?r=e8dca69c8d00"></script>
-<script src="src/campaign.js?r=b4339b57cd9b"></script>
+<script src="src/campaign.js?r=e6e0d6897ab8"></script>
 <script src="src/roster.js?r=d7d027c35121"></script>
 <script src="src/boss.js?r=41449c4c33ee"></script>
-<script src="src/rewards.js?r=764c3842cd03"></script>
-<script src="src/shop.js?r=2dca21332fea"></script>
-<script src="src/inventory.js?r=dfcadcbc14f0"></script>
+<script src="src/rewards.js?r=3b01fdc4ea4d"></script>
+<script src="src/shop.js?r=e4065e802bd4"></script>
+<script src="src/inventory.js?r=38defb5769ed"></script>
 <script src="src/arena.js?r=437ca2737646"></script>
 <script src="src/pvp.js?r=340a331aa3d7"></script>
 <script src="src/sandbox.js?r=c5ec7291c674"></script>
 <script src="src/forecast.js?r=550e46997306"></script>
 <script src="src/indicators.js?r=7ce47f68280f"></script>
 <script src="src/dawn-fx.js?r=d98804fbefc3"></script>
-<script src="src/battle-ui.js?r=d0be560a2072"></script>
+<script src="src/battle-ui.js?r=7872003848c5"></script>
 <script src="src/timeline.js?r=2aacec874dd7"></script>
 <script src="src/archive.js?r=ad1826773680"></script>
 <script src="src/turn-clock.js?r=acd88d8912f8"></script>
 <script src="src/controller.js?r=0893c689e408"></script>
-<script src="src/guild-ui.js?r=f118ef729c2f"></script>
+<script src="src/guild-ui.js?r=0c53d4b7b29f"></script>
 <script src="src/init.js?r=46e4c758cb30"></script>
 </body>
 </html>

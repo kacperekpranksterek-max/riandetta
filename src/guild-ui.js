@@ -77,6 +77,7 @@ async function guildDo(action,i){
 }
 function drawGuild(panel,v){
  const h=v.hall,esc=escapeHtml;
+ const profileLink=(source,i,name)=>`<button type="button" class="guild-profile" onclick="showPublicProfile('${source}',${i})" title="Profil gracza">${esc(name)}</button>`;
  const button=(action,label,i,off=false)=>`<button class="btn-sm" ${off?'disabled':''} onclick="guildDo('${action}',${i??'undefined'})">${label}</button>`;
  const waiting=v.wait?.until>Date.now();
  const ranking=`<article class="guild-ranking"><h3>Ranking gildii</h3><small>Wybierz gildię, by poznać szczegóły. Ranking według WEB, następnie poziomu.</small>
@@ -99,8 +100,8 @@ function drawGuild(panel,v){
  if(!h){
   panel.innerHTML=header+`${waiting?'<p>Do innej gildii możesz dołączyć od '+new Date(v.wait.until).toLocaleString('pl-PL')+'. Do poprzedniej możesz wrócić od razu.</p>':''}<div class="hall-grid"><article><h3>Załóż gildię</h3><p>${info}</p>
    <input id="guildName" minlength="3" maxlength="28" placeholder="Nazwa gildii" aria-label="Nazwa gildii">
-   ${button('found','Załóż za 20 🪙',null,waiting||saveData.gold<20)}<p>Masz ${saveData.gold} złota. Przyjęcie zaproszenia jest bezpłatne.</p></article>
-   <article><h3>Zaproszenia</h3>${v.inbox.map((g,i)=>'<div class="hall-row">'+crest(g.style)+'<b>'+esc(g.name)+' · poz. '+g.level+'</b>'+button('accept','Dołącz',i,g.size>=20||waiting&&v.wait.id!==g.id)+button('decline','Odrzuć',i)+'</div>').join('')||'<p>Brak nowych zaproszeń.</p>'}</article></div>`+ranking;
+   ${button('found','Załóż za 20 <i class=gold-coin role=img aria-label=złoto></i>',null,waiting||saveData.gold<20)}<p>Masz ${saveData.gold} złota. Przyjęcie zaproszenia jest bezpłatne.</p></article>
+   <article><h3>Zaproszenia</h3>${v.inbox.map((g,i)=>'<div class="hall-row">'+crest(g.style)+'<b>'+esc(g.name)+' · poz. '+g.level+'<small>Lider · '+profileLink('inbox',i,g.leader)+'</small></b>'+button('accept','Dołącz',i,g.size>=20||waiting&&v.wait.id!==g.id)+button('decline','Odrzuć',i)+'</div>').join('')||'<p>Brak nowych zaproszeń.</p>'}</article></div>`+ranking;
   return;
  }
  const golemReady=h.level>=3&&!(saveData.golemUntil>Date.now());
@@ -109,7 +110,7 @@ function drawGuild(panel,v){
  <article><h3>Twój wkład · ${full?5:v.tasks.length}/5</h3>
  ${['Rozegraj bitwę na Arenie','Wesprzyj skarbiec','Zaatakuj Radiego','Pokonaj Hordę Toro','Premia za komplet zadań'].map((label,i)=>{
    const ok=i===4?full:done(GUILD_TASKS[i]);
-   return '<div class="hall-row"><span>'+(ok?'✓':'◇')+' '+label+'</span>'+(ok?'<b>+1</b>':i===1?button('tribute','Wpłać 1 🪙',null,saveData.gold<1):(i===0||i===2)?'<button class="btn-sm" onclick="showScreen(\''+(i?'bossScreen':'arenaScreen')+'\')">Idź</button>':'')+'</div>';
+   return '<div class="hall-row"><span>'+(ok?'✓':'◇')+' '+label+'</span>'+(ok?'<b>+1</b>':i===1?button('tribute','Wpłać 1 <i class=gold-coin role=img aria-label=złoto></i>',null,saveData.gold<1):(i===0||i===2)?'<button class="btn-sm" onclick="showScreen(\''+(i?'bossScreen':'arenaScreen')+'\')">Idź</button>':'')+'</div>';
  }).join('')}<small>Odnowienie o 00:00 czasu polskiego</small></article>
  ${crestControls(h,v.mine)}</div>
  <article class="table-tech"><small>TECHNOLOGIE · ${h.available} pkt do wydania</small><h3>Okrągły Stół</h3>
@@ -131,10 +132,10 @@ function drawGuild(panel,v){
  }).join('')}
  ${button('leave',h.size===1?'Rozwiąż gildię':'Opuść gildię')}</article>
  ${v.rank>=2?`<article><h3>Podania · ${v.requests.length}</h3>
- ${v.requests.map((m,i)=>'<div class="hall-row"><span>'+esc(m.name)+' · '+m.web+' WEB</span>'+button('approve','Przyjmij',i,h.size>=20)+button('reject','Odrzuć',i)+'</div>').join('')||'<small>Brak nowych podań</small>'}
+ ${v.requests.map((m,i)=>'<div class="hall-row"><span>'+profileLink('requests',i,m.name)+' · '+m.web+' WEB</span>'+button('approve','Przyjmij',i,h.size>=20)+button('reject','Odrzuć',i)+'</div>').join('')||'<small>Brak nowych podań</small>'}
  <h3>Zaproszenia</h3><p>${info}</p>
  <form onsubmit="refreshGuild(this.elements.q.value);return false"><input name="q" placeholder="Nick gracza" aria-label="Nick gracza"><button class="btn-sm">Szukaj</button></form>
- <div class="hall-scroll">${v.candidates.map((c,i)=>'<div class="hall-row"><span>'+esc(c.name)+'</span>'+button(c.sent?'withdraw':'invite',c.sent?'Cofnij':'Zaproś',i,!c.sent&&h.size>=20)+'</div>').join('')||'Brak wolnych graczy.'}</div></article>`:''}</div><p>Po 14 dniach nieobecności lidera dowództwo przejmuje ostatnio aktywny gracz najwyższej rangi. Marszałek i zastępca zapraszają graczy i usuwają niższe rangi. Zastępca może awansować członka na weterana. Weteran to tytuł honorowy.</p>`+ranking;
+ <div class="hall-scroll">${v.candidates.map((c,i)=>'<div class="hall-row"><span>'+profileLink('candidates',i,c.name)+'</span>'+button(c.sent?'withdraw':'invite',c.sent?'Cofnij':'Zaproś',i,!c.sent&&h.size>=20)+'</div>').join('')||'Brak wolnych graczy.'}</div></article>`:''}</div><p>Po 14 dniach nieobecności lidera dowództwo przejmuje ostatnio aktywny gracz najwyższej rangi. Marszałek i zastępca zapraszają graczy i usuwają niższe rangi. Zastępca może awansować członka na weterana. Weteran to tytuł honorowy.</p>`+ranking;
  const input=panel.querySelector('[name=q]');if(input)input.value=guildQuery;
  if(!done('toro')||golemReady)renderToro();
 }

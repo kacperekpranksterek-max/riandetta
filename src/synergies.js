@@ -2,14 +2,10 @@ function lineupSynergies(list,mode,upgrades=typeof saveData==="undefined"?{}:sav
   const syn=calcTeamSynergies(list);
   if(competitiveMode(mode)&&list.length){
     const cohesion=formationCohesion(list);
-    const value=arenaBonus(list,syn,upgrades,cohesion);
     if(cohesion){
       const {level,goal}=cohesion;
-      const loss=Math.round((arenaBonus(list,syn,upgrades,null)-value)*10)/10;
-      const effect=loss?' · −'+String(loss).replace('.',',')+' p.p. w bilansie':level===goal?' · pełne':'';
-      syn.tags.push({txt:'Zgranie '+level+'/'+goal+effect,cls:level===goal?'gold':'blue'});
+      syn.tags.push({txt:'Zgranie '+level+'/'+goal+(level===goal?' · pełne':''),cls:level===goal?'gold':'blue'});
     }
-    syn.tags.push({txt:'Łączny balans składu · '+(value>0?'+':'')+String(value).replace('.',',')+'% HP i ATK',cls:'gold'});
   }
   return syn;
 }

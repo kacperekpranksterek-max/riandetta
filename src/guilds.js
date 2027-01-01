@@ -136,7 +136,7 @@ function guildView(players,a,query=''){
   view.wait=s.guildWait;
   for(const owner of players){
    const g=owner.save.guild;
-   if(g?.hall?.sent.includes(guildKey(a)))view.inbox.push(hallInfo(guildList(players,g.id)));
+   if(g?.hall?.sent.includes(guildKey(a)))view.inbox.push({...hallInfo(guildList(players,g.id)),profile:publicProfile(owner,false,g.hall.name)});
   }
   return view;
  }
@@ -150,11 +150,12 @@ function guildView(players,a,query=''){
  if(view.rank>=2){
   const hall=list.find(m=>m.save.guild.hall).save.guild.hall;
   view.requests=players.filter(p=>!p.save.guild&&p.save.guildApplications?.includes(group.id))
-    .map(p=>({id:guildKey(p),name:visibleNick(p),web:webScore(p.save)}));
+    .map(p=>({id:guildKey(p),name:visibleNick(p),web:webScore(p.save),profile:publicProfile(p)}));
   const search=String(query).toLocaleLowerCase('pl').trim().slice(0,40);
   view.candidates=players.filter(p=>!p.save.guild&&visibleNick(p).toLocaleLowerCase('pl').includes(search))
-    .map(p=>({id:guildKey(p),name:visibleNick(p),sent:hall.sent.includes(guildKey(p))}))
-    .sort((x,y)=>Number(y.sent)-Number(x.sent)||x.name.localeCompare(y.name,'pl')).slice(0,40);
+    .map(p=>({id:guildKey(p),name:visibleNick(p),sent:hall.sent.includes(guildKey(p)),player:p}))
+    .sort((x,y)=>Number(y.sent)-Number(x.sent)||x.name.localeCompare(y.name,'pl')).slice(0,40)
+    .map(({player,...entry})=>({...entry,profile:publicProfile(player)}));
  }
  return view;
 }

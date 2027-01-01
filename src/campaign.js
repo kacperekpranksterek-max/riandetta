@@ -144,7 +144,7 @@ function renderCampaign() {
     const isCurrent = isUnlocked && !isCleared && (st.num === maxCleared + 1);
     const cls = isCleared ? "cleared" : (isCurrent ? "current" : (isUnlocked ? "" : "locked"));
 
-    let rew = isCleared ? "✅ Złoto odebrane" : `+${campaignGold(st.num)} 🪙${st.num===20?" i 1 Xevik":""}`;
+    let rew = isCleared ? "✅ Złoto odebrane" : `+${campaignGold(st.num)} <i class=gold-coin role=img aria-label=złoto></i>${st.num===20?" i 1 Xevik":""}`;
     if (st.unlockHero) {
       const hasH = saveData.owned.includes(st.unlockHero);
       rew += ` • ${hasH ? '✅' : '🎁'} ${st.unlockHero}`;
@@ -360,7 +360,7 @@ function renderFireCampaign() {
     return;
   }
 
-  lockMsg.innerHTML = `🔥 Wybierz dowolne <strong>5 posiadanych postaci</strong> (limit 25 pkt) i zmierz się z 40 elitarnymi poziomami. Za każde pierwsze przejście dostajesz <strong>+2 🪙 Złota</strong>, a co 4 walki odblokowujesz potężnego bohatera!`;
+  lockMsg.innerHTML = `🔥 Wybierz dowolne <strong>5 posiadanych postaci</strong> (limit 25 pkt) i zmierz się z 40 elitarnymi poziomami. Za każde pierwsze przejście dostajesz <strong>+2 <i class=gold-coin role=img aria-label=złoto></i> Złota</strong>, a co 4 walki odblokowujesz potężnego bohatera!`;
   content.style.display = "flex";
 
   // Keep only owned heroes in fireTeamPick
@@ -392,7 +392,7 @@ function renderFireCampaign() {
     const isCurrent = isUnlocked && !isCleared && (st.num === maxCleared + 1);
     const cls = "fire-stage " + (isCleared ? "cleared" : (isCurrent ? "current" : (isUnlocked ? "" : "locked")));
 
-    let rew = isCleared ? "✅ Złoto odebrane" : "+2 🪙";
+    let rew = isCleared ? "✅ Złoto odebrane" : "+2 <i class=gold-coin role=img aria-label=złoto></i>";
     if (st.unlockHero) {
       const hasH = saveData.owned.includes(st.unlockHero);
       rew += ` • ${hasH ? '✅' : '🎁'} ${st.unlockHero}`;

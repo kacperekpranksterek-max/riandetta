@@ -47,7 +47,7 @@ function refundXevikUpgrades(heroName) {
   if (total <= 0) return;
   const resetCost = 20;
   if ((saveData.gold || 0) < resetCost) {
-    alert(`Reset Xevików kosztuje ${resetCost} 🪙 Złota!`);
+    alert(`Reset Xevików kosztuje ${resetCost} złota!`);
     return;
   }
   saveData.gold -= resetCost;

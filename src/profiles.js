@@ -63,7 +63,7 @@ function publicProfile(a,own=false,guildName=null){
 }
 function localPlayer(key,entry){
  const s=normalizeSave(entry.save),a=s.arena||{};
- return {username:key,display_name:visibleNick({display_name:entry.displayName||key}),save:s,team_cards:a.team||[],elo:a.elo??1000,wins:a.wins||0,losses:a.losses||0,draws:a.draws||0};
+ return {username:key,display_name:visibleNick({display_name:entry.displayName||key}),save:s,team_cards:a.team||[],elo:arenaRating(a.elo),wins:a.wins||0,losses:a.losses||0,draws:a.draws||0};
 }
 function rankName(p,index,source){
  return '<button class="rank-name" onclick="showPublicProfile(\''+source+'\','+index+')"><span class="user-av-mini ring-'+p.frame+'">'+
@@ -78,7 +78,8 @@ function profileStats(p){
  '<h3>Najczęściej grani bohaterowie</h3><div class="top-lineup">'+(p.team.map(n=>'<span title="'+n+'">'+thumbImgTag(n)+'</span>').join('')||'Lista pojawi się po pierwszej walce.')+'</div>';
 }
 function showPublicProfile(source,i){
- const p=(source==='arena'?arenaRows:bossRows)[i]?.profile;
+ const rows=['candidates','requests','inbox'].includes(source)?guildState?.[source]:source==='arena'?arenaRows:bossRows;
+ const p=rows?.[i]?.profile;
  if(!p)return;
  flushAvatar();dragController?.abort();
  document.getElementById('profileBody').innerHTML='<div class="public-intro"><div class="prof-av-preview ring-'+p.frame+'">'+framedPortrait(p.frame,p.avatar?avatarImgHtml(p.avatar,p.avatarPos):'♟')+'</div><h2>'+escapeHtml(p.name)+'</h2></div>'+profileStats(p);

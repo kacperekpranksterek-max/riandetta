@@ -16,10 +16,14 @@ function inspectPortrait(event,id){
   event.stopPropagation();
   const unit=getUnit(id);
   if(!unit)return;
+  showPortrait(unit.name,getImgCandidates(unit.name)[0]);
+}
+function showPortrait(name,src){
   const dialog=document.getElementById('portraitView'),img=dialog.querySelector('img');
-  dialog.querySelector('strong').textContent=img.alt=unit.name;
-  img.src=getImgCandidates(unit.name)[0];
-  dialog.showModal();
+  dialog.querySelector('strong').textContent=img.alt=name;
+  img.src=src;
+  if(!dialog.open)dialog.showModal();
+  dialog.scrollTop=0;
 }
 function inspectActive(){
   const u=getUnit(activeUnitId);
@@ -218,7 +222,7 @@ function checkEnd() {
       if (firstClear) {
         progress.cleared[trait].push(num);
         bankReward(progress,'campaign',campaignGold(num),+(num===20));
-        rewHtml += `<div>+${campaignGold(num)} 🪙 złota ${num===20?"i 1 Xevik ":""}· odbierz w Skarbcu</div>`;
+        rewHtml += `<div>+${campaignGold(num)} <i class=gold-coin role=img aria-label=złoto></i> złota ${num===20?"i 1 Xevik ":""}· odbierz w Skarbcu</div>`;
       } else {
         rewHtml += `<div style="color:var(--muted); font-size:0.78rem;">Poziom już wcześniej ukończony.</div>`;
       }
@@ -235,7 +239,7 @@ function checkEnd() {
       if (firstClear) {
         progress.fireCleared.push(num);
         bankReward(progress,'fire',2);
-        rewHtml += `<div>+2 🪙 złota · odbierz w Skarbcu</div>`;
+        rewHtml += `<div>+2 <i class=gold-coin role=img aria-label=złoto></i> złota · odbierz w Skarbcu</div>`;
       } else {
         rewHtml += `<div style="color:var(--muted); font-size:0.78rem;">Poziom już wcześniej ukończony.</div>`;
       }

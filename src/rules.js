@@ -11,7 +11,11 @@ for (const row of window.RIANDETTA_BALANCE_CSV.trim().split(/\r?\n/).slice(1)) {
   if (h.ult) [h.ult.cd,h.ult.mult] = [stats[12],stats[14]];
   const config = window.RIANDETTA_XEVIK_CUSTOM[name] || window.RIANDETTA_XEVIK_TEMPLATES[template];
   if (!config) throw Error('Brak szablonu '+name);
-  templates.set(name,config);
+  // Scale per-point bonuses once, including the individual hero templates.
+  const scaled={...config};
+  for(const [key,factor] of Object.entries({hpPct:1.6,atkPct:1.45,defPct:1.6,initFlat:1.3,crtPp:1.45,evdPp:1.35,prcPp:1.5}))
+    scaled[key]=Math.round(config[key]*factor*10000)/10000;
+  templates.set(name,Object.freeze(scaled));
 }
 if (templates.size!==HEROES.length) throw Error('Niepełny arkusz balansu');
 // The dossier and action bar share the coefficients used in Battle.act.

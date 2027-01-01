@@ -7,7 +7,7 @@ function periods(now=Date.now()){
  return {day,week:d.toISOString().slice(0,10)};
 }
 function dailyPrize(rank){
- return rank<1?0:rank===1?20:rank===2?15:rank===3?12:rank<=10?10:rank<=20?8:0;
+ return rank<1?0:rank===1?30:rank===2?25:rank===3?20:rank<=10?15:rank<=20?10:0;
 }
 function ladder(players){
  return players.filter(a=>Array.isArray(a.team_cards)&&validTeam(a.team_cards.map(n=>HERO_BY_NAME[n]),a.save.owned,25,a.save.fusion))
@@ -61,16 +61,30 @@ function authorizeAttack(players,a,opponent){
  const repeat=day.hits[opponent]=(Object.hasOwn(day.hits,opponent)?day.hits[opponent]:0)+1;
  return {candidate,ticket:{day:day.day,guildMember:a.save.guild?.member,repeat,elo:a.elo,other:candidate.elo,opponent}};
 }
+function arenaRating(value){
+ return Number.isFinite(value)?Math.max(800,value):1000;
+}
+function eloTransfer(elo,other,outcome,repeat,k=28){
+ // Emphasize upsets gradually. Bound the maximum swing and keep repeat discounts.
+ const expected=1/(1+10**((other-elo)/300));
+ const scale=k+Math.min(6,Math.abs(elo-other)/60);
+ const change=scale*(repeat<=1?1:repeat===2?.75:.25)*(outcome-expected);
+ return Math.sign(change)*Math.round(Math.abs(change))||0;
+}
 function eloDelta(elo,other,outcome,repeat,k=28){
- const expected=1/(1+10**((other-elo)/400));
- return Math.round(k*(repeat<=1?1:repeat===2?.75:.25)*(outcome-expected));
+ const rating=arenaRating(elo);
+ return Math.max(800-rating,eloTransfer(rating,arenaRating(other),outcome,repeat,k));
 }
 function finishAttack(a,other,ticket,result){
  const s=a.save;
  if(ticket.day!==s.season.day)throw Error('Dzienny okres tej walki już się zakończył.');
  const win=result==='ally',loss=result==='enemy';
- const delta=eloDelta(ticket.elo,ticket.other,win?1:loss?0:.5,ticket.repeat);
- a.elo+=delta;other.elo-=delta;
+ // A defense may have changed either current rating since the attack started.
+ const exchange=eloTransfer(arenaRating(ticket.elo),arenaRating(ticket.other),win?1:loss?0:.5,ticket.repeat);
+ const previous=arenaRating(a.elo);
+ a.elo=arenaRating(previous+exchange);
+ other.elo=arenaRating(arenaRating(other.elo)-exchange);
+ const delta=a.elo-previous;
  const key=win?'wins':loss?'losses':'draws';
  a[key]=(a[key]||0)+1;
  s.season.completed++;
@@ -87,7 +101,7 @@ function recordRadi(s,damage){
 }
 function seasonText(s){
  const x=s.season;
- return 'Ataki '+(10-x.used)+'/10 · punkty i próby odnawiają się o 00:00 (Warszawa). Co najmniej 1 zakończony atak. Miejsca 1 / 2 / 3 / 4–10 / 11–20 dają 20 / 15 / 12 / 10 / 8 złota. Dzienne nagrody trafiają do Skarbca w poniedziałek o 00:00. ELO wraca wtedy do 1000.';
+ return 'Ataki '+(10-x.used)+'/10 · punkty i próby odnawiają się o 00:00 (Warszawa). Co najmniej 1 zakończony atak. Miejsca 1 / 2 / 3 / 4–10 / 11–20 dają 30 / 25 / 20 / 15 / 10 złota. Dzienne nagrody trafiają do Skarbca w poniedziałek o 00:00. ELO wraca wtedy do 1000. Dolny próg to 800 ELO. Im silniejszy rywal, tym więcej zyskasz za zwycięstwo i mniej stracisz za porażkę.';
 }
 function localSeasons(action){
  const accounts=getAccounts(),players=Object.entries(accounts).map(([id,e])=>localPlayer(id,e));

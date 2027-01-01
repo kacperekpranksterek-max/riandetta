@@ -40,7 +40,7 @@ function buyRandomHistoryCard(number=1) {
 function renderShop() {
   if (!saveData) return;
   ensureCalendarData();
-  document.getElementById("shopGold").textContent = `${saveData.gold} 🪙`;
+  document.getElementById("shopGold").innerHTML = `${saveData.gold} <i class=gold-coin role=img aria-label=złoto></i>`;
 
   renderInventory();
   const xCount = saveData.items.xevik || 0;
@@ -57,7 +57,7 @@ function renderShop() {
       <text x="34" y="40" fill="#fffada" font-family="Georgia" font-size="15" font-weight="bold" text-anchor="middle">${roman}</text></svg></div>
       <strong>Losowa Karta Historii · ${roman}</strong>
       <small>Zebrano ${total-missing} / ${total} · bez powtórek</small>
-      <button class="btn-gold" ${canBuy?'':'disabled'} onclick="buyRandomHistoryCard(${number===1?'':number})">${missing?'Kup za '+HISTORY_CARD_SHOP_PRICE+' 🪙':'Komplet'}</button>
+      <button class="btn-gold" ${canBuy?'':'disabled'} onclick="buyRandomHistoryCard(${number===1?'':number})">${missing?'Kup za '+HISTORY_CARD_SHOP_PRICE+' <i class=gold-coin role=img aria-label=złoto></i>':'Komplet'}</button>
     </div>`;
   };
   document.getElementById("shopSpecialGrid").innerHTML = `
@@ -67,7 +67,7 @@ function renderShop() {
       <div style="display:flex; justify-content:center; height:42px; align-items:center;">${XEVIK_SVG}</div>
       <div style="font-weight:900; font-size:1.05rem; color:var(--gold);">Xevik</div>
       <div style="font-size:0.78rem; color:var(--muted);">Złoty owoc dający 1 punkt ulepszeń bohatera. Posiadasz: <strong style="color:#fff;">${xCount}</strong></div>
-      <button class="btn-gold" ${saveData.gold >= XEVIK_SHOP_PRICE ? '' : 'disabled'} onclick="buyShopXevik()">Kup za ${XEVIK_SHOP_PRICE} 🪙</button>
+      <button class="btn-gold" ${saveData.gold >= XEVIK_SHOP_PRICE ? '' : 'disabled'} onclick="buyShopXevik()">Kup za ${XEVIK_SHOP_PRICE} <i class=gold-coin role=img aria-label=złoto></i></button>
     </div>
     ${historyOffer(1)}
     ${historyOffer(2)}
@@ -80,7 +80,7 @@ function renderShop() {
       }
       const nextNum = cur + 1;
       const price = cur === 3 ? 40 : 50;
-      return `<div class="shop-special-card"><div style="font-size:1.8rem; height:42px; display:flex; align-items:center; justify-content:center;"><svg width="48" height="44" viewBox="0 0 60 54" aria-hidden="true"><path fill="#324158" stroke="#ffe0a2" stroke-width="2" d="M4 5H56V49H4Z"/><g fill="#eac88d"><circle cx="17" cy="23" r="6"/><path d="M8 36Q16 21 26 36Z M31 17H51V20H31Z M31 25H51V28H31Z M31 33H51V36H31Z"/></g></svg></div><div style="font-weight:900; font-size:1.05rem; color:var(--blue);">Slot Drużyny #${nextNum}</div><div style="font-size:0.78rem; color:var(--muted);">Dodatkowy slot do zapisywania własnych drużyn (obecnie ${cur}/5).</div><button class="btn-gold" ${saveData.gold >= price ? '' : 'disabled'} onclick="buyTeamSlot()">Kup za ${price} 🪙</button></div>`;
+      return `<div class="shop-special-card"><div style="font-size:1.8rem; height:42px; display:flex; align-items:center; justify-content:center;"><svg width="48" height="44" viewBox="0 0 60 54" aria-hidden="true"><path fill="#324158" stroke="#ffe0a2" stroke-width="2" d="M4 5H56V49H4Z"/><g fill="#eac88d"><circle cx="17" cy="23" r="6"/><path d="M8 36Q16 21 26 36Z M31 17H51V20H31Z M31 25H51V28H31Z M31 33H51V36H31Z"/></g></svg></div><div style="font-weight:900; font-size:1.05rem; color:var(--blue);">Slot Drużyny #${nextNum}</div><div style="font-size:0.78rem; color:var(--muted);">Dodatkowy slot do zapisywania własnych drużyn (obecnie ${cur}/5).</div><button class="btn-gold" ${saveData.gold >= price ? '' : 'disabled'} onclick="buyTeamSlot()">Kup za ${price} <i class=gold-coin role=img aria-label=złoto></i></button></div>`;
     })()}
   `;
 
@@ -98,7 +98,7 @@ function renderShop() {
         <div class="r-stats"><span>❤️${h.hp}</span><span>⚔️${h.atk}</span><span>🛡️${h.def}</span><span>⚡${h.init}</span></div>
         ${owned
           ? `<button class="btn-sm" disabled style="width:100%; color:var(--green); border-color:var(--green);">✅ Posiadasz</button>`
-          : `<button class="btn-gold" ${canBuy ? '' : 'disabled'} style="width:100%; padding:7px 10px; font-size:0.82rem;" onclick="buyShopHero('${h.name.replace(/'/g, "\\'")}', ${price})">Kup za ${price} 🪙</button>`
+          : `<button class="btn-gold" ${canBuy ? '' : 'disabled'} style="width:100%; padding:7px 10px; font-size:0.82rem;" onclick="buyShopHero('${h.name.replace(/'/g, "\\'")}', ${price})">Kup za ${price} <i class=gold-coin role=img aria-label=złoto></i></button>`
         }
       </div>`;
   }).join("");
@@ -167,7 +167,7 @@ function renameValue(input,names){
 function supplyCards(){
  return Object.entries(SUPPLIES).map(([k,o])=>{
   const unlocked=k==='fusion'&&saveData.fusion;
-  return '<div class="shop-special-card"><div class="goods-icon">'+o.icon+'</div><strong>'+o.name+'</strong><small>'+o.desc+'</small><button class="btn-gold" onclick="orderSupply(\''+k+'\')" '+(unlocked||(k==='linen'?saveData.items.xevik:saveData.gold)<o.price?'disabled':'')+'>'+(unlocked?'Odblokowano':'Kup za '+o.price+(k==='linen'?' Xevik':' 🪙'))+'</button></div>';
+  return '<div class="shop-special-card"><div class="goods-icon">'+o.icon+'</div><strong>'+o.name+'</strong><small>'+o.desc+'</small><button class="btn-gold" onclick="orderSupply(\''+k+'\')" '+(unlocked||(k==='linen'?saveData.items.xevik:saveData.gold)<o.price?'disabled':'')+'>'+(unlocked?'Odblokowano':'Kup za '+o.price+(k==='linen'?' Xevik':' <i class=gold-coin role=img aria-label=złoto></i>'))+'</button></div>';
  }).join('');
 }
 function renderInventory(){
