@@ -19,7 +19,7 @@ function getEffectiveHeroStats(h, customUpgrades = null,gear=customUpgrades?{}:s
     prc: Math.min(0.85, (h.prc ?? 0.10) + (upg.prc || 0) * (prcPp / 100))
   };
   if(gear?.mail===h.name){stats.hp=Math.round(stats.hp*1.05);stats.def=Math.round(stats.def*1.05);}
-  if(gear?.ring===h.name)stats.ls=(h.ls||0)+.05;
+  if(gear?.ring===h.name)stats.ls=(h.ls||0)+BLOOD_RING_PP/100;
   if(gear?.tunic===h.name)stats.evd=Math.min(ENG.evdCap,stats.evd+.05);
   if(gear?.sword===h.name){stats.atk=Math.round(stats.atk*1.05);stats.crt=Math.min(.85,stats.crt+.03);stats.prc=Math.min(.85,stats.prc+.03);}
   return stats;

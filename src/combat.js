@@ -388,7 +388,7 @@ class Battle {
     if(t.reflect&&t.special?.fullReflect&&actual)this.damageHp(t,u,actual*t.reflect/100,'reflect');
     t.received++;
     if(violet&&actual)this.heal(u,u,actual*8/u.maxHp);
-    const drain=s.ls==null?u.ls:s.ls+(u.ring ? .05 : 0);
+    const drain=s.ls==null?u.ls:s.ls+(u.ring ? BLOOD_RING_PP/100 : 0);
     if(drain&&actual)this.heal(u,u,actual/u.maxHp*100*drain);
     if(!reaction){
       const condition=s.tempoCondition;
