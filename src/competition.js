@@ -6,13 +6,26 @@ function factionMatchup(left, right, upgrades, opponent) {
   }
   const a=faction(left), b=faction(right);
   if (!a || !b || a===b) return 0;
-  const weights=FACTION_MATCHUPS[[a,b].sort().join('|')];
+  const key=[a,b].sort().join('|'),weights=FACTION_MATCHUPS[key];
   if (!weights) return 0;
   function progress(team,points) {
     return team.reduce((sum,h)=>sum+Object.values(cleanPoints(points[h.name])).reduce((n,v)=>n+v,0),0)/(21*team.length);
   }
   const development=(progress(left,upgrades)+progress(right,opponent))/2;
-  return (a<b?1:-1)*(weights[0]+(weights[1]-weights[0])*development);
+  // At high investment a particular hero may amplify or blunt a class advantage.
+  // Stable ids and integer hundredths make this independent of team order and side.
+  const roles=FACTION_ROLES[key];
+  const [first,second]=a<b?[left,right]:[right,left];
+  const points=id=>Math.round(100*(roles?.[id]||0));
+  let sum=points('bias');
+  for(const h of first){
+    const id=HERO_BY_NAME[h.name].id;
+    sum+=points(id);
+    for(const other of second)sum+=points(id+'-'+HERO_BY_NAME[other.name].id);
+  }
+  for(const h of second)sum+=points(HERO_BY_NAME[h.name].id);
+  const full=Math.max(-18,Math.min(18,weights[1]+Math.max(-7,Math.min(7,sum/100))));
+  return (a<b?1:-1)*(weights[0]+(full-weights[0])*development);
 }
 function competitiveMode(mode){return mode==='arena'||mode==='pvp_live';}
 function formationTerms(team,syn=calcTeamSynergies(team)){

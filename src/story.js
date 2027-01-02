@@ -1,4 +1,4 @@
-const COMBAT_VERSION=28;
+const COMBAT_VERSION=29;
 const STORY_CARDS=[...Object.entries(officialStories),...Object.entries(originalStories)].map(
   ([hero,[lore,unlock,condition,effect]])=>{
     const h=HERO_BY_NAME[hero];

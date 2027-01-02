@@ -74,6 +74,10 @@ function updateArenaAfterMatch(won){
   localSeasons((players,a,changed)=>{
     const target=players.find(x=>x.username===battle.ticket.opponent);
     finishAttack(a,target,battle.ticket,battle.result);
+    if(localFrames){
+      a.save.arenaLog[0].replayId=saveLocalRecord(battle,localFrames);
+      target.save.arenaLog[0].replayId=saveLocalRecord(battle,localFrames,target.username,'enemy');
+    }
     changed.add(a);changed.add(target);
   });
   for(const u of units.filter(u=>u.side==="ally")){
@@ -109,7 +113,7 @@ async function loadArenaData(){
   document.getElementById('arenaLog').innerHTML=(history||saveData.arenaLog||[]).map(r=>{
     const verdict={win:'Wygrana',loss:'Porażka',draw:'Remis'}[r.result];
     const stamp=new Date(r.at).toLocaleString('pl-PL',{dateStyle:'short',timeStyle:'short'});
-    return '<article><div><b>'+escapeHtml(r.opponent)+'</b><small>'+stamp+' · '+(r.attack?'Atak':'Obrona')+'</small></div><div style="text-align:right;color:'+(r.result==='win'?'#86e1af':r.result==='loss'?'#ff9b86':'#e9cd9b')+'">'+verdict+'<small>'+(r.delta>0?'+':'')+r.delta+' → '+r.elo+' ELO</small></div></article>';
+    return '<article><div><b>'+arenaDirection(r)+'</b><small>'+stamp+'</small></div><div style="text-align:right;color:'+(r.result==='win'?'#86e1af':r.result==='loss'?'#ff9b86':'#e9cd9b')+'">'+verdict+'<small>'+(r.delta>0?'+':'')+r.delta+' → '+r.elo+' ELO</small></div></article>';
   }).join('')||'<p>Tu zobaczysz swoje ataki i obrony od tej aktualizacji.</p>';
   const me=list.find(a=>onlineSession?a.self:a.username===currentUser);
   document.getElementById("arenaEloBadge").textContent="ELO "+(me?.elo??1000)+(onlineSession?"":" · lokalnie");

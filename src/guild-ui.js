@@ -124,7 +124,7 @@ function drawGuild(panel,v){
  <h2>Horda Toro</h2><b>10 000 HP &nbsp; 222 ATK &nbsp; 300 INIT</b><p>Atak podstawowy wywołuje krwawienie. Specjalny zadaje 200 nieuchronnych obrażeń każdemu bohaterowi. Horda odzyskuje 5% zadanych obrażeń. Walczysz bez limitu ruchów na bohatera. Po porażce możesz spróbować ponownie.</p>
  ${done('toro')?'<strong>Wyprawa zakończona · nagroda odebrana</strong>':''}</div></article>
  <article class="toro golem"><img src="img/golem.jpg" alt="Golem wśród mokradeł"><div><small>WYPRAWA III · 2 ZŁOTA · +2 PKT ROZWOJU</small>
- <h2>Golem</h2><b>15 000 HP · ${GOLEM.atk} ATK · ${GOLEM.init} INIT</b>
+ <h2>Golem</h2><b>15 000 HP · ${GOLEM.atk} ATK · ${GOLEM.def} DEF · ${GOLEM.init} INIT</b>
  <p>Kamienny młot ogłusza na 1 turę. Połowa siły ciosu ignoruje DEF. Ziemie Zakazane, Łowcy i Paladyni zadają Golemowi o 20% więcej obrażeń.</p>
  <strong>${h.level<3?'Wymagany poziom III · 50 pkt':golemReady?'Odnowienie 24 h od zwycięstwa. Po porażce możesz spróbować od razu.':'Powrót · '+new Date(saveData.golemUntil).toLocaleString('pl-PL')}</strong></div></article>
  ${done('toro')&&!golemReady?'':'<article><h3>Drużyna na wyprawę</h3><div id="toroSavedBar" class="saved-teams-bar"></div><div id="toroPick"></div></article>'}

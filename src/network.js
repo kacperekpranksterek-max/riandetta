@@ -31,7 +31,7 @@ async function refreshAccess(session){
   session.expires=Date.now()+next.expires_in*1000;rememberSession();
 }
 const retryReads=new Set(['signin','me','receipt','arena','boss','guildView','archive','replay','arenaInsights','treasury']);
-const confirmedOrders=new Set(['history','supply','rename','chestBuy','chestOpen','guild','forge','collect','lesson','giveStory','giveGuild']);
+const confirmedOrders=new Set(['history','supply','rename','chestBuy','chestOpen','guild','forge','collect','lesson','giveStory','giveGuild','giveTree']);
 function connectionFailure(error){
   return error.network===true||error.name==='TimeoutError'||(error.status>=500&&error.status<=504);
 }
@@ -164,6 +164,18 @@ async function renderAdminUsers(){
       el.replaceChildren(...options.sort((a,b)=>a[0].localeCompare(b[0],'pl')).map(([name,value])=>new Option(name,value)));
       if(options.some(o=>o[1]===old))el.value=old;
     };
+    const trees=document.getElementById('adminTrees'),select=document.getElementById('giftTree');
+    trees.hidden=!onlineSession?.admin;
+    if(!trees.hidden){
+      select.replaceChildren(new Option('Wybierz drzewko',''),
+        ...Object.keys(TREE_HEROES).sort((a,b)=>a.localeCompare(b,'pl')).map(t=>new Option(t,t)),
+        new Option('Wszystkie zwykłe drzewka (11)','all'));
+      const reset=()=>{
+        document.getElementById('treeStatus').textContent='';
+        document.getElementById('completeTree').disabled=!sel.value||!select.value;
+      };
+      sel.onchange=select.onchange=reset;reset();
+    }
     giftSelect('giftHero',HEROES.map(h=>[h.name,h.name]));
     giftSelect('giftGuild',rows.filter(r=>r[3]).map(r=>[r[3].name,r[3].id]));
   }catch(e){document.getElementById('adminGrantMsg').textContent=e.message;}
@@ -279,6 +291,20 @@ function paintArenaInsights(){
   box.append(table);
 }
 
+async function giveTree(){
+ const el=id=>document.getElementById(id),users=el('adminUserSelect'),trees=el('giftTree'),panel=el('adminTrees');
+ const uid=users.value,trait=trees.value;
+ if(!onlineSession?.admin||!uid||!trait||panel.disabled)return;
+ const label=trees.selectedOptions[0].text+' → '+users.selectedOptions[0].text;
+ const msg=el('treeStatus');
+ panel.disabled=users.disabled=true;
+ msg.textContent='Zapisywanie…';
+ try{
+   const ok=await syncPreferences('giveTree',{uid,trait,order:crypto.randomUUID()});
+   msg.textContent=ok?'Ukończono · '+label:'Nie potwierdzono zmiany.';
+   trees.value='';el('completeTree').disabled=true;
+ }finally{panel.disabled=users.disabled=false;}
+}
 async function giveGift(guild){
  if(!onlineSession?.admin)return;
  const el=id=>document.getElementById(id),panel=el('adminGifts'),msg=el('adminGrantMsg');

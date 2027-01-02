@@ -70,7 +70,7 @@ function normalizeSave(input) {
   const byTree=fn=>Object.fromEntries(trees.map(t=>[t,fn(t)]));
   s.gold=count(s.gold);
   s.lesson=Math.min(TRAINING.length,count(s.lesson));
-  s.arenaLog=Array.isArray(s.arenaLog)?s.arenaLog.filter(r=>r&&Number.isSafeInteger(r.at)&&Number.isSafeInteger(r.delta)&&Number.isSafeInteger(r.elo)&&typeof r.opponent==='string'&&['win','loss','draw'].includes(r.result)).slice(0,20):[];
+  s.arenaLog=Array.isArray(s.arenaLog)?s.arenaLog.filter(r=>r&&typeof r.attack==='boolean'&&Number.isSafeInteger(r.at)&&Number.isSafeInteger(r.delta)&&Number.isSafeInteger(r.elo)&&typeof r.opponent==='string'&&['win','loss','draw'].includes(r.result)).slice(0,20):[];
   s.arenaAccrued=count(s.arenaAccrued);
   s.treasury=Object.fromEntries(Object.entries(obj(s.treasury)).flatMap(([k,r])=>
     Object.hasOwn(TREASURY_SOURCES,k)&&(count(r?.gold)||count(r?.xevik))?[[k,{gold:count(r.gold),xevik:count(r.xevik),count:count(r.count)||1}]]:[]));

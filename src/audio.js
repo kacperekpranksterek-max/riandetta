@@ -27,7 +27,7 @@ const mageLines={
   [HEROES[8].name]:{ult:['ult-8','Twój czas dobiegł końca.']},
   [HEROES[83].name]:{ult:['ult-83','Dobrze widzi się tylko sercem.']},
   [HEROES[75].name]:{ult:['ult-75','Już po was!']},
-  [HEROES[23].name]:{ult:['ult-23','Spokojnie. Mam czas.',27]},
+  [HEROES[23].name]:{ult:['ult-23','Spokojnie. Mam czas.',29]},
   [HEROES[34].name]:{ult:['ult-34','Jestem z wami.']},
   [HEROES[42].name]:{ult:['ult-42','Noc jest młoda.']},
   [HEROES[50].name]:{ult:['ult-50','Za Wami!']},
@@ -52,7 +52,7 @@ function playMageVoice(hero,type,speed=1,host=document.body){
   host.append(caption);
   mageVoice={clip,priority,caption};
   clip.volume=mix.master*mix.combat/10000;
-  clip.preservesPitch=true;clip.playbackRate=(line[0]==='ult-67'||hero.name==='Scorpio')?1:1+(speed-1)*.07;
+  clip.preservesPitch=true;clip.playbackRate=(line[0]==='ult-67'||line[0]==='ult-23'||hero.name==='Scorpio')?1:1+(speed-1)*.07;
   const finish=()=>{if(mageVoice?.clip===clip)stopMageVoice();};
   clip.onended=clip.onerror=finish;
   clip.play().catch(finish);

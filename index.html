@@ -15,7 +15,7 @@
 <link rel="stylesheet" href="src/active.css?r=7903ef631f89">
 <link rel="stylesheet" href="src/dawn.css?r=fa758bfad6eb">
 <link rel="stylesheet" href="src/guild.css?r=46e00bae9cce">
-<link rel="stylesheet" href="src/update21.css?r=e7df55922f9d">
+<link rel="stylesheet" href="src/update21.css?r=56eecbc11347">
 </head>
 <body data-online="https://urtyuyifrngjukfmkegz.supabase.co" data-public-key="sb_publishable_1wg4yZG3Sh8fsKHSAMKQwg_ojHq7wQF">
 <div id="networkStatus" role="status" hidden>Brak połączenia · czekam na sieć</div>
@@ -168,9 +168,9 @@
 <!-- EKRAN 1B: RIANDETTA W OGNIU (40 POZIOMÓW ENDGAME) -->
 <div class="screen" id="archiveScreen">
  <section class="box archive-head">
-   <h3>Historia walk i statystyki <button class="btn-sm" onclick="showScreen('arenaScreen')">Wróć do Areny</button></h3>
+   <h3>Historia Areny i statystyki <button class="btn-sm" onclick="showScreen('arenaScreen')">Wróć do Areny</button></h3>
    <div id="archiveNav" class="syn-bar">
-    <button class="btn-sm" data-archive="history" onclick="switchArchive('history')">Powtórki</button>
+    <button class="btn-sm" data-archive="history" onclick="switchArchive('history')">Ataki i obrony</button>
     <button class="btn-sm" data-archive="heroes" onclick="switchArchive('heroes')">Statystyki postaci</button>
     <button class="btn-sm" data-archive="periods" onclick="switchArchive('periods')">Historia sezonów</button>
    </div>
@@ -373,7 +373,7 @@
       <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
         <button class="btn-gold" onclick="saveArenaDefense()">🛡️ Zapisz Obecną Drużynę jako Obronę</button>
         <button class="btn-sm" onclick="loadArenaData()">🔄 Odśwież Rywali i Ranking</button>
-        <button class="btn-sm" id="navArchive" onclick="showScreen('archiveScreen')">Historia walk i statystyki</button>
+        <button class="btn-sm" id="navArchive" onclick="showScreen('archiveScreen')">Historia Areny i statystyki</button>
         <p id="seasonInfo" class="season-info"></p><span id="arenaStatusMsg" style="font-size:0.78rem; color:var(--moss); font-weight:700;"></span>
       </div>
     </div>
@@ -747,17 +747,17 @@
  <form method="dialog"><button class="btn-sm">Przejdź do gry</button></form>
 </dialog>
 <script src="src/install.js?r=937463b4901c"></script>
-<script src="balance.js?r=aa9cf747e21b"></script>
+<script src="balance.js?r=fd3c5fd6b4f9"></script>
 <script src="riandetta-vfx-audio.js?r=db552741233b"></script>
-<script src="src/heroes.js?r=5616996198b7"></script>
+<script src="src/heroes.js?r=950210fc414c"></script>
 <script src="src/teams.js?r=a7257ed5134e"></script>
 <script src="src/guilds.js?r=c031bcc7f205"></script>
 <dialog id="training" aria-label="Samouczek"></dialog>
-<script src="src/training.js?r=f6b4975a7a7a"></script>
+<script src="src/training.js?r=7881e4a66e2d"></script>
 <script src="src/seasons.js?r=f204b8d47ac7"></script>
 <script src="src/profiles.js?r=f84a079d4408"></script>
 <script src="src/forge.js?r=5053ab7c5815"></script>
-<script src="src/rules.js?r=b32172bffc54"></script>
+<script src="src/rules.js?r=aacdba2c3504"></script>
 <script src="src/world.js?r=6ea48ed19c85"></script>
 <script src="src/circle.js?r=14b071baf636"></script>
 <script src="src/conclave.js?r=1c1730d7172c"></script>
@@ -767,16 +767,16 @@
 <script src="src/barriers.js?r=26abe97d1ec6"></script>
 <script src="src/story-data.js?r=410aad356086"></script>
 <script src="src/story-two.js?r=9011c988ba2d"></script>
-<script src="src/story.js?r=dc5f223addcc"></script>
+<script src="src/story.js?r=0a4b90fe242e"></script>
 <script src="src/formation.js?r=e428ae186090"></script>
 <script src="src/mixed-balance.js?r=53aee3c9042a"></script>
 <script src="src/escort.js?r=4ff0565165d1"></script>
-<script src="src/competition.js?r=ea0c58967bea"></script>
-<script src="src/faction-matchups.js?r=4d6c7c72a3da"></script>
+<script src="src/competition.js?r=3b4ddd6852d3"></script>
+<script src="src/faction-matchups.js?r=9f3c3281e41d"></script>
 <script src="src/combat.js?r=6e7d4eada2c7"></script>
 <script src="src/ai.js?r=218fcbd8cdc9"></script>
 <script src="src/music.js?r=5e4da74cbfa1"></script>
-<script src="src/audio.js?r=950ebf62f5b3"></script>
+<script src="src/audio.js?r=259eb29df923"></script>
 <script src="src/skill-scenes.js?r=9ecf420667ce"></script>
 <script src="src/skill-animation.js?r=ae452564a503"></script>
 <script src="src/mastery.js?r=4c4fca5a9995"></script>
@@ -788,7 +788,7 @@
 <script src="src/storage.js?r=b5ba9f32d030"></script>
 <script src="src/auth.js?r=21a67ccab428"></script>
 <script src="src/nick.js?r=f49d8092aaf3"></script>
-<script src="src/network.js?r=916c248a7f85"></script>
+<script src="src/network.js?r=3181b462f109"></script>
 <script src="src/client-update.js?r=0def69214394"></script>
 <script src="src/settlement.js?r=643a0af768ec"></script>
 <script src="src/ui.js?r=9fc76aa69706"></script>
@@ -800,18 +800,18 @@
 <script src="src/rewards.js?r=c65e92235fa8"></script>
 <script src="src/shop.js?r=e4065e802bd4"></script>
 <script src="src/inventory.js?r=adced1df140a"></script>
-<script src="src/arena.js?r=79dbe19a8c6d"></script>
+<script src="src/arena.js?r=f63498154ce9"></script>
 <script src="src/pvp.js?r=340a331aa3d7"></script>
 <script src="src/sandbox.js?r=c5ec7291c674"></script>
 <script src="src/forecast.js?r=550e46997306"></script>
 <script src="src/indicators.js?r=7ce47f68280f"></script>
 <script src="src/dawn-fx.js?r=d98804fbefc3"></script>
-<script src="src/battle-ui.js?r=ad3760e09357"></script>
+<script src="src/battle-ui.js?r=8ae2d2c5bb15"></script>
 <script src="src/timeline.js?r=2aacec874dd7"></script>
-<script src="src/archive.js?r=ad1826773680"></script>
+<script src="src/archive.js?r=1a464ec0a9d6"></script>
 <script src="src/turn-clock.js?r=acd88d8912f8"></script>
 <script src="src/controller.js?r=760f27410469"></script>
-<script src="src/guild-ui.js?r=0af551c8ee91"></script>
+<script src="src/guild-ui.js?r=b4d405490c67"></script>
 <script src="src/init.js?r=46e4c758cb30"></script>
 </body>
 </html>

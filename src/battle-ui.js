@@ -192,7 +192,7 @@ function checkEnd() {
     if(!onlineSession&&!late&&!trial){
       if(currentBattleMode!=='fire'||!saveData.fireUnlockedByTest||circleRequirements(saveData)[0]===11){
         noteBattle(saveData,battle,'ally');
-        if(localFrames)saveLocalRecord(battle,localFrames);
+        if(localFrames&&currentBattleMode!=='arena')saveLocalRecord(battle,localFrames);
       }
       if(currentBattleMode==='arena')updateArenaAfterMatch(won);
       if(['campaign','fire','circle','conclave'].includes(currentBattleMode)&&!won)writeSave();
